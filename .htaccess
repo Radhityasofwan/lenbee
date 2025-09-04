@@ -1,0 +1,59 @@
+# Laravel .htaccess for Hostinger Hosting
+# Optimized for performance and security
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    
+    # Handle Laravel routing
+    RewriteRule ^(.*)$ public/$1 [L]
+    
+    # Security headers
+    Header always set X-Content-Type-Options nosniff
+    Header always set X-Frame-Options DENY
+    Header always set X-XSS-Protection "1; mode=block"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    
+    # Prevent access to sensitive files
+    RewriteRule ^(.*/)?\.env$ - [F,L]
+    RewriteRule ^(.*/)?\.git - [F,L]
+    RewriteRule ^(.*/)?composer\.(json|lock)$ - [F,L]
+    RewriteRule ^(.*/)?package(-lock)?\.json$ - [F,L]
+    
+    # Cache static assets
+    <IfModule mod_expires.c>
+        ExpiresActive On
+        ExpiresByType text/css "access plus 1 month"
+        ExpiresByType application/javascript "access plus 1 month"
+        ExpiresByType image/png "access plus 1 month"
+        ExpiresByType image/jpg "access plus 1 month"
+        ExpiresByType image/jpeg "access plus 1 month"
+        ExpiresByType image/gif "access plus 1 month"
+        ExpiresByType image/svg+xml "access plus 1 month"
+        ExpiresByType font/woff "access plus 1 month"
+        ExpiresByType font/woff2 "access plus 1 month"
+    </IfModule>
+    
+    # Gzip compression
+    <IfModule mod_deflate.c>
+        AddOutputFilterByType DEFLATE text/plain
+        AddOutputFilterByType DEFLATE text/html
+        AddOutputFilterByType DEFLATE text/xml
+        AddOutputFilterByType DEFLATE text/css
+        AddOutputFilterByType DEFLATE application/xml
+        AddOutputFilterByType DEFLATE application/xhtml+xml
+        AddOutputFilterByType DEFLATE application/rss+xml
+        AddOutputFilterByType DEFLATE application/javascript
+        AddOutputFilterByType DEFLATE application/x-javascript
+    </IfModule>
+</IfModule>
+
+# Prevent directory browsing
+Options -Indexes
+
+# Set maximum upload size (adjust based on Hostinger plan)
+php_value upload_max_filesize 1024M
+php_value post_max_size 1024M
+php_value max_execution_time 360
+php_value max_input_time 360
+php_value memory_limit 1024M
+

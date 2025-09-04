@@ -1,0 +1,25 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration {
+    public function up(): void
+    {
+        if (!Schema::hasTable('mission_criteria')) {
+            Schema::create('mission_criteria', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('mission_id')->constrained()->onDelete('cascade');
+                $table->string('type'); // 'completion','score','attendance','time','sequence'
+                $table->json('config_json')->nullable(); // fleksibel, disimpan JSON
+                $table->timestamps();
+            });
+        }
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('mission_criteria');
+    }
+};

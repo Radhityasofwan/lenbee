@@ -1,0 +1,208 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================================
+ * Ayri UI — Utilities (Glass + Conic + Masks + A11y + Helpers)
+ *  1) Masks & A11y helpers
+ *  2) Conic Core (variables, posisi, ukuran, intensitas)
+ *  3) Conic Accents (base + variants)
+ *  4) Surfaces (glass & surface-soft) + helpers
+ *  5) Blob color utilities (opsional)
+ * ========================================================================== */
+
+@layer utilities {
+  /* ------------------------------------------------------------------------
+   * 1) MASKS & A11Y HELPERS
+   * ---------------------------------------------------------------------- */
+  .mask-fade {
+    -webkit-mask-image: radial-gradient(closest-side, rgba(0,0,0,.95), transparent 70%);
+            mask-image: radial-gradient(closest-side, rgba(0,0,0,.95), transparent 70%);
+  }
+  .mask-fade-strong {
+    -webkit-mask-image: radial-gradient(closest-side, rgba(0,0,0,.98), transparent 60%);
+            mask-image: radial-gradient(closest-side, rgba(0,0,0,.98), transparent 60%);
+  }
+  .mask-none { -webkit-mask-image: none; mask-image: none; }
+
+  /* Skip link helper */
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: auto;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .skip-link:focus {
+    left: 0;
+    top: 0;
+    width: auto;
+    height: auto;
+    @apply m-2 px-3 py-2 rounded-md bg-brand-600 text-white shadow;
+  }
+
+  /* Motion guard */
+  @media (prefers-reduced-motion: reduce) {
+    .motion-soft, .motion-safe\:transition-all { transition: none !important; }
+    .motion-safe\:animate-\[spin_60s_linear_infinite\],
+    .motion-safe\:animate-\[spin_75s_linear_infinite\],
+    .animate-\[spin_25s_linear_infinite\] { animation: none !important; }
+  }
+
+  /* Focus ring helper untuk klik/tap target */
+  .focus-ring {
+    @apply focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-400;
+  }
+
+  /* Hover lift micro-interaction */
+  .hover-lift {
+    @apply transition-transform duration-200 will-change-transform;
+  }
+  .hover-lift:hover { transform: translateY(-2px); }
+
+  /* ------------------------------------------------------------------------
+   * 2) CONIC CORE (variables, posisi, ukuran, intensitas)
+   * ---------------------------------------------------------------------- */
+  .conic-vars {
+    --cx: 70%;
+    --cy: 50%;
+    --csize: 900px;
+    --cblur: 10px;
+    --copacity: .8;
+  }
+
+  /* POSISI */
+  .conic-left        { --cx: 30%; --cy: 50%; }
+  .conic-center      { --cx: 50%; --cy: 50%; }
+  .conic-right       { --cx: 70%; --cy: 50%; }
+  .conic-top-left    { --cx: 30%; --cy: 35%; }
+  .conic-top-right   { --cx: 70%; --cy: 35%; }
+  .conic-bottom-left { --cx: 30%; --cy: 65%; }
+  .conic-bottom-right{ --cx: 70%; --cy: 65%; }
+
+  /* UKURAN */
+  .conic-size-sm { --csize: 700px; }
+  .conic-size-md { --csize: 900px; }
+  .conic-size-lg { --csize: 1100px; }
+  .conic-size-xl { --csize: 1400px; }
+
+  /* INTENSITAS */
+  .conic-soft   { --copacity: .6;  --cblur: 14px; }
+  .conic-normal { --copacity: .8;  --cblur: 10px; }
+  .conic-strong { --copacity: .9;  --cblur: 8px;  }
+
+  /* ------------------------------------------------------------------------
+   * 3) CONIC ACCENTS (Base + Variants)
+   * ---------------------------------------------------------------------- */
+
+  /* Base gradient (brand triad) */
+  .conic-accent {
+    background-image:
+      conic-gradient(
+        from 180deg at var(--cx, 50%) var(--cy, 50%),
+        theme('colors.secondary.200') 0deg,
+        theme('colors.accent.200')     70deg,
+        theme('colors.brand.200')     140deg,
+        transparent                   300deg
+      );
+    filter: blur(var(--cblur, 10px));
+    opacity: var(--copacity, .8);
+    background-size: var(--csize, 900px) var(--csize, 900px);
+    background-repeat: no-repeat;
+    background-position: center;
+  }
+
+  /* Variants */
+  .conic-brand {
+    background-image:
+      conic-gradient(
+        from 180deg at var(--cx, 50%) var(--cy, 50%),
+        theme('colors.secondary.200') 0deg,
+        theme('colors.accent.200')     70deg,
+        theme('colors.brand.200')     140deg,
+        transparent                   300deg
+      );
+  }
+  .conic-info {
+    background-image:
+      conic-gradient(
+        from 180deg at var(--cx, 50%) var(--cy, 50%),
+        theme('colors.sky.200')   0deg,
+        theme('colors.blue.200')  90deg,
+        theme('colors.cyan.200') 160deg,
+        transparent               300deg
+      );
+  }
+  .conic-success {
+    background-image:
+      conic-gradient(
+        from 180deg at var(--cx, 50%) var(--cy, 50%),
+        theme('colors.emerald.200') 0deg,
+        theme('colors.lime.200')    90deg,
+        theme('colors.green.200')  160deg,
+        transparent                 300deg
+      );
+  }
+  .conic-warn {
+    background-image:
+      conic-gradient(
+        from 180deg at var(--cx, 50%) var(--cy, 50%),
+        theme('colors.amber.200')  0deg,
+        theme('colors.orange.200') 90deg,
+        theme('colors.yellow.200') 160deg,
+        transparent                300deg
+      );
+  }
+  .conic-danger {
+    background-image:
+      conic-gradient(
+        from 180deg at var(--cx, 50%) var(--cy, 50%),
+        theme('colors.rose.200') 0deg,
+        theme('colors.red.200')  90deg,
+        theme('colors.pink.200') 160deg,
+        transparent              300deg
+      );
+  }
+
+  /* ------------------------------------------------------------------------
+   * 4) SURFACES (Glass & soft) + helpers
+   * ---------------------------------------------------------------------- */
+  .surface-soft {
+    @apply bg-slate-50/70 dark:bg-slate-900/50;
+  }
+
+  .glass {
+    @apply backdrop-blur-xl border border-white/60 dark:border-slate-700/60 ring-1 ring-black/5 dark:ring-white/10;
+  }
+
+  @supports not ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) {
+    .glass {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      @apply bg-white/70 dark:bg-slate-900/60;
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+   * 5) BLOB COLOR UTILITIES (opsional)
+   * ---------------------------------------------------------------------- */
+  .blob-brand-500-30     { @apply bg-brand-500/30; }
+  .blob-secondary-500-30 { @apply bg-secondary-500/30; }
+  .blob-accent-500-30    { @apply bg-accent-500/30; }
+
+  .blob-sky-500-30    { @apply bg-sky-500/30; }
+  .blob-cyan-500-30   { @apply bg-cyan-500/30; }
+  .blob-violet-500-30 { @apply bg-violet-500/30; }
+
+  .blob-rose-500-30   { @apply bg-rose-500/30; }
+  .blob-amber-500-30  { @apply bg-amber-500/30; }
+  .blob-orange-500-30 { @apply bg-orange-500/30; }
+
+  .blob-emerald-500-30 { @apply bg-emerald-500/30; }
+  .blob-lime-500-30    { @apply bg-lime-500/30; }
+  .blob-green-500-30   { @apply bg-green-500/30; }
+
+  .blob-red-500-30   { @apply bg-red-500/30; }
+  .blob-pink-500-30  { @apply bg-pink-500/30; }
+}
