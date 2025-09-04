@@ -207,13 +207,6 @@ Route::middleware(['auth','verified','role:teacher','tenant.scope'])
         Route::post('schedules/{schedule}/attendance', [TeacherScheduleController::class,'recordAttendance'])
             ->whereNumber('schedule')->name('schedules.attendance');
 
-        Route::prefix('teacher')->name('teacher.')->middleware(['auth','verified'])->group(function () {
-        Route::get('/schedules/{schedule}/attendance', [TeacherAttendance::class, 'manage'])
-            ->name('attendance.manage');
-        Route::post('/schedules/{schedule}/attendance', [TeacherAttendance::class, 'update'])
-            ->name('attendance.update');
-    });
-
         Route::get('students', [TeacherStudentController::class,'index'])->name('students.index');
         Route::get('students/{student}', [TeacherStudentController::class,'show'])
             ->whereNumber('student')->name('students.show');
