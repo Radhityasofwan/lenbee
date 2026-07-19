@@ -27,8 +27,11 @@ class EventServiceProvider extends ServiceProvider
         \App\Events\MaterialRead::class => [
             \App\Listeners\EvaluateMissionsOnMaterialRead::class,
         ],
-         \App\Events\ScheduleAttended::class => [
+        \App\Events\ScheduleAttended::class => [
             \App\Listeners\EvaluateMissionsOnScheduleAttended::class,
+        ],
+        \App\Events\ProgramCompleted::class => [
+            \App\Listeners\EvaluateMissionsOnProgramCompleted::class,
         ],
     ];
 

@@ -16,7 +16,9 @@ class Transaction extends Model
         'amount',
         'payment_method',
         'transaction_date',
+        'reference_number',
         'status',
+        'notes',
     ];
 
     protected $casts = [

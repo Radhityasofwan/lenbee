@@ -38,7 +38,6 @@ class Attendance extends Model
     public const STATUSES = [
         self::STATUS_BOOKED    => 'Booked',
         self::STATUS_PRESENT   => 'Hadir',
-        self::STATUS_ATTENDED  => 'Hadir',
         self::STATUS_ABSENT    => 'Tidak Hadir',
         self::STATUS_LATE      => 'Terlambat',
         self::STATUS_CANCELLED => 'Dibatalkan',

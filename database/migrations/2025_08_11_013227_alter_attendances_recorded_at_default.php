@@ -10,6 +10,7 @@ return new class extends Migration
     {
         if (! Schema::hasTable('attendances')) return;
         if (! Schema::hasColumn('attendances', 'recorded_at')) return;
+        if (DB::getDriverName() === 'sqlite') return;
 
         // MySQL 5.7/8: set NOT NULL + DEFAULT CURRENT_TIMESTAMP
         DB::statement("
@@ -22,6 +23,7 @@ return new class extends Migration
     {
         if (! Schema::hasTable('attendances')) return;
         if (! Schema::hasColumn('attendances', 'recorded_at')) return;
+        if (DB::getDriverName() === 'sqlite') return;
 
         // Rollback: hapus default (sesuaikan dengan kondisi awal kamu)
         DB::statement("

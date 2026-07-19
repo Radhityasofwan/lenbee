@@ -12,7 +12,9 @@ use App\Models\{
     AssignmentSubmission,
     Material,
     Schedule,
-    User
+    User,
+    Classroom,
+    ActivityLog
 };
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -63,14 +65,14 @@ class MissionEvaluator
                 $w->where('missions.scope_type', Mission::SCOPE_GLOBAL);
 
                 // CLASSROOM: membership siswa
-                if (Schema::hasTable('classroom_user')) {
+                if (\App\Support\SchemaCache::hasTable('classroom_user')) {
                     $w->orWhere(function (Builder $w2) use ($user) {
                         $w2->where('missions.scope_type', Mission::SCOPE_CLASSROOM)
                            ->whereIn('missions.scope_id', function ($sub) use ($user) {
                                $sub->select('classroom_id')
                                    ->from('classroom_user')
                                    ->where('user_id', $user->id);
-                               if (Schema::hasColumn('classroom_user', 'tenant_id')) {
+                               if (\App\Support\SchemaCache::hasColumn('classroom_user', 'tenant_id')) {
                                    $sub->where('tenant_id', $user->tenant_id);
                                }
                            });
@@ -91,12 +93,12 @@ class MissionEvaluator
                                    $qq->whereNull("$progTbl.classroom_id");
 
                                    // atau program pada classroom membership siswa
-                                   if (Schema::hasTable('classroom_user')) {
+                                   if (\App\Support\SchemaCache::hasTable('classroom_user')) {
                                        $qq->orWhereIn("$progTbl.classroom_id", function ($cu) use ($user) {
                                            $cu->select('classroom_id')
                                               ->from('classroom_user')
                                               ->where('user_id', $user->id);
-                                           if (Schema::hasColumn('classroom_user', 'tenant_id')) {
+                                           if (\App\Support\SchemaCache::hasColumn('classroom_user', 'tenant_id')) {
                                                $cu->where('tenant_id', $user->tenant_id);
                                            }
                                        });
@@ -165,6 +167,36 @@ class MissionEvaluator
             $progress->ensureInProgress();
         }
 
+        // Catat perubahan progres (percent) sebagai riwayat
+        if (\App\Support\SchemaCache::hasTable('activity_logs')) {
+            $progressData = app(\App\Services\MissionProgressService::class)->buildForMission($user, $mission);
+            $percent = (int) ($progressData['percent'] ?? 0);
+            $meta = (array) ($progress->progress_json ?? []);
+            $last = isset($meta['last_percent']) ? (int) $meta['last_percent'] : -1;
+
+            if ($percent !== $last) {
+                $meta['last_percent'] = $percent;
+                $meta['last_done'] = $progressData['done'] ?? null;
+                $meta['last_total'] = $progressData['total'] ?? null;
+                $meta['last_updated_at'] = now()->toDateTimeString();
+                $progress->progress_json = $meta;
+                $progress->save();
+
+                ActivityLog::logActivity(
+                    'mission_progress',
+                    $user,
+                    $user->tenant,
+                    [
+                        'mission_id' => $mission->id,
+                        'mission_name' => $mission->name,
+                        'percent' => $percent,
+                        'done' => $progressData['done'] ?? null,
+                        'total' => $progressData['total'] ?? null,
+                    ]
+                );
+            }
+        }
+
         // Jika sudah completed, skip
         if (property_exists($progress, 'is_completed') ? $progress->is_completed : ($progress->status ?? null) === UserMissionProgress::STATUS_COMPLETED) {
             return;
@@ -188,6 +220,25 @@ class MissionEvaluator
                 ]);
             }
             $this->applyRewards($user, $mission);
+
+            if (\App\Support\SchemaCache::hasTable('activity_logs')) {
+                $exists = ActivityLog::query()
+                    ->where('user_id', $user->id)
+                    ->where('action', 'mission_completed')
+                    ->where('details->mission_id', $mission->id)
+                    ->exists();
+                if (!$exists) {
+                    ActivityLog::logActivity(
+                        'mission_completed',
+                        $user,
+                        $user->tenant,
+                        [
+                            'mission_id' => $mission->id,
+                            'mission_name' => $mission->name,
+                        ]
+                    );
+                }
+            }
         });
     }
 
@@ -228,7 +279,7 @@ class MissionEvaluator
                 ->where('student_id', $user->id)
                 ->whereIn('assignment_id', $ids);
 
-            if (Schema::hasColumn('assignment_submissions', 'status')) {
+            if (\App\Support\SchemaCache::hasColumn('assignment_submissions', 'status')) {
                 $q->whereIn('status', ['submitted','graded','completed','done']);
             } else {
                 $q->whereNotNull('submitted_at');
@@ -243,22 +294,30 @@ class MissionEvaluator
             $ids = array_values(array_unique(array_map('intval', (array) ($cfg['material_ids'] ?? []))));
             if (empty($ids)) return false;
 
-            if (Schema::hasTable('material_reads')) {
+            if (\App\Support\SchemaCache::hasTable('material_reads')) {
                 $q = DB::table('material_reads')
                     ->where('user_id', $user->id)
                     ->whereIn('material_id', $ids);
 
-                if (Schema::hasColumn('material_reads', 'completed_at')) {
+                if (\App\Support\SchemaCache::hasColumn('material_reads', 'completed_at')) {
                     $q->whereNotNull('completed_at');
                 }
 
                 $done = (int) $q->distinct('material_id')->count('material_id');
             } else {
                 $q = DB::table('activity_logs')
-                    ->where('action', 'material.read')
                     ->where('user_id', $user->id)
-                    ->whereIn('subject_id', $ids);
-                $done = (int) $q->distinct('subject_id')->count('subject_id');
+                    ->whereIn('action', ['material_viewed', 'material.read']);
+
+                if (\App\Support\SchemaCache::hasColumn('activity_logs', 'details')) {
+                    $q->whereIn('details->material_id', $ids);
+                    $done = (int) $q->distinct('details->material_id')->count('details->material_id');
+                } elseif (\App\Support\SchemaCache::hasColumn('activity_logs', 'subject_id')) {
+                    $q->whereIn('subject_id', $ids);
+                    $done = (int) $q->distinct('subject_id')->count('subject_id');
+                } else {
+                    $done = 0;
+                }
             }
 
             $min = $min > 0 ? $min : count($ids);
@@ -280,7 +339,7 @@ class MissionEvaluator
                     $sub->from('assignments')->select('id')->whereIn('program_id', $ids);
                 });
 
-            if (Schema::hasColumn('assignment_submissions', 'status')) {
+            if (\App\Support\SchemaCache::hasColumn('assignment_submissions', 'status')) {
                 $haveSubs->whereIn('status', ['submitted','graded','completed','done']);
             } else {
                 $haveSubs->whereNotNull('submitted_at');
@@ -309,36 +368,55 @@ class MissionEvaluator
         $min   = isset($cfg['min_score']) ? (float) $cfg['min_score'] : 0.0;
         $any   = (bool) ($cfg['any'] ?? false);
 
-        $ok = false;
+        $scoreCol = null;
+        if (\App\Support\SchemaCache::hasColumn('assignment_submissions', 'grade')) {
+            $scoreCol = 'grade';
+        } elseif (\App\Support\SchemaCache::hasColumn('assignment_submissions', 'score')) {
+            $scoreCol = 'score';
+        }
+        if (!$scoreCol) return false;
+
         $checks = 0;
+        $results = [];
 
         // by assignment_ids
         $aids = array_values(array_unique(array_map('intval', (array) ($cfg['assignment_ids'] ?? []))));
         if (!empty($aids)) {
             $checks++;
-            $avg = (float) DB::table('assignment_submissions')
+            $q = DB::table('assignment_submissions')
                 ->where('student_id', $user->id)
                 ->whereIn('assignment_id', $aids)
-                ->avg('score');
-
-            $ok = $any ? ($avg >= $min || $ok) : ($avg >= $min && !$ok ? true : $ok);
+                ->whereNotNull($scoreCol);
+            if (\App\Support\SchemaCache::hasColumn('assignment_submissions', 'status')) {
+                $q->whereIn('status', ['graded', 'completed', 'done']);
+            } elseif (\App\Support\SchemaCache::hasColumn('assignment_submissions', 'graded_at')) {
+                $q->whereNotNull('graded_at');
+            }
+            $avg = (float) $q->avg($scoreCol);
+            $results[] = $avg >= $min;
         }
 
         // by program_ids
         $pids = array_values(array_unique(array_map('intval', (array) ($cfg['program_ids'] ?? []))));
         if (!empty($pids)) {
             $checks++;
-            $avg = (float) DB::table('assignment_submissions')
+            $q = DB::table('assignment_submissions')
                 ->where('student_id', $user->id)
                 ->whereIn('assignment_id', function ($sub) use ($pids) {
                     $sub->from('assignments')->select('id')->whereIn('program_id', $pids);
                 })
-                ->avg('score');
-
-            $ok = $any ? ($avg >= $min || $ok) : ($avg >= $min && !$ok ? true : $ok);
+                ->whereNotNull($scoreCol);
+            if (\App\Support\SchemaCache::hasColumn('assignment_submissions', 'status')) {
+                $q->whereIn('status', ['graded', 'completed', 'done']);
+            } elseif (\App\Support\SchemaCache::hasColumn('assignment_submissions', 'graded_at')) {
+                $q->whereNotNull('graded_at');
+            }
+            $avg = (float) $q->avg($scoreCol);
+            $results[] = $avg >= $min;
         }
 
-        return $checks > 0 ? $ok : false;
+        if ($checks === 0) return false;
+        return $any ? in_array(true, $results, true) : !in_array(false, $results, true);
     }
 
     /**
@@ -365,7 +443,7 @@ class MissionEvaluator
             });
         }
 
-        if (Schema::hasColumn('attendances', 'status')) {
+        if (\App\Support\SchemaCache::hasColumn('attendances', 'status')) {
             $q->whereIn('status', $status);
         }
 
@@ -470,41 +548,47 @@ class MissionEvaluator
         $cfg = (array) ($reward->config_json ?? []);
         switch ($reward->type) {
             case 'points':
-                if (Schema::hasTable('activity_logs')) {
-                    DB::table('activity_logs')->insert([
-                        'tenant_id'  => $user->tenant_id,
-                        'user_id'    => $user->id,
-                        'action'     => 'reward.points',
-                        'subject_id' => $mission->id,
-                        'meta_json'  => json_encode(['points' => (int) ($cfg['points'] ?? 0)]),
-                        'created_at' => now(), 'updated_at' => now(),
-                    ]);
+                if (\App\Support\SchemaCache::hasTable('activity_logs')) {
+                    \App\Models\ActivityLog::logActivity(
+                        'reward.points',
+                        $user,
+                        $user->tenant,
+                        [
+                            'mission_id' => $mission->id,
+                            'mission_name' => $mission->name,
+                            'points' => (int) ($cfg['points'] ?? 0),
+                        ]
+                    );
                 }
                 break;
 
             case 'badge':
-                if (Schema::hasTable('activity_logs')) {
-                    DB::table('activity_logs')->insert([
-                        'tenant_id'  => $user->tenant_id,
-                        'user_id'    => $user->id,
-                        'action'     => 'reward.badge',
-                        'subject_id' => $mission->id,
-                        'meta_json'  => json_encode(['badge_code' => (string) ($cfg['badge_code'] ?? 'BADGE')]),
-                        'created_at' => now(), 'updated_at' => now(),
-                    ]);
+                if (\App\Support\SchemaCache::hasTable('activity_logs')) {
+                    \App\Models\ActivityLog::logActivity(
+                        'reward.badge',
+                        $user,
+                        $user->tenant,
+                        [
+                            'mission_id' => $mission->id,
+                            'mission_name' => $mission->name,
+                            'badge_code' => (string) ($cfg['badge_code'] ?? 'BADGE'),
+                        ]
+                    );
                 }
                 break;
 
             case 'certificate':
-                if (Schema::hasTable('activity_logs')) {
-                    DB::table('activity_logs')->insert([
-                        'tenant_id'  => $user->tenant_id,
-                        'user_id'    => $user->id,
-                        'action'     => 'reward.certificate',
-                        'subject_id' => $mission->id,
-                        'meta_json'  => json_encode(['template_id' => (int) ($cfg['certificate_template_id'] ?? 0)]),
-                        'created_at' => now(), 'updated_at' => now(),
-                    ]);
+                if (\App\Support\SchemaCache::hasTable('activity_logs')) {
+                    \App\Models\ActivityLog::logActivity(
+                        'reward.certificate',
+                        $user,
+                        $user->tenant,
+                        [
+                            'mission_id' => $mission->id,
+                            'mission_name' => $mission->name,
+                            'certificate_template_id' => (int) ($cfg['certificate_template_id'] ?? 0),
+                        ]
+                    );
                 }
                 break;
 
@@ -531,7 +615,63 @@ class MissionEvaluator
             $classroomId = null; // GLOBAL → biarkan LevelGate memilih kelas aktif bila ada
         }
 
+        $before = $this->snapshotLevels($user, $classroomId);
         \App\Support\LevelGate::promoteTo($user, $targetLevel, $classroomId);
+        $after = $this->snapshotLevels($user, $classroomId);
+
+        $changed = $this->detectLevelChange($before, $after);
+        if ($changed && \App\Support\SchemaCache::hasTable('activity_logs')) {
+            $classroomName = null;
+            if (!empty($changed['classroom_id'])) {
+                $classroomName = Classroom::query()
+                    ->where('id', $changed['classroom_id'])
+                    ->value('name');
+            }
+
+            ActivityLog::logActivity(
+                'mission_level_up',
+                $user,
+                $user->tenant,
+                [
+                    'mission_id' => $mission->id,
+                    'mission_name' => $mission->name,
+                    'target_level' => $changed['to'],
+                    'previous_level' => $changed['from'],
+                    'classroom_id' => $changed['classroom_id'],
+                    'classroom_name' => $classroomName,
+                ]
+            );
+        }
+    }
+
+    /**
+     * Snapshot level map untuk user (opsional spesifik classroom).
+     * @return array<int, string|null> [classroom_id => level|null]
+     */
+    protected function snapshotLevels(User $user, ?int $classroomId = null): array
+    {
+        $map = \App\Support\LevelGate::levelsByClassroomFor($user);
+        if ($classroomId) {
+            return [$classroomId => $map[$classroomId] ?? null];
+        }
+        return $map;
+    }
+
+    /**
+     * Deteksi perubahan level dari snapshot sebelum/selesai.
+     * @return array{classroom_id:int|null,from:?string,to:?string}|null
+     */
+    protected function detectLevelChange(array $before, array $after): ?array
+    {
+        $classroomIds = array_unique(array_merge(array_keys($before), array_keys($after)));
+        foreach ($classroomIds as $cid) {
+            $from = $before[$cid] ?? null;
+            $to   = $after[$cid] ?? null;
+            if ($from !== $to && $to !== null) {
+                return ['classroom_id' => (int) $cid, 'from' => $from, 'to' => $to];
+            }
+        }
+        return null;
     }
 
     // ---------------------------------------------------------------------
@@ -558,21 +698,28 @@ class MissionEvaluator
                 }
             });
 
-        // Filter JSON OR-ANY untuk masing-masing daftar ID
-        $maps = [
-            'assignment_ids' => 'config_json->assignment_ids',
-            'material_ids'   => 'config_json->material_ids',
-            'program_ids'    => 'config_json->program_ids',
+        // Filter JSON OR-ANY — config_json is on mission_criteria, NOT missions.
+        // Use whereHas('criteria') with OR grouping for JSON contains.
+        $jsonFilters = [
+            'assignment_ids' => 'assignment_ids',
+            'material_ids'   => 'material_ids',
+            'program_ids'    => 'program_ids',
         ];
 
-        foreach ($maps as $cfgKey => $jsonPath) {
+        foreach ($jsonFilters as $cfgKey => $jsonField) {
             if (!empty($cfg[$cfgKey])) {
                 $vals = array_values(array_unique(array_map('intval', (array) $cfg[$cfgKey])));
-                $this->whereJsonContainsAny($q, $jsonPath, $vals);
+                $q->whereHas('criteria', function (Builder $sub) use ($jsonField, $vals) {
+                    $sub->where(function (Builder $or) use ($jsonField, $vals) {
+                        foreach ($vals as $v) {
+                            $or->orWhereJsonContains('mission_criteria.config_json->' . $jsonField, $v);
+                        }
+                    });
+                });
             }
         }
 
-        return $q->pluck('id')->all();
+        return $q->pluck('missions.id')->all();
     }
 
     /** Tambahkan klausa (JSON_CONTAINS col ANY OF $vals) secara aman. */
@@ -591,22 +738,28 @@ class MissionEvaluator
     {
         $candidates = [];
 
-        if (Schema::hasTable('assignment_submissions')) {
-            $col = Schema::hasColumn('assignment_submissions','graded_at') ? 'graded_at' : 'updated_at';
+        if (\App\Support\SchemaCache::hasTable('assignment_submissions')) {
+            $col = \App\Support\SchemaCache::hasColumn('assignment_submissions','graded_at') ? 'graded_at' : 'updated_at';
             $ts  = DB::table('assignment_submissions')
                 ->where('student_id', $user->id)
                 ->max($col);
             if ($ts) $candidates[] = strtotime($ts);
         }
 
-        if (Schema::hasTable('material_reads')) {
-            $col = Schema::hasColumn('material_reads','completed_at') ? 'completed_at' : 'updated_at';
+        if (\App\Support\SchemaCache::hasTable('material_reads')) {
+            $col = \App\Support\SchemaCache::hasColumn('material_reads','completed_at') ? 'completed_at' : 'updated_at';
             $ts  = DB::table('material_reads')->where('user_id', $user->id)->max($col);
+            if ($ts) $candidates[] = strtotime($ts);
+        } elseif (\App\Support\SchemaCache::hasTable('activity_logs')) {
+            $ts = DB::table('activity_logs')
+                ->where('user_id', $user->id)
+                ->whereIn('action', ['material_viewed', 'material.read'])
+                ->max('created_at');
             if ($ts) $candidates[] = strtotime($ts);
         }
 
-        if (Schema::hasTable('attendances')) {
-            $col = Schema::hasColumn('attendances','updated_at') ? 'updated_at' : null;
+        if (\App\Support\SchemaCache::hasTable('attendances')) {
+            $col = \App\Support\SchemaCache::hasColumn('attendances','updated_at') ? 'updated_at' : null;
             if ($col) {
                 $ts = DB::table('attendances')->where('student_id', $user->id)->max($col);
                 if ($ts) $candidates[] = strtotime($ts);

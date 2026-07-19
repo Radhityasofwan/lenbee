@@ -1,280 +1,166 @@
+{{-- Student Schedules — Clean, no booking, reports visible --}}
 @extends('layouts.app')
 
-@section('title', 'Jadwal Kelas')
+@section('title', 'Jadwal Saya')
 
 @section('content')
 @php
-    $filters        = $filters ?? [];
-    $from           = $filters['from'] ?? request('from');
-    $to             = $filters['to'] ?? request('to');
-    $type           = $filters['type'] ?? request('type');
-    $programId      = (string)($filters['program_id'] ?? request('program_id', ''));
-    $q              = trim($filters['q'] ?? request('q', ''));
+ use Illuminate\Support\Carbon;
 
-    $programOptions = $programOptions ?? [];
-    /** @var \Illuminate\Contracts\Pagination\LengthAwarePaginator|\Illuminate\Support\Collection $schedules */
-    $schedules      = $schedules ?? collect();
+ $filters = $filters ?? [];
+ $from  = $filters['from'] ?? request('from');
+ $to    = $filters['to'] ?? request('to');
+ $type  = $filters['type'] ?? request('type');
+ $q     = trim($filters['q'] ?? request('q', ''));
+ $hasFilter = filled($from) || filled($to) || filled($type) || filled($q);
 
-    // myBookings = array_flip(schedule_id) dari attendance non-cancelled
-    $myBookings     = is_array($myBookings ?? null) ? $myBookings : [];
+ $total = method_exists($schedules, 'total') ? $schedules->total() : count($schedules);
 
-    // Pemetaan status untuk badge
-    $statusMap = [
-        'booked'    => ['txt' => 'Booked',        'cls' => 'bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300'],
-        'present'   => ['txt' => 'Hadir',         'cls' => 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'],
-        'attended'  => ['txt' => 'Hadir',         'cls' => 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'],
-        'late'      => ['txt' => 'Terlambat',     'cls' => 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300'],
-        'absent'    => ['txt' => 'Tidak Hadir',   'cls' => 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300'],
-        'cancelled' => ['txt' => 'Dibatalkan',    'cls' => 'bg-slate-200 text-slate-700 dark:bg-slate-600/40 dark:text-slate-300'],
-    ];
-    $renderBadge = function (?string $status) use ($statusMap) {
-        $key = strtolower((string) $status);
-        if (!isset($statusMap[$key])) return '';
-        $m = $statusMap[$key];
-        return '<span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium '.$m['cls'].'">'.$m['txt'].'</span>';
-    };
-
-    // Metrik ringkas
-    $total      = method_exists($schedules, 'total') ? $schedules->total()
-                  : (method_exists($schedules,'count') ? $schedules->count() : (is_iterable($schedules) ? count($schedules) : 0));
-    $pageCount  = method_exists($schedules,'count') ? $schedules->count() : (is_iterable($schedules) ? count($schedules) : 0);
-    $bookedPage = 0; $upcomingPage = 0;
-    foreach ($schedules as $sc) {
-        if (isset($myBookings[$sc->id])) $bookedPage++;
-        if (!empty($sc->start_time) && $sc->start_time->isFuture()) $upcomingPage++;
-    }
-
-    $hasFilter = filled($from) || filled($to) || filled($type) || filled($programId) || filled($q);
+ // Attendance status map
+ $attMap = $attMap ?? [];
+ $attendStatus = function($scheduleId) use ($attMap): ?string {
+  return $attMap[$scheduleId] ?? null;
+ };
 @endphp
 
-<div class="space-y-8">
+<div class="space-y-6">
 
-    {{-- ==================== HERO COLORFUL ==================== --}}
-    <x-hero.conic
-        variant="cool"
-        density="soft"
-        position="top-left"
-        layout="split"
-        title="Jadwal Kelas"
-        :subtitle="$hasFilter ? 'Lihat & booking jadwal sesuai filter yang dipilih.' : 'Lihat dan booking jadwal kelas yang tersedia.'"
-        class="rounded-3xl"
-    >
-        {{-- Ringkasan metrik --}}
-        <div class="grid grid-cols-4 gap-3 text-center">
-            <div>
-                <div class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">{{ number_format($total) }}</div>
-                <div class="text-xs text-slate-500 dark:text-slate-400">Total</div>
-            </div>
-            <div>
-                <div class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">{{ number_format($pageCount) }}</div>
-                <div class="text-xs text-slate-500 dark:text-slate-400">Ditampilkan</div>
-            </div>
-            <div>
-                <div class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">{{ number_format($upcomingPage) }}</div>
-                <div class="text-xs text-slate-500 dark:text-slate-400">Mendatang (hal.)</div>
-            </div>
-            <div>
-                <div class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">{{ number_format($bookedPage) }}</div>
-                <div class="text-xs text-slate-500 dark:text-slate-400">Booked (hal.)</div>
-            </div>
-        </div>
+ {{-- HEADER --}}
+ <div class="flex flex-wrap items-center justify-between gap-3">
+  <div>
+   <h1 class="text-2xl font-extrabold text-slate-800">📅 Jadwal Saya</h1>
+   <p class="text-sm text-slate-500 mt-1">{{ number_format($total) }} jadwal</p>
+  </div>
+  <div class="flex gap-2">
+   <a href="{{ route('student.schedules.calendar') }}"
+    class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-white font-bold shadow-lg hover:shadow-xl transition-all text-sm"
+    style="background:linear-gradient(135deg,#6366F1,#8B5CF6)">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+     <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+     <line x1="16" y1="2" x2="16" y2="6"/>
+     <line x1="8" y1="2" x2="8" y2="6"/>
+     <line x1="3" y1="10" x2="21" y2="10"/>
+    </svg>
+    Kalender
+   </a>
+  </div>
+ </div>
 
-        <x-slot:actions>
-            <div class="flex flex-wrap gap-2">
-                @if ($hasFilter && Route::has('student.schedules.index'))
-                    <a href="{{ route('student.schedules.index') }}"
-                       class="inline-flex items-center gap-2 px-4 py-2 rounded-full surface-soft ring-1 ring-slate-900/5 dark:ring-white/10 hover:bg-white/60 dark:hover:bg-slate-800/60 transition">
-                        Hapus Filter
-                    </a>
-                @endif
-            </div>
-        </x-slot:actions>
-    </x-hero.conic>
-
-    {{-- ==================== NOTIFIKASI ==================== --}}
-    @if (session('success'))
-        <div class="surface-soft ring-1 ring-slate-900/5 dark:ring-white/10 rounded-2xl px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
-            {{ session('success') }}
-        </div>
+ {{-- FILTER --}}
+ <div class="bg-white rounded-2xl ring-1 ring-slate-900/10 p-4">
+  <form method="get" class="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
+   <div>
+    <label class="block text-xs font-semibold text-slate-500 mb-1">Dari</label>
+    <input type="date" name="from" value="{{ $from }}" class="w-full rounded-xl border-2 border-[#f0ece6] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400">
+   </div>
+   <div>
+    <label class="block text-xs font-semibold text-slate-500 mb-1">Sampai</label>
+    <input type="date" name="to" value="{{ $to }}" class="w-full rounded-xl border-2 border-[#f0ece6] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400">
+   </div>
+   <div>
+    <label class="block text-xs font-semibold text-slate-500 mb-1">Tipe</label>
+    <select name="type" class="w-full rounded-xl border-2 border-[#f0ece6] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400">
+     <option value="">Semua</option>
+     <option value="online" @selected($type==='online')>💻 Online</option>
+     <option value="offline" @selected($type==='offline')>🏫 Offline</option>
+    </select>
+   </div>
+   <div>
+    <label class="block text-xs font-semibold text-slate-500 mb-1">Cari</label>
+    <input type="text" name="q" value="{{ $q }}" placeholder="Cari jadwal..." class="w-full rounded-xl border-2 border-[#f0ece6] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400">
+   </div>
+   <div class="flex gap-2">
+    <button class="px-4 py-2 rounded-xl bg-brand-500 text-white font-semibold text-sm hover:bg-brand-600 transition">Filter</button>
+    @if($hasFilter)
+    <a href="{{ route('student.schedules.index') }}" class="px-4 py-2 rounded-xl border-2 border-[#f0ece6] text-sm font-semibold hover:bg-slate-50 transition">Reset</a>
     @endif
-    @if ($errors->any())
-        <div class="surface-soft ring-1 ring-slate-900/5 dark:ring-white/10 rounded-2xl px-4 py-3 text-sm text-rose-700 dark:text-rose-300">
-            {{ $errors->first() }}
-        </div>
-    @endif
+   </div>
+  </form>
+ </div>
 
-    {{-- ==================== FILTER ==================== --}}
-    <x-section.conic variant="default" density="soft" position="top-right">
-        <form method="get" class="grid gap-4 md:grid-cols-6 items-end">
-            <div>
-                <label for="from" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Dari Tanggal</label>
-                <input type="date" id="from" name="from" value="{{ $from }}"
-                       class="w-full rounded-xl surface-soft ring-1 ring-slate-900/5 dark:ring-white/10 focus:outline-none focus:ring-2 focus:ring-brand-400 text-sm">
-            </div>
-            <div>
-                <label for="to" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Sampai Tanggal</label>
-                <input type="date" id="to" name="to" value="{{ $to }}"
-                       class="w-full rounded-xl surface-soft ring-1 ring-slate-900/5 dark:ring-white/10 focus:outline-none focus:ring-2 focus:ring-brand-400 text-sm">
-            </div>
-            <div>
-                <label for="type" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Tipe</label>
-                <select id="type" name="type"
-                        class="w-full rounded-xl surface-soft ring-1 ring-slate-900/5 dark:ring-white/10 focus:outline-none focus:ring-2 focus:ring-brand-400 text-sm">
-                    <option value="">Semua Tipe</option>
-                    <option value="online"  @selected(($type ?? '') === 'online')>Online</option>
-                    <option value="offline" @selected(($type ?? '') === 'offline')>Offline</option>
-                </select>
-            </div>
-            <div>
-                <label for="program_id" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Program</label>
-                <select id="program_id" name="program_id"
-                        class="w-full rounded-xl surface-soft ring-1 ring-slate-900/5 dark:ring-white/10 focus:outline-none focus:ring-2 focus:ring-brand-400 text-sm">
-                    <option value="">Semua Program</option>
-                    @foreach($programOptions as $id => $title)
-                        <option value="{{ $id }}" @selected($programId === (string)$id)>{{ $title }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="md:col-span-2">
-                <label for="q" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Cari</label>
-                <div class="relative">
-                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27a6.471 6.471 0 0 0 1.57-4.23C16 6.01 13.99 4 11.5 4S7 6.01 7 9.5 9.01 15 11.5 15c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l4.25 4.25L19.75 18 15.5 14Zm-4 0C9.01 14 7 11.99 7 9.5S9.01 5 11.5 5 16 7.01 16 9.5 13.99 14 11.5 14Z"/></svg>
-                    </span>
-                    <input type="text" id="q" name="q" value="{{ $q }}" placeholder="Cari judul jadwal…"
-                           class="pl-10 pr-3 py-2 w-full rounded-xl surface-soft ring-1 ring-slate-900/5 dark:ring-white/10 focus:outline-none focus:ring-2 focus:ring-brand-400 text-sm text-slate-700 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500">
-                </div>
-            </div>
-            <div class="md:col-span-6 flex gap-2">
-                <button class="px-4 py-2 rounded-xl bg-brand-500 text-white font-semibold text-sm hover:bg-brand-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-400 transition">
-                    Filter
-                </button>
-                @if (Route::has('student.schedules.index'))
-                <a href="{{ route('student.schedules.index') }}"
-                   class="px-4 py-2 rounded-xl surface-soft ring-1 ring-slate-900/5 dark:ring-white/10 text-sm font-semibold hover:bg-white/60 dark:hover:bg-slate-800/60 transition">
-                    Reset
-                </a>
-                @endif
-            </div>
-        </form>
-    </x-section.conic>
+ {{-- SCHEDULE LIST --}}
+ <div class="space-y-3">
+  @forelse($schedules as $s)
+  @php
+   $start = $s->start_time instanceof \DateTimeInterface ? Carbon::instance($s->start_time) : (is_string($s->start_time) ? Carbon::parse($s->start_time) : null);
+   $end   = $s->end_time instanceof \DateTimeInterface ? Carbon::instance($s->end_time) : (is_string($s->end_time) ? Carbon::parse($s->end_time) : null);
+   $isPast = $start?->isPast() ?? false;
+   $teacherName = $s->teacher->name ?? '—';
+   $myStatus = $attendStatus($s->id);
+   $isCompleted = $s->status === 'completed';
+   $isScheduled = $s->status === 'scheduled';
+   $hasReport = !empty($s->session_report);
+   $typeIcon = ($s->type === 'online')
+    ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10l4.55-2.73a1 1 0 011.06.04 1 1 0 01.4.78v7.82a1 1 0 01-1.46.86L15 14"/><path d="M9 14l-4.55 2.73A1 1 0 013.38 16.8V8.98a1 1 0 01.46-.86A1 1 0 014.4 8.1L9 10"/></svg>'
+    : '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>';
 
-    {{-- ==================== DAFTAR JADWAL ==================== --}}
-    <x-section.conic variant="cool" density="soft" position="bottom-left" class="p-0">
-        @forelse($schedules as $schedule)
-            @php
-                $isBooked   = isset($myBookings[$schedule->id]);
-                $isPast     = !empty($schedule->start_time) && $schedule->start_time->isPast();
-                $isOnline   = strtolower($schedule->type ?? '') === 'online';
-                $typeBadge  = $isOnline
-                                ? 'bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300'
-                                : 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300';
-                $typeText   = $isOnline ? 'Online' : 'Offline';
-                $teacher    = $schedule->teacher->name ?? 'N/A';
-                $program    = $schedule->program->title ?? 'Umum';
+   $statusBadge = match($myStatus) {
+    'present','attended' => '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Hadir</span>',
+    'late' => '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Terlambat</span>',
+    'absent' => '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Absen</span>',
+    default => $isCompleted
+     ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Selesai</span>'
+     : '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-700"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Terjadwal</span>',
+   };
+  @endphp
 
-                // Tanggal & jam 24h
-                $startD     = optional($schedule->start_time)->format('d M Y');
-                $timeRange  = (optional($schedule->start_time)->format('H:i') ?? '—') . ' - ' . (optional($schedule->end_time)->format('H:i') ?? '—');
+  <div class="bg-white rounded-2xl ring-1 ring-slate-900/10 p-4 sm:p-5 hover:ring-slate-900/20 transition-all
+   {{ $isCompleted ? 'border-l-4 border-l-emerald-400' : '' }}">
+   <div class="flex flex-col sm:flex-row sm:items-start gap-4">
 
-                // Jika controller mengirim 'my_status' (disarankan), gunakan;
-                // jika tidak ada, fallback: status = 'booked' bila ada di myBookings.
-                $myStatus   = $schedule->my_status ?? ($isBooked ? 'booked' : null);
-                $badgeHtml  = $myStatus ? $renderBadge($myStatus) : '';
-            @endphp
+    {{-- Date --}}
+    <div class="shrink-0 sm:w-28 text-center sm:text-left">
+     <div class="text-lg font-extrabold text-slate-800">{{ $start?->format('d') ?? '—' }}</div>
+     <div class="text-xs font-bold text-slate-400 uppercase">{{ $start?->translatedFormat('M Y') ?? '—' }}</div>
+     <div class="text-[11px] text-slate-500 mt-1">{{ $start?->format('H:i') ?? '—' }} – {{ $end?->format('H:i') ?? '—' }}</div>
+    </div>
 
-            <div class="p-4 sm:p-5 transition hover:bg-white/60 dark:hover:bg-slate-800/60 grid md:grid-cols-12 gap-4 items-center">
-                <div class="md:col-span-2">
-                    <div class="font-semibold text-slate-800 dark:text-slate-100">{{ $startD }}</div>
-                    <div class="text-xs text-slate-600 dark:text-slate-300">{{ $timeRange }}</div>
-                </div>
+    {{-- Info --}}
+    <div class="flex-1 min-w-0">
+     <div class="flex items-center gap-2 flex-wrap mb-1">
+      <p class="font-bold text-slate-800">{{ $s->title }}</p>
+      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold
+       {{ $s->type === 'online' ? 'bg-sky-100 text-sky-700' : 'bg-amber-100 text-amber-700' }}">
+       {!! $typeIcon !!} {{ $s->type === 'online' ? 'Online' : 'Offline' }}
+      </span>
+      {!! $statusBadge !!}
+     </div>
+     <p class="text-xs text-slate-500">
+      Guru: <strong>{{ $teacherName }}</strong>
+      @if($s->location) · 📍 {{ $s->location }} @endif
+     </p>
 
-                <div class="md:col-span-7 min-w-0">
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <p class="font-semibold text-slate-800 dark:text-slate-100 truncate">{{ $schedule->title }}</p>
-                        <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium {{ $typeBadge }}">
-                            {{ $typeText }}
-                        </span>
-                        @if ($isPast)
-                            <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-200 text-slate-700 dark:bg-slate-600/40 dark:text-slate-300">
-                                Lewat
-                            </span>
-                        @endif
-                        {!! $badgeHtml !!}
-                    </div>
-                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-                        {{ $program }} • Guru: {{ $teacher }}
-                    </p>
-                    @if (!empty($schedule->location))
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Lokasi/Link: {{ $schedule->location }}</p>
-                    @endif
+     {{-- Report — tampil jika jadwal sudah completed dan ada report --}}
+     @if($isCompleted && $hasReport)
+     <div class="mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-100">
+      <div class="flex items-center gap-1.5 mb-1">
+       <svg class="w-4 h-4 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+       <span class="text-xs font-extrabold text-emerald-700">Laporan Sesi</span>
+      </div>
+      <p class="text-sm text-emerald-800 leading-relaxed">{{ $s->session_report }}</p>
+     </div>
+     @endif
 
-                    @if ($isPast && $isBooked && empty($schedule->my_status))
-                        <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-                            Menunggu penandaan kehadiran oleh guru.
-                        </p>
-                    @endif
-                </div>
+     {{-- Info tambahan untuk jadwal yang sudah selesai tanpa report --}}
+     @if($isCompleted && !$hasReport)
+     <p class="text-xs text-slate-400 mt-2">Sesi selesai. Guru belum menambahkan laporan.</p>
+     @endif
+    </div>
 
-                <div class="md:col-span-3 md:text-right">
-                @if($status)
-                    @php
-                    $statusMap = [
-                        'booked'    => ['label' => 'Booked',   'class' => 'bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300'],
-                        'present'   => ['label' => 'Hadir',    'class' => 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'],
-                        'late'      => ['label' => 'Terlambat','class' => 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300'],
-                        'absent'    => ['label' => 'Tidak Hadir','class' => 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300'],
-                        'cancelled' => ['label' => 'Dibatalkan','class' => 'bg-slate-200 text-slate-700 dark:bg-slate-600/40 dark:text-slate-300'],
-                    ];
-                    $meta = $statusMap[$status] ?? ['label' => strtoupper($status), 'class' => 'bg-slate-200 text-slate-700 dark:bg-slate-600/40 dark:text-slate-300'];
-                    @endphp
+   </div>
+  </div>
+  @empty
+  <div class="text-center py-16">
+   <div class="text-5xl mb-4">📅</div>
+   <p class="text-slate-500 font-bold">Belum ada jadwal</p>
+   <p class="text-sm text-slate-400 mt-1">Jadwal dari guru akan muncul di sini</p>
+  </div>
+  @endforelse
+ </div>
 
-                    <div class="flex items-center md:justify-end gap-2">
-                    <span class="inline-flex items-center gap-1 text-xs px-3 py-1 rounded-full font-medium {{ $meta['class'] }}">
-                        {{ $meta['label'] }}
-                    </span>
+ @if(method_exists($schedules, 'hasPages') && $schedules->hasPages())
+ <div class="mt-4">{{ $schedules->withQueryString()->links() }}</div>
+ @endif
 
-                    {{-- tombol Batal hanya saat booked & jadwal belum lewat --}}
-                    @if($status === 'booked' && !$isPast && Route::has('student.schedules.cancel'))
-                        <form method="POST" action="{{ route('student.schedules.cancel', $schedule) }}"
-                            onsubmit="return confirm('Anda yakin ingin membatalkan booking ini?')">
-                        @csrf @method('DELETE')
-                        <button type="submit"
-                                class="px-3 py-1.5 text-xs sm:text-sm rounded-xl surface-soft ring-1 ring-slate-900/5 dark:ring-white/10
-                                        text-rose-700 dark:text-rose-300 hover:bg-rose-50/60 dark:hover:bg-rose-500/10 transition">
-                            Batal
-                        </button>
-                        </form>
-                    @endif
-                    </div>
-                @else
-                    {{-- Belum ada attendance: tampilkan tombol Book (lama) --}}
-                    @if(Route::has('student.schedules.book'))
-                    <form method="POST" action="{{ route('student.schedules.book', $schedule) }}">
-                    @csrf
-                    <button type="submit" @disabled($isPast)
-                            class="px-4 py-2 text-sm rounded-xl font-semibold w-full md:w-auto
-                                {{ $isPast
-                                ? 'opacity-60 cursor-not-allowed surface-soft ring-1 ring-slate-900/5 dark:ring-white/10'
-                                : 'bg-brand-500 text-white hover:bg-brand-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-400 transition' }}">
-                        Book Jadwal
-                    </button>
-                    </form>
-                    @endif
-                @endif
-                </div>
-            </div>
-            <hr class="border-slate-200/70 dark:border-slate-700/50 last:hidden">
-        @empty
-            <p class="p-8 text-center text-sm text-slate-500 dark:text-slate-400">Tidak ada jadwal yang sesuai dengan filter Anda.</p>
-        @endforelse
-    </x-section.conic>
-
-    {{-- ==================== PAGINATION ==================== --}}
-    @if (method_exists($schedules, 'hasPages') && $schedules->hasPages())
-        <div class="mt-4">
-            {{ $schedules->withQueryString()->links() }}
-        </div>
-    @endif
 </div>
 @endsection

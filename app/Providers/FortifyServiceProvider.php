@@ -22,7 +22,8 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Gunakan routes auth buatan sendiri (routes/auth.php) agar tidak konflik saat route:cache
+        Fortify::ignoreRoutes();
     }
 
     /**

@@ -4,180 +4,192 @@ namespace App\Policies;
 
 use App\Models\Assignment;
 use App\Models\User;
+use Illuminate\Auth\Access\HandlesAuthorization;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class AssignmentPolicy
 {
+    use HandlesAuthorization;
+
     /**
-     * System Admin boleh semuanya.
+     * Helper: apakah user seorang admin (opsional, jika kamu punya kolom/role seperti ini).
+     * Sesuaikan jika berbeda, atau kembalikan selalu false jika tidak ada konsep admin.
      */
-    public function before(User $user): ?bool
+    protected function isAdmin(User $user): bool
     {
-        if ($user->isSystemAdmin()) {
-            return true;
+        return method_exists($user, 'isAdmin')
+            ? (bool) $user->isAdmin()
+            : (isset($user->role) && $user->role === 'admin');
+    }
+
+    /** Helper: apakah user seorang guru? */
+    protected function isTeacher(User $user): bool
+    {
+        return method_exists($user, 'isTeacher')
+            ? (bool) $user->isTeacher()
+            : (isset($user->role) && $user->role === 'teacher');
+    }
+
+    /** Helper: apakah user seorang siswa? */
+    protected function isStudent(User $user): bool
+    {
+        return method_exists($user, 'isStudent')
+            ? (bool) $user->isStudent()
+            : (isset($user->role) && $user->role === 'student');
+    }
+
+    /** Helper: tenant sama jika kolom tenant_id ada. */
+    protected function sameTenant(?int $aTenantId, ?int $bTenantId): bool
+    {
+        return is_null($aTenantId) || is_null($bTenantId) ? true : ($aTenantId === $bTenantId);
+    }
+
+    /** Owner guru dari assignment (atau admin). */
+    protected function isOwnerOrAdmin(User $user, Assignment $assignment): bool
+    {
+        if ($this->isAdmin($user)) return true;
+
+        return $this->isTeacher($user)
+            && (!\App\Support\SchemaCache::hasColumn('assignments', 'tenant_id') || $assignment->tenant_id === $user->tenant_id)
+            && (int) $assignment->teacher_id === (int) $user->id;
+    }
+
+    /**
+     * Cek apakah siswa boleh mengakses (lihat/kerjakan/submit) assignment
+     * berdasarkan assign_scope:
+     * - manual : harus ada di pivot assignment_user.
+     * - auto   : anggota classroom dari program assignment; jika ada level
+     *            efektif (assignment.level || program.level), maka level siswa
+     *            (di pivot classroom_user.level) harus cocok/nullable.
+     */
+    protected function studentMatchesAudience(User $student, Assignment $assignment): bool
+    {
+        // Syarat dasar
+        if (!$this->isStudent($student)) return false;
+        if (\App\Support\SchemaCache::hasColumn('assignments', 'tenant_id') && $assignment->tenant_id !== $student->tenant_id) {
+            return false;
         }
-        return null;
+
+        $scope = $assignment->assign_scope ?? 'auto';
+
+        if ($scope === 'manual') {
+            // Whitelist via pivot assignment_user
+            return $assignment->students()
+                ->where('users.id', $student->id)
+                ->exists();
+        }
+
+        // AUTO
+        $program = $assignment->program;
+        if (!$program) return false;
+
+        // Asumsi Program menyimpan classroom_id (sesuai relasi Classroom::programs())
+        $classroomId = $program->classroom_id ?? null;
+        if (!$classroomId) return false;
+
+        $q = DB::table('classroom_user')
+            ->where('classroom_id', $classroomId)
+            ->where('user_id', $student->id);
+
+        // Filter level jika ada effective_level
+        $effectiveLevel = $assignment->effective_level; // accessor yang sudah ada pada model kamu
+        if ($effectiveLevel && \App\Support\SchemaCache::hasColumn('classroom_user', 'level')) {
+            $q->where(function ($qq) use ($effectiveLevel) {
+                $qq->whereNull('level')
+                   ->orWhere('level', strtolower((string) $effectiveLevel));
+            });
+        }
+
+        return $q->exists();
     }
 
-    /**
-     * Lihat daftar assignment (umum untuk peran pengelola).
-     */
-    public function viewAny(User $user): bool
-    {
-        return $user->isOwner() || $user->isTeacher();
-    }
+    /* ===================== Abilities untuk SISWA ===================== */
 
-    /**
-     * Lihat detail assignment.
-     * - Owner/creator: boleh.
-     * - Siswa: hanya jika ditugaskan.
-     */
+    /** Boleh melihat detail assignment (halaman instruksi/soal)? */
     public function view(User $user, Assignment $assignment): bool
     {
-        if ($this->isOwnerOrCreator($user, $assignment)) {
-            return true;
+        if ($this->isAdmin($user)) return true;
+
+        // Guru pemilik boleh melihat
+        if ($this->isOwnerOrAdmin($user, $assignment)) return true;
+
+        // Siswa: harus match audiens
+        return $this->studentMatchesAudience($user, $assignment);
+    }
+
+    /** Boleh mulai/mengerjakan (work on) assignment? */
+    public function workOn(User $user, Assignment $assignment): bool
+    {
+        if ($this->isAdmin($user)) return true;
+
+        // Guru pemilik boleh "melihat" namun tidak "mengerjakan" sebagai siswa.
+        // Jika ingin izinkan preview, kamu bisa return true di sini untuk guru pemilik.
+        if ($this->isOwnerOrAdmin($user, $assignment)) {
+            return true; // preview pengerjaan oleh guru (opsional). Set ke false jika tidak ingin.
         }
 
-        if ($user->isStudent()) {
-            return $assignment->students()->where('user_id', $user->id)->exists();
-        }
-
-        return false;
+        return $this->studentMatchesAudience($user, $assignment);
     }
 
-    /**
-     * Membuat assignment.
-     */
-    public function create(User $user): bool
-    {
-        return $user->isOwner() || $user->isTeacher();
-    }
-
-    /**
-     * Memperbarui assignment.
-     * (catatan: builder soal memakai izin terpisah: import/reorder/autograde dkk)
-     */
-    public function update(User $user, Assignment $assignment): bool
-    {
-        return $this->isOwnerOrCreator($user, $assignment);
-    }
-
-    /**
-     * Menghapus assignment.
-     */
-    public function delete(User $user, Assignment $assignment): bool
-    {
-        return $this->isOwnerOrCreator($user, $assignment);
-    }
-
-    /**
-     * Restore assignment.
-     */
-    public function restore(User $user, Assignment $assignment): bool
-    {
-        return $this->isOwnerOrCreator($user, $assignment);
-    }
-
-    /**
-     * Hapus permanen: hanya owner pada tenant yang sama.
-     */
-    public function forceDelete(User $user, Assignment $assignment): bool
-    {
-        return $user->isOwner() && $user->tenant_id === $assignment->tenant_id;
-    }
-
-    /**
-     * Submit tugas: hanya siswa yang ditugaskan.
-     */
+    /** Boleh submit jawaban? (umumnya sama dengan workOn) */
     public function submit(User $user, Assignment $assignment): bool
     {
-        if ($user->isStudent()) {
-            return $assignment->students()->where('user_id', $user->id)->exists();
+        if ($this->isAdmin($user)) return true;
+
+        if ($this->isOwnerOrAdmin($user, $assignment)) {
+            return true; // izinkan guru melakukan aksi administrasi atas submission (opsional).
         }
-        return false;
+
+        return $this->studentMatchesAudience($user, $assignment);
     }
 
-    /**
-     * Grade submission: owner atau guru pembuat.
-     */
-    public function grade(User $user, Assignment $assignment): bool
+    /* ===================== Abilities untuk GURU ===================== */
+
+    /** Boleh membuat assignment baru? (harus guru atau admin) */
+    public function create(User $user): bool
     {
-        return $this->isOwnerOrCreator($user, $assignment);
+        return $this->isAdmin($user) || $this->isTeacher($user);
     }
 
-    /**
-     * Lihat daftar submission: owner atau guru pembuat.
-     */
-    public function viewSubmissions(User $user, Assignment $assignment): bool
+    /** Boleh mengubah assignment? (owner atau admin) */
+    public function update(User $user, Assignment $assignment): bool
     {
-        return $this->isOwnerOrCreator($user, $assignment);
+        return $this->isOwnerOrAdmin($user, $assignment);
     }
 
-    /**
-     * Lihat statistik: owner atau guru pembuat.
-     */
-    public function viewStatistics(User $user, Assignment $assignment): bool
+    /** Boleh menghapus assignment? (owner atau admin) */
+    public function delete(User $user, Assignment $assignment): bool
     {
-        return $this->isOwnerOrCreator($user, $assignment);
+        return $this->isOwnerOrAdmin($user, $assignment);
     }
 
-    /**
-     * Export data (Excel/Word/PDF/Kunci): owner atau guru pembuat.
-     */
-    public function export(User $user, Assignment $assignment): bool
+    /** Boleh mengelola soal (builder: tambah/ubah/hapus/reorder)? */
+    public function manageQuestions(User $user, Assignment $assignment): bool
     {
-        return $this->isOwnerOrCreator($user, $assignment);
+        return $this->isOwnerOrAdmin($user, $assignment);
     }
 
-    /**
-     * ====== IZIN KHUSUS BUILDER / QUESTION MANAGEMENT ======
-     * Import soal: HANYA guru pembuat (mengubah konten soal).
-     */
-    public function import(User $user, Assignment $assignment): bool
-    {
-        return $this->isCreator($user, $assignment);
-    }
-
-    /**
-     * Reorder soal: HANYA guru pembuat.
-     */
-    public function reorder(User $user, Assignment $assignment): bool
-    {
-        return $this->isCreator($user, $assignment);
-    }
-
-    /**
-     * Autograde semua submission: HANYA guru pembuat.
-     */
+    /** Boleh autograde semua submission pada assignment ini? */
     public function autograde(User $user, Assignment $assignment): bool
     {
-        return $this->isCreator($user, $assignment);
+        return $this->isOwnerOrAdmin($user, $assignment);
     }
 
-    // ---------------------------------------------------------------------
-    // Helpers
-    // ---------------------------------------------------------------------
-
-    /**
-     * Owner tenant yang sama ATAU guru pembuat assignment.
-     */
-    private function isOwnerOrCreator(User $user, Assignment $assignment): bool
+    /** Boleh kelola audiens (ubah assign_scope, sync manual)? */
+    public function manageAudience(User $user, Assignment $assignment): bool
     {
-        if ($this->isCreator($user, $assignment)) {
-            return true;
-        }
-
-        if ($user->isOwner() && $user->tenant_id === $assignment->tenant_id) {
-            return true;
-        }
-
-        return false;
+        return $this->isOwnerOrAdmin($user, $assignment);
     }
 
-    /**
-     * Guru pembuat assignment (pemilik soal).
-     */
-    private function isCreator(User $user, Assignment $assignment): bool
+    /** Export/Import (Excel/Word/PDF/Template) — hak milik guru atau admin. */
+    public function export(User $user, Assignment $assignment): bool
     {
-    return $user->isTeacher() && $user->id === $assignment->teacher_id;
+        return $this->isOwnerOrAdmin($user, $assignment);
+    }
+
+    public function import(User $user, Assignment $assignment): bool
+    {
+        return $this->isOwnerOrAdmin($user, $assignment);
     }
 }

@@ -157,7 +157,7 @@ class AssignmentBuilderController extends Controller
         $tenant  = Auth::user()->tenant_id;
         $teacher = Auth::id();
 
-        return Assignment::when(Schema::hasColumn('assignments','tenant_id'), fn($q)=>$q->where('tenant_id',$tenant))
+        return Assignment::when(\App\Support\SchemaCache::hasColumn('assignments','tenant_id'), fn($q)=>$q->where('tenant_id',$tenant))
             ->where('teacher_id',$teacher)
             ->findOrFail($id);
     }

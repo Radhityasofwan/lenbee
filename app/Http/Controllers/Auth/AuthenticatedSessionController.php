@@ -33,6 +33,7 @@ class AuthenticatedSessionController extends Controller
             case 'system_admin':
                 return redirect()->route('admin.dashboard');
 
+            case 'admin':
             case 'owner':
                 return redirect()->route('owner.dashboard', [
                     'tenant' => $user->tenant_id,

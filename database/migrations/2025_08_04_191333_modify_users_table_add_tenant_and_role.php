@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::table('users', function (Blueprint $table) {
             $table->foreignId('tenant_id')->nullable()->constrained()->onDelete('cascade');
-            $table->enum('role', ['system_admin', 'owner', 'teacher', 'student', 'parent'])->after('password');
+            $table->enum('role', ['system_admin', 'admin', 'owner', 'teacher', 'student', 'parent'])->after('password');
             $table->boolean('is_active')->default(true)->after('role');
         });
     }

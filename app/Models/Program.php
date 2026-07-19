@@ -92,33 +92,144 @@ class Program extends Model
         $query->where($this->getTable().'.tenant_id', $user->tenant_id);
 
         if ($user->isStudent()) {
-            // Kumpulkan classroom_id yang diikuti siswa, via relasi (jika ada) atau pivot mentah.
+            // Kumpulkan classroom_id yang diikuti siswa
             $classroomIds = [];
             if (method_exists($user, 'classrooms')) {
-                try {
-                    $classroomIds = $user->classrooms()->pluck('classrooms.id')->all();
-                } catch (\Throwable $e) { $classroomIds = []; }
-            } elseif (Schema::hasTable('classroom_user')) {
+                try { $classroomIds = $user->classrooms()->pluck('classrooms.id')->all(); } catch (\Throwable) { $classroomIds = []; }
+            } elseif (\App\Support\SchemaCache::hasTable('classroom_user')) {
                 try {
                     $q = DB::table('classroom_user')->where('user_id', $user->id);
-                    if (Schema::hasColumn('classroom_user','tenant_id')) {
-                        $q->where('tenant_id', $user->tenant_id);
-                    }
+                    if (\App\Support\SchemaCache::hasColumn('classroom_user','tenant_id')) $q->where('tenant_id', $user->tenant_id);
                     $classroomIds = $q->pluck('classroom_id')->all();
-                } catch (\Throwable $e) { $classroomIds = []; }
+                } catch (\Throwable) { $classroomIds = []; }
             }
 
             $query->where(function ($q) use ($classroomIds) {
-                // program umum (classroom_id null) SELALU terlihat
                 $q->whereNull($this->getTable().'.classroom_id');
-                // jika siswa punya membership, izinkan program kelasnya
-                if (!empty($classroomIds)) {
-                    $q->orWhereIn($this->getTable().'.classroom_id', $classroomIds);
-                }
+                if (!empty($classroomIds)) $q->orWhereIn($this->getTable().'.classroom_id', $classroomIds);
             });
+
+            // LEVEL GATING: only show programs at or below student's level
+            $levelOrder = ['basic' => 0, 'intermediate' => 1, 'advance' => 2];
+            $studentLevels = [];
+            if (\App\Support\SchemaCache::hasTable('classroom_user') && \App\Support\SchemaCache::hasColumn('classroom_user', 'level')) {
+                $studentLevels = DB::table('classroom_user')
+                    ->where('user_id', $user->id)->whereNotNull('level')->where('level', '!=', '')
+                    ->pluck('level', 'classroom_id')->all();
+            }
+            if (empty($studentLevels)) {
+                $query->where(function ($q) {
+                    $q->whereNull($this->getTable().'.level')->orWhere($this->getTable().'.level', 'basic');
+                });
+            } else {
+                $query->where(function ($q) use ($levelOrder, $studentLevels, $classroomIds) {
+                    $q->whereNull($this->getTable().'.classroom_id')
+                      ->where(function ($qq) { $qq->whereNull($this->getTable().'.level')->orWhere($this->getTable().'.level', 'basic'); });
+                    foreach ($studentLevels as $cid => $lvl) {
+                        if (!in_array((int)$cid, $classroomIds)) continue;
+                        $maxIdx = $levelOrder[$lvl] ?? 0;
+                        $allowed = array_keys(array_filter($levelOrder, fn($i) => $i <= $maxIdx));
+                        $q->orWhere(function ($qq) use ($cid, $allowed) {
+                            $qq->where($this->getTable().'.classroom_id', (int)$cid)
+                               ->where(function ($qqq) use ($allowed) {
+                                   $qqq->whereNull($this->getTable().'.level')->orWhereIn($this->getTable().'.level', $allowed);
+                               });
+                        });
+                    }
+                });
+            }
         }
 
         return $query;
+    }
+
+    /**
+     * Filter programs accessible by student level.
+     * Student's level from classroom_user pivot determines which program levels are unlocked.
+     * Level order: basic(0) → intermediate(1) → advance(2)
+     */
+    public function scopeAccessibleTo($query, User $user)
+    {
+        if (!$user->isStudent()) return $query;
+
+        $levelOrder = ['basic' => 0, 'intermediate' => 1, 'advance' => 2];
+
+        // Get student's level from classroom_user pivot
+        $studentLevels = [];
+        if (\App\Support\SchemaCache::hasTable('classroom_user') && \App\Support\SchemaCache::hasColumn('classroom_user', 'level')) {
+            $studentLevels = DB::table('classroom_user')
+                ->where('user_id', $user->id)
+                ->whereNotNull('level')
+                ->where('level', '!=', '')
+                ->pluck('level', 'classroom_id')
+                ->all();
+        }
+
+        if (empty($studentLevels)) {
+            // No level set — default to basic access only
+            return $query->where(function ($q) {
+                $q->whereNull($this->getTable().'.level')
+                  ->orWhere($this->getTable().'.level', 'basic');
+            });
+        }
+
+        // For each classroom, determine max accessible level
+        $maxLevelPerClassroom = [];
+        foreach ($studentLevels as $classroomId => $level) {
+            $maxLevelPerClassroom[(int)$classroomId] = $levelOrder[$level] ?? 0;
+        }
+
+        return $query->where(function ($q) use ($levelOrder, $maxLevelPerClassroom) {
+            // Programs with no classroom (global) — accessible at basic only
+            $q->whereNull($this->getTable().'.classroom_id')
+              ->where(function ($qq) {
+                  $qq->whereNull($this->getTable().'.level')
+                     ->orWhere($this->getTable().'.level', 'basic');
+              });
+
+            // Per-classroom level filtering
+            foreach ($maxLevelPerClassroom as $classroomId => $maxIdx) {
+                $allowedLevels = [];
+                foreach ($levelOrder as $lvl => $idx) {
+                    if ($idx <= $maxIdx) $allowedLevels[] = $lvl;
+                }
+                $q->orWhere(function ($qq) use ($classroomId, $allowedLevels) {
+                    $qq->where($this->getTable().'.classroom_id', $classroomId)
+                       ->where(function ($qqq) use ($allowedLevels) {
+                           $qqq->whereNull($this->getTable().'.level')
+                               ->orWhereIn($this->getTable().'.level', $allowedLevels);
+                       });
+                });
+            }
+        });
+    }
+
+    /**
+     * Check if a specific program is unlocked for the student based on level.
+     */
+    public function isUnlockedFor(User $user): bool
+    {
+        if (!$user->isStudent()) return true;
+        if (empty($this->level)) return true;
+
+        $levelOrder = ['basic' => 0, 'intermediate' => 1, 'advance' => 2];
+        $programLevel = $levelOrder[strtolower($this->level)] ?? 0;
+
+        // No classroom → unlocked for basic
+        if (empty($this->classroom_id)) return $programLevel <= 0;
+
+        // Get student level in this classroom
+        $studentLevel = 'basic';
+        if (\App\Support\SchemaCache::hasTable('classroom_user') && \App\Support\SchemaCache::hasColumn('classroom_user', 'level')) {
+            $sl = DB::table('classroom_user')
+                ->where('user_id', $user->id)
+                ->where('classroom_id', $this->classroom_id)
+                ->value('level');
+            if ($sl) $studentLevel = $sl;
+        }
+
+        $studentIdx = $levelOrder[$studentLevel] ?? 0;
+        return $programLevel <= $studentIdx;
     }
 
     // ------------------------
@@ -206,7 +317,7 @@ class Program extends Model
         $completedAssignments = $this->assignments()
             ->whereHas('submissions', fn ($q) => $q
                 ->where('student_id', $student->id)
-                ->where('status', 'graded'))
+                ->whereIn('status', ['submitted', 'completed', 'graded']))
             ->count();
 
         return $totalAssignments > 0 && $completedAssignments >= $totalAssignments;
@@ -220,7 +331,7 @@ class Program extends Model
         $completedAssignments = $this->assignments()
             ->whereHas('submissions', fn ($q) => $q
                 ->where('student_id', $student->id)
-                ->whereIn('status', ['completed', 'graded']))
+                ->whereIn('status', ['submitted', 'completed', 'graded']))
             ->count();
 
         // TODO: ganti $viewedMaterials dengan tracking real jika tersedia

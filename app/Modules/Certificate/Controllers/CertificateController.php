@@ -3,12 +3,14 @@
 namespace App\Modules\Certificate\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\Assignment;
 use App\Models\Certificate;
 use App\Models\Program;
 use App\Modules\Certificate\Requests\GenerateCertificateRequest;
 use App\Modules\Certificate\Services\CertificateService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\View\View;
 
 class CertificateController extends Controller
@@ -34,14 +36,64 @@ class CertificateController extends Controller
     /**
      * Show the form for generating a new certificate.
      */
-    public function create(): View
+    public function create(Request $request): View
     {
         $this->authorize('create', Certificate::class);
 
         $programs = $this->certificateService->getAvailablePrograms();
         $students = $this->certificateService->getAvailableStudents();
 
-        return view('certificates.create', compact('programs', 'students'));
+        $programId = (int) $request->query('program_id', 0);
+        $assignments = collect();
+        if ($programId > 0) {
+            $assignments = Assignment::query()
+                ->where('program_id', $programId)
+                ->orderBy('title')
+                ->get();
+        }
+
+        return view('certificates.create', compact('programs', 'students', 'assignments', 'programId'));
+    }
+
+    /**
+     * Preview score for certificate based on selected source.
+     */
+    public function previewScore(Request $request): JsonResponse
+    {
+        $this->authorize('create', Certificate::class);
+
+        $data = $request->validate([
+            'student_id' => ['required', 'integer', 'exists:users,id'],
+            'program_id' => ['required', 'integer', 'exists:programs,id'],
+            'score_source' => ['nullable', 'in:average_all,assignment,assignments'],
+            'assignment_id' => ['nullable', 'integer', 'exists:assignments,id'],
+            'assignment_ids' => ['nullable', 'array'],
+            'assignment_ids.*' => ['integer', 'exists:assignments,id'],
+        ]);
+
+        $student = \App\Models\User::where('id', $data['student_id'])
+            ->where('tenant_id', $request->user()->tenant_id)
+            ->first();
+        $program = Program::where('id', $data['program_id'])
+            ->where('tenant_id', $request->user()->tenant_id)
+            ->first();
+
+        if (!$student || !$student->isStudent() || !$program) {
+            return response()->json(['message' => 'Data tidak valid.'], 422);
+        }
+
+        $source = $data['score_source'] ?? 'average_all';
+        $assignmentId = $source === 'assignment' ? (int) ($data['assignment_id'] ?? 0) : null;
+        $assignmentIds = $source === 'assignments'
+            ? collect($data['assignment_ids'] ?? [])->map(fn ($v) => (int) $v)->filter()->values()->all()
+            : [];
+
+        $score = $this->certificateService->previewScore($student, $program, $source, $assignmentId, $assignmentIds);
+
+        return response()->json([
+            'score' => $score,
+            'formatted' => number_format((float) $score, 2),
+        ]);
     }
 
     /**
@@ -111,7 +163,7 @@ class CertificateController extends Controller
     /**
      * Validate certificate by validation code.
      */
-    public function validate(Request $request): View
+    public function validateCode(Request $request): View
     {
         $request->validate([
             'validation_code' => ['required', 'string'],

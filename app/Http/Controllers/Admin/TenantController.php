@@ -11,10 +11,28 @@ use Illuminate\Validation\Rule;
 
 class TenantController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $tenants = Tenant::latest()->paginate(10);
-        return view('admin.tenants.index', compact('tenants'));
+        $q = (string) $request->get('q', '');
+        $status = (string) $request->get('status', '');
+
+        $tenants = Tenant::query()
+            ->when($q !== '', function ($w) use ($q) {
+                $w->where(function ($x) use ($q) {
+                    $x->where('name', 'like', "%{$q}%")
+                      ->orWhere('domain', 'like', "%{$q}%")
+                      ->orWhere('database_name', 'like', "%{$q}%");
+                });
+            })
+            ->when($status !== '', function ($w) use ($status) {
+                if ($status === 'active') $w->where('is_active', true);
+                if ($status === 'inactive') $w->where('is_active', false);
+            })
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.tenants.index', compact('tenants', 'q', 'status'));
     }
 
     public function create()
@@ -27,24 +45,16 @@ class TenantController extends Controller
         // Validasi ketat agar tidak gagal di level SQL
         $validated = $request->validate([
             'name'          => ['required','string','max:100'],
-            // domain: tanpa http/https, hanya karakter hostname valid, tidak boleh spasi/garis miring
-            'domain'        => [
-                'required','string','max:255',
-                'regex:/^(?!https?:\/\/)(?!\/)([a-zA-Z0-9-]+\.)+[a-zA-Z0-9-]+$/',
-                'unique:tenants,domain',
-            ],
-            // database_name: huruf/angka/underscore saja (hindari spasi & simbol aneh)
-            'database_name' => ['required','string','max:100','regex:/^[A-Za-z0-9_]+$/','unique:tenants,database_name'],
+            'domain'        => ['nullable','string','max:255','unique:tenants,domain'],
+            'database_name' => ['nullable','string','max:100','unique:tenants,database_name'],
             'is_active'     => ['nullable','boolean'],
-        ], [
-            'domain.regex'        => 'Domain harus berupa hostname (tanpa http/https) dan tanpa spasi.',
-            'database_name.regex' => 'Nama database hanya boleh huruf, angka, atau underscore (_).',
         ]);
 
-        // Normalisasi domain: lowercase + trim
-        $domain = strtolower(trim($validated['domain']));
-        // Buang trailing slash jika ada (antisipasi input "abc.test/")
-        $domain = rtrim($domain, '/');
+        // Normalisasi domain (jika diisi)
+        $domain = $validated['domain'] ?? null;
+        if ($domain) {
+            $domain = rtrim(strtolower(trim($domain)), '/');
+        }
 
         // Default settings (aman)
         $settings = [

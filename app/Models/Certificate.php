@@ -19,6 +19,7 @@ class Certificate extends Model
         'issued_date','score','grade','status',
         'validation_code','certificate_number','file_path',
         'custom_title','custom_description',
+        'score_source','score_assignment_id','score_assignment_ids',
     ];
 
     /**
@@ -29,6 +30,7 @@ class Certificate extends Model
         'score'       => 'decimal:2',
         'created_at'  => 'datetime',
         'updated_at'  => 'datetime',
+        'score_assignment_ids' => 'array',
     ];
 
     /* ======================
@@ -188,14 +190,14 @@ class Certificate extends Model
     protected static function booted(): void
     {
         static::creating(function (self $c) {
-            if (empty($c->certificate_number)) {
+            if (empty($c->getAttributes()['certificate_number'] ?? null)) {
                 $tenantPart = $c->tenant_id ?? 'T';
                 $c->certificate_number = 'CERT-' . $tenantPart . '-' . now()->format('YmdHis') . '-' . Str::upper(Str::random(5));
             }
-            if (empty($c->validation_code)) {
+            if (empty($c->getAttributes()['validation_code'] ?? null)) {
                 $c->validation_code = self::generateValidationCode();
             }
-            if (empty($c->issued_date)) {
+            if (empty($c->getAttributes()['issued_date'] ?? null)) {
                 $c->issued_date = now();
             }
         });

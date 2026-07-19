@@ -27,7 +27,7 @@ class SearchController extends Controller
 
         // Pemetaan ringan per role -> route
         $map = match ($role) {
-            'system_admin', 'admin' => [
+            'system_admin' => [
                 'tenants' => Route::has('admin.tenants.index')  ? route('admin.tenants.index')  : null,
                 'users'   => Route::has('admin.users.index')    ? route('admin.users.index')    : null,
                 'reports' => Route::has('admin.reports.index')  ? route('admin.reports.index')  : null,
@@ -36,7 +36,7 @@ class SearchController extends Controller
                 'tugas'   => url('/'),
                 'jadwal'  => url('/'),
             ],
-            'owner' => [
+            'admin', 'owner' => [
                 'program' => Route::has('owner.programs.index') ? route('owner.programs.index') : null,
                 'materi'  => Route::has('owner.programs.index') ? route('owner.programs.index') : null,
                 'tugas'   => Route::has('owner.reports.index')  ? route('owner.reports.index')  : null,

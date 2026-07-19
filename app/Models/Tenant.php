@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Route;
 
 class Tenant extends Model
 {
@@ -101,13 +103,19 @@ class Tenant extends Model
     public function getLogoPathAttribute(): ?string
     {
         $settings = $this->settings ?? [];
+        if (!is_array($settings)) {
+            $settings = json_decode((string) $settings, true) ?: [];
+        }
 
         // Dukungan beberapa kemungkinan penamaan key agar tidak
         // mengganggu implementasi yang sudah ada.
         $candidates = [
+            'logo_path',
             'logo_url',
             'logo',
+            'branding.logo_path',
             'branding.logo',
+            'brand.logo_path',
             'brand.logo',
         ];
 
@@ -131,24 +139,30 @@ class Tenant extends Model
         if (!$raw) {
             return null;
         }
-        
-        $path = $this->settings['logo_path'] ?? null;
-            return $path ? asset('storage/'.$path) : null;
 
-        // Jika sudah absolute URL
-        if (preg_match('/^https?:\/\//i', $raw)) {
+        // Jika sudah absolute URL atau data URI
+        if (preg_match('/^https?:\/\//i', $raw) || str_starts_with($raw, 'data:image/')) {
             return $raw;
         }
 
-        // Normalisasi ke path storage publik
-        // Contoh: 'logos/tenant.png' -> asset('storage/logos/tenant.png')
         $normalized = ltrim($raw, '/');
 
-        // Jika value sudah diawali 'storage/', tetap aman dipanggil asset()
-        if (!preg_match('/^storage\//i', $normalized)) {
-            $normalized = 'storage/' . $normalized;
+        // Jika value sudah diawali 'storage/', normalisasi ke path disk public
+        if (preg_match('/^storage\//i', $normalized)) {
+            $normalized = preg_replace('/^storage\//i', '', $normalized);
         }
 
-        return asset($normalized);
+        if (Storage::disk('public')->exists($normalized)) {
+            if (Route::has('media.public')) {
+                return route('media.public', ['path' => $normalized]);
+            }
+            return Storage::disk('public')->url($normalized);
+        }
+
+        if (file_exists(public_path($normalized))) {
+            return asset($normalized);
+        }
+
+        return null;
     }
 }

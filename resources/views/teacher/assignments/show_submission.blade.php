@@ -1,269 +1,210 @@
 {{-- resources/views/teacher/assignments/show_submission.blade.php --}}
 @php
-    use Illuminate\Support\Facades\Storage;
+ use Illuminate\Support\Facades\Storage;
 
-    // Koleksi aman
-    $questions        = collect($assignment->questions ?? []);
-    $answers          = collect($submission->answers ?? []);
-    $objectiveTypes   = ['multiple_choice','true_false','matching'];
-    $objectiveQs      = $questions->filter(fn($q) => in_array($q->type, $objectiveTypes, true));
+ $questions = collect($assignment->questions ?? []);
+ $answers  = collect($submission->answers ?? []);
+ $objectiveTypes = ['multiple_choice','true_false','matching'];
+ $objectiveQs = $questions->filter(fn($q) => in_array($q->type, $objectiveTypes, true));
 
-    // Hitung benar/salah untuk soal objektif
-    $calcCorrect = function($q) use ($answers) {
-        $ans = $answers->firstWhere('question_id', $q->id);
-        $picked = collect($ans?->selected_option_ids ?? []);
-        $correct= collect($q->options ?? [])->where('is_correct', true)->pluck('id');
-        // equal set?
-        return $picked->diff($correct)->isEmpty() && $correct->diff($picked)->isEmpty();
-    };
+ $calcCorrect = function($q) use ($answers) {
+  $ans = $answers->firstWhere('question_id', $q->id);
+  $picked = collect($ans?->selected_option_ids ?? []);
+  $correct = collect($q->options ?? [])->where('is_correct', true)->pluck('id');
+  return $picked->diff($correct)->isEmpty() && $correct->diff($picked)->isEmpty();
+ };
 
-    $correctCount = $objectiveQs->reduce(fn($carry,$q)=> $carry + ($calcCorrect($q) ? 1 : 0), 0);
-    $objectiveCount = $objectiveQs->count();
-    $totalCount  = $questions->count();
-
-    // Status submission
-    $submittedAt = $submission->submitted_at ? \Illuminate\Support\Carbon::parse($submission->submitted_at) : null;
-    $isGraded    = filled($submission->grade ?? null);
+ $correctCount  = $objectiveQs->reduce(fn($c,$q) => $c + ($calcCorrect($q) ? 1 : 0), 0);
+ $objectiveCount = $objectiveQs->count();
+ $totalCount     = $questions->count();
+ $submittedAt    = $submission->submitted_at ? \Illuminate\Support\Carbon::parse($submission->submitted_at) : null;
+ $isGraded       = filled($submission->grade ?? null);
+ $hasEssay       = $questions->contains(fn($q) => !in_array($q->type, $objectiveTypes) && $q->type !== 'file_upload');
+ $ctx            = request()->only(['classroom_id','student_id','program_id']);
 @endphp
 
 @extends('layouts.app')
 
-@section('title', 'Jawaban ' . ($submission->student->name ?? 'Siswa'))
+@section('title', 'Review: ' . ($submission->student->name ?? 'Siswa'))
 
-{{-- ==================== HERO (brand) ==================== --}}
 @section('hero')
-<x-hero.conic
-    variant="cool"
-    density="soft"
-    position="top-left"
-    layout="split"
-    title="Detail Jawaban"
-    subtitle="Tugas: {{ $assignment->title }}"
-    class="rounded-3xl"
->
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-        <div>
-            <div class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">{{ $submission->student->name ?? '—' }}</div>
-            <div class="text-xs text-slate-500 dark:text-slate-400">Siswa</div>
-        </div>
-        <div>
-            <div class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">{{ number_format($totalCount) }}</div>
-            <div class="text-xs text-slate-500 dark:text-slate-400">Total Soal</div>
-        </div>
-        <div>
-            <div class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">{{ number_format($correctCount) }}</div>
-            <div class="text-xs text-slate-500 dark:text-slate-400">Benar (Objektif)</div>
-        </div>
-        <div>
-            <div class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
-                @if($objectiveCount > 0)
-                    {{ number_format(($correctCount / max(1,$objectiveCount)) * 100, 0) }}%
-                @else
-                    —
-                @endif
-            </div>
-            <div class="text-xs text-slate-500 dark:text-slate-400">Skor Objektif</div>
-        </div>
-    </div>
+<div class="card-gamify overflow-hidden" variant="cool" density="soft" position="top-left" layout="split"
+ title="Review Jawaban" subtitle="{{ $assignment->title }}" class="rounded-3xl">
+ <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+  <div><div class="text-xl sm:text-2xl font-extrabold text-slate-800">{{ $submission->student->name ?? '—' }}</div><div class="text-xs text-slate-500">Siswa</div></div>
+  <div><div class="text-xl sm:text-2xl font-extrabold text-slate-800">{{ number_format($totalCount) }}</div><div class="text-xs text-slate-500">Total Soal</div></div>
+  <div><div class="text-xl sm:text-2xl font-extrabold text-slate-800">{{ number_format($correctCount) }}/{{ $objectiveCount }}</div><div class="text-xs text-slate-500">Benar (Objektif)</div></div>
+  <div>
+   <div class="text-xl sm:text-2xl font-extrabold {{ $isGraded ? 'text-emerald-600' : 'text-amber-600' }}">
+    {{ $isGraded ? $submission->grade : '—' }}
+   </div>
+   <div class="text-xs text-slate-500">{{ $isGraded ? 'Nilai' : 'Belum Dinilai' }}</div>
+  </div>
+ </div>
 
-    <x-slot:actions>
-        <div class="flex items-center gap-3">
-            @if (Route::has('teacher.assignments.submissions'))
-            <a href="{{ route('teacher.assignments.submissions', $assignment->id) }}"
-               class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl surface-soft ring-1 ring-slate-900/5 dark:ring-white/10
-                      text-slate-800 dark:text-slate-100 font-semibold hover:bg-white/60 dark:hover:bg-slate-800/60
-                      focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-400 transition">
-                <x-icon name="arrow-left" class="w-5 h-5" />
-                <span>Kembali</span>
-            </a>
-            @endif
-        </div>
-    </x-slot:actions>
-</x-hero.conic>
+ @section('actions')
+ <div class="flex flex-wrap items-center gap-2">
+  @if(Route::has('teacher.assignments.submissions'))
+  <a href="{{ route('teacher.assignments.submissions', array_merge(['assignment'=>$assignment->id], $ctx)) }}"
+   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white border-2 border-slate-200 text-slate-700 font-semibold hover:bg-slate-50 shadow-sm transition">
+   <x-icon name="arrow-left" class="w-5 h-5"/> Kembali ke Submissions
+  </a>
+  @endif
+  @if($hasEssay && !$isGraded)
+  <button type="button" onclick="aiGradeSubmission()"
+   class="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl text-sm font-bold text-white shadow-md hover:shadow-lg transition disabled:opacity-50"
+   style="background:linear-gradient(135deg,#A78BFA,#C3AED6)">
+   <span id="aiGradeIcon">🤖</span> Nilai AI
+  </button>
+  @endif
+ </div>
+ @endsection
+</div>
 @endsection
 
 @section('content')
 <div class="space-y-6">
 
-    {{-- ==================== RINGKASAN SUBMISSION ==================== --}}
-    <x-section.conic variant="default" density="soft" position="top-right" class="!p-0">
-        <div class="p-4 sm:p-6">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div class="surface-soft ring-1 ring-slate-900/5 dark:ring-white/10 rounded-xl p-4">
-                    <h3 class="text-sm font-semibold text-slate-600 dark:text-slate-300">Program</h3>
-                    <p class="mt-1 text-slate-900 dark:text-white">{{ $assignment->program->name ?? '—' }}</p>
-                </div>
-                <div class="surface-soft ring-1 ring-slate-900/5 dark:ring-white/10 rounded-xl p-4">
-                    <h3 class="text-sm font-semibold text-slate-600 dark:text-slate-300">Tenggat</h3>
-                    <p class="mt-1 text-slate-900 dark:text-white">
-                        {{ $assignment->due_at ? \Illuminate\Support\Carbon::parse($assignment->due_at)->format('d M Y, H:i') : '—' }}
-                    </p>
-                </div>
-                <div class="surface-soft ring-1 ring-slate-900/5 dark:ring-white/10 rounded-xl p-4">
-                    <h3 class="text-sm font-semibold text-slate-600 dark:text-slate-300">Status</h3>
-                    <div class="mt-1 flex items-center gap-2">
-                        @if($submittedAt)
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300">
-                                Dikirim: {{ $submittedAt->format('d M Y, H:i') }}
-                            </span>
-                        @else
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">
-                                Belum mengumpulkan
-                            </span>
-                        @endif
+ {{-- AI Result --}}
+ <div id="aiGradeResult" class="hidden p-4 bg-white rounded-2xl border-2 border-violet-100 text-sm space-y-2"></div>
 
-                        @if($isGraded)
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
-                                Nilai: {{ $submission->grade }}
-                            </span>
-                        @else
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] bg-slate-100 text-slate-700 dark:bg-slate-700/30 dark:text-slate-200">
-                                Belum dinilai
-                            </span>
-                        @endif
-                    </div>
-                </div>
-            </div>
+ {{-- Summary Cards --}}
+ <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+  <div class="bg-white rounded-2xl border-2 border-slate-100 p-4">
+   <h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Program</h4>
+   <p class="mt-1 text-sm font-bold text-slate-800">{{ $assignment->program->title ?? '—' }}</p>
+  </div>
+  <div class="bg-white rounded-2xl border-2 border-slate-100 p-4">
+   <h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Dikumpulkan</h4>
+   <p class="mt-1 text-sm font-bold text-slate-800">{{ $submittedAt ? $submittedAt->format('d M Y, H:i') : '—' }}</p>
+  </div>
+  <div class="bg-white rounded-2xl border-2 border-slate-100 p-4">
+   <h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Tenggat</h4>
+   <p class="mt-1 text-sm font-bold text-slate-800">{{ $assignment->due_date ? \Illuminate\Support\Carbon::parse($assignment->due_date)->format('d M Y, H:i') : '—' }}</p>
+  </div>
+ </div>
+
+ {{-- Questions & Answers --}}
+ <div class="space-y-4">
+  @forelse($questions as $idx => $q)
+  @php
+   $ans = $answers->firstWhere('question_id', $q->id);
+   $pickedIds = collect($ans?->selected_option_ids ?? []);
+   $opts = collect($q->options ?? []);
+   $correctIds = $opts->where('is_correct', true)->pluck('id');
+   $isObj  = in_array($q->type, $objectiveTypes, true);
+   $isRight = $isObj ? ($pickedIds->diff($correctIds)->isEmpty() && $correctIds->diff($pickedIds)->isEmpty()) : null;
+  @endphp
+
+  <div class="bg-white rounded-2xl border-2 border-slate-100 overflow-hidden">
+   {{-- Question header --}}
+   <div class="flex items-center justify-between gap-3 px-5 py-3 bg-slate-50/80 border-b border-slate-100">
+    <div class="flex items-center gap-3">
+     <span class="w-7 h-7 rounded-full grid place-items-center text-xs font-extrabold bg-slate-200 text-slate-700">{{ $idx + 1 }}</span>
+     <span class="text-sm font-semibold text-slate-800">{{ ucwords(str_replace('_',' ',$q->type)) }}</span>
+     <span class="text-xs text-slate-400">{{ $q->points }} poin</span>
+    </div>
+    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold
+     {{ $isObj ? ($isRight ? 'bg-emerald-100 text-emerald-700' : ($isRight === false ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700')) : 'bg-sky-100 text-sky-700' }}">
+     {{ $isObj ? ($isRight ? '✔ Benar' : ($isRight === false ? '✖ Salah' : '—')) : 'Esai' }}
+    </span>
+   </div>
+
+   {{-- Question body --}}
+   <div class="p-5">
+    <p class="text-sm text-slate-800 leading-relaxed">{!! nl2br(e($q->prompt)) !!}</p>
+
+    {{-- Answer section --}}
+    <div class="mt-4 pt-4 border-t border-slate-100">
+     <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">Jawaban Siswa</h4>
+
+     @if($isObj)
+      <div class="space-y-1.5">
+       @foreach($opts as $opt)
+        @php $picked = $pickedIds->contains($opt->id); @endphp
+        <div class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm
+         {{ $opt->is_correct ? 'bg-emerald-50 border border-emerald-100' : '' }}
+         {{ $picked && !$opt->is_correct ? 'bg-rose-50 border border-rose-100' : '' }}">
+         <span class="w-5 text-center shrink-0">
+          @if($opt->is_correct) <span class="text-emerald-500 font-bold">✔</span>
+          @elseif($picked) <span class="text-rose-500 font-bold">✖</span>
+          @else <span class="w-3 h-3 rounded-full border-2 border-slate-300 inline-block"></span>
+          @endif
+         </span>
+         <span class="{{ $opt->is_correct ? 'font-semibold text-emerald-800' : 'text-slate-700' }}">{{ $opt->text }}</span>
+         @if($picked) <span class="text-[10px] text-slate-400 ml-auto">dipilih</span> @endif
+         @if($opt->is_correct) <span class="text-[10px] text-emerald-500 ml-auto font-semibold">jawaban benar</span> @endif
         </div>
-    </x-section.conic>
+       @endforeach
+      </div>
+     @elseif($q->type === 'file_upload')
+      @if(!empty($ans?->answer_file_path))
+       @php $exists = Storage::disk('public')->exists($ans->answer_file_path); @endphp
+       <a href="{{ $exists ? Storage::url($ans->answer_file_path) : '#' }}" target="_blank" rel="noopener"
+        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 text-sm font-semibold text-slate-700 hover:bg-slate-200 transition">
+        📎 Lihat Berkas Jawaban
+       </a>
+       @unless($exists) <p class="mt-2 text-xs text-amber-600">Berkas tidak ditemukan.</p> @endunless
+      @else
+       <p class="text-sm text-slate-400">Siswa tidak mengunggah berkas.</p>
+      @endif
+     @else
+      <div class="bg-slate-50 rounded-xl p-4 text-sm text-slate-800 whitespace-pre-wrap leading-relaxed">
+       {{ $ans?->answer_text ?: '—' }}
+      </div>
+     @endif
+    </div>
+   </div>
+  </div>
+  @empty
+  <p class="p-8 text-center text-sm text-slate-500">Tidak ada pertanyaan pada tugas ini.</p>
+  @endforelse
+ </div>
 
-    {{-- ==================== DAFTAR SOAL & JAWABAN ==================== --}}
-    <x-section.conic variant="default" density="soft" position="bottom-left" class="!p-0">
-        <div class="p-4 sm:p-6">
-            @forelse($questions as $idx => $q)
-                @php
-                    $ans = $answers->firstWhere('question_id', $q->id);
-                    $pickedOptionIds  = collect($ans?->selected_option_ids ?? []);
-                    $options          = collect($q->options ?? []);
-                    $correctOptionIds = $options->where('is_correct', true)->pluck('id');
-                    $isObjective      = in_array($q->type, $objectiveTypes, true);
-                    $isCorrect        = $isObjective
-                        ? ($pickedOptionIds->diff($correctOptionIds)->isEmpty() && $correctOptionIds->diff($pickedOptionIds)->isEmpty())
-                        : null;
-
-                    $badgeOk   = 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300';
-                    $badgeWarn = 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300';
-                    $badgeErr  = 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300';
-                    $badgeInfo = 'bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300';
-                @endphp
-
-                <div class="rounded-xl surface-soft ring-1 ring-slate-900/5 dark:ring-white/10 p-4 sm:p-5 mb-4">
-                    <div class="flex flex-wrap items-start justify-between gap-3">
-                        <div class="min-w-0">
-                            <div class="font-semibold text-slate-800 dark:text-slate-100">
-                                Soal {{ $idx + 1 }}
-                            </div>
-                            <div class="prose prose-sm max-w-none mt-2 text-slate-800 dark:text-slate-100">
-                                {!! $q->prompt !!}
-                            </div>
-                        </div>
-
-                        {{-- Badge status soal --}}
-                        <div class="shrink-0">
-                            @if($isObjective)
-                                @if($isCorrect === true)
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium {{ $badgeOk }}">
-                                        Benar
-                                    </span>
-                                @elseif($isCorrect === false)
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium {{ $badgeErr }}">
-                                        Salah
-                                    </span>
-                                @else
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium {{ $badgeWarn }}">
-                                        Tidak dijawab
-                                    </span>
-                                @endif
-                            @else
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium {{ $badgeInfo }}">
-                                    Esai / Jawaban Singkat
-                                </span>
-                            @endif
-                        </div>
-                    </div>
-
-                    {{-- Jawaban Siswa --}}
-                    <div class="mt-4">
-                        <h4 class="text-sm font-semibold text-slate-600 dark:text-slate-300 mb-2">Jawaban Siswa</h4>
-
-                        @if($isObjective)
-                            <div class="space-y-1 text-sm">
-                                @if($isCorrect === true)
-                                    {{-- Jika benar: tampilkan opsi benar --}}
-                                    @foreach($options->where('is_correct', true) as $opt)
-                                        <p class="flex items-start gap-2 font-medium text-emerald-700 dark:text-emerald-300">
-                                            <span class="mt-0.5">✔</span>
-                                            <span class="prose-sm">{!! $opt->text !!}</span>
-                                        </p>
-                                    @endforeach
-                                @else
-                                    {{-- Jika salah / tidak dijawab: tampilkan pilihan siswa & koreksi --}}
-                                    @foreach($options as $opt)
-                                        @if($pickedOptionIds->contains($opt->id) && !$opt->is_correct)
-                                            <p class="flex items-start gap-2 text-rose-700 dark:text-rose-300">
-                                                <span class="mt-0.5">✖</span>
-                                                <span class="prose-sm">{!! $opt->text !!}</span>
-                                                <span class="text-[11px] ml-1 opacity-70">(Jawaban Anda)</span>
-                                            </p>
-                                        @endif
-                                    @endforeach
-                                    @foreach($options->where('is_correct', true) as $opt)
-                                        <p class="flex items-start gap-2 font-medium text-emerald-700 dark:text-emerald-300">
-                                            <span class="mt-0.5">✔</span>
-                                            <span class="prose-sm">{!! $opt->text !!}</span>
-                                            <span class="text-[11px] ml-1 opacity-70">(Jawaban Benar)</span>
-                                        </p>
-                                    @endforeach
-                                    @if(!$pickedOptionIds->count())
-                                        <p class="text-sm text-slate-500 dark:text-slate-400">Tidak ada jawaban yang dipilih.</p>
-                                    @endif
-                                @endif
-                            </div>
-
-                        @elseif($q->type === 'file_upload')
-                            @if(!empty($ans?->answer_file_path))
-                                @php
-                                    $exists = Storage::disk('public')->exists($ans->answer_file_path);
-                                    $url    = $exists ? Storage::url($ans->answer_file_path) : '#';
-                                @endphp
-                                <a href="{{ $url }}"
-                                   target="_blank" rel="noopener"
-                                   class="inline-flex items-center gap-2 px-3 py-2 rounded-lg surface-soft ring-1 ring-slate-900/5 dark:ring-white/10
-                                          text-sm font-medium hover:bg-white/60 dark:hover:bg-slate-800/60 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-400">
-                                    <x-icon name="file" class="w-4 h-4" />
-                                    <span>Lihat Berkas Jawaban</span>
-                                </a>
-                                @unless($exists)
-                                    <p class="mt-2 text-xs text-amber-600 dark:text-amber-300">Berkas tidak ditemukan di storage.</p>
-                                @endunless
-                            @else
-                                <p class="text-sm text-slate-500 dark:text-slate-400">Siswa tidak mengunggah berkas.</p>
-                            @endif
-
-                        @else {{-- essay / short_answer --}}
-                            <div class="whitespace-pre-line text-sm text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-slate-800/40 p-3 rounded">
-                                {{ $ans?->answer_text ?? '—' }}
-                            </div>
-                        @endif
-                    </div>
-                </div>
-            @empty
-                <p class="p-8 text-center text-sm text-slate-500 dark:text-slate-400">
-                    Tidak ada pertanyaan pada tugas ini.
-                </p>
-            @endforelse
-
-            <div class="mt-6">
-                @if (Route::has('teacher.assignments.submissions'))
-                <a href="{{ route('teacher.assignments.submissions', $assignment->id) }}"
-                   class="inline-flex items-center gap-2 text-sm text-brand-700 dark:text-brand-300 underline-offset-2 hover:underline">
-                    <x-icon name="arrow-left" class="w-4 h-4" />
-                    <span>Kembali ke Daftar Submission</span>
-                </a>
-                @endif
-            </div>
-        </div>
-    </x-section.conic>
+ {{-- Back --}}
+ <div class="text-center pt-2">
+  @if(Route::has('teacher.assignments.submissions'))
+  <a href="{{ route('teacher.assignments.submissions', array_merge(['assignment'=>$assignment->id], $ctx)) }}"
+   class="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-slate-100 text-sm font-semibold text-slate-600 hover:bg-slate-200 transition">
+   ← Kembali ke Daftar Submission
+  </a>
+  @endif
+ </div>
 
 </div>
 @endsection
+
+@push('scripts')
+<script>
+async function aiGradeSubmission(){
+ var b=document.getElementById('aiGradeBtn'),i=document.getElementById('aiGradeIcon'),r=document.getElementById('aiGradeResult');
+ b.disabled=true;i.textContent='⏳';
+ r.className='p-4 bg-blue-50 rounded-2xl border-2 border-blue-200 text-sm space-y-2';
+ r.innerHTML='<div class="flex items-center gap-3"><div class="animate-spin w-4 h-4 border-2 border-blue-400 border-t-transparent rounded-full"></div><span class="text-blue-700 font-semibold">AI sedang menilai jawaban essay...</span></div>';
+ r.scrollIntoView({behavior:'smooth'});
+
+ try{
+  var resp=await fetch('{{ route("teacher.ai.grade.submission", $submission->id) }}',{
+   method:'POST',headers:{'Accept':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'}
+  });
+  var d=await resp.json();
+  if(d.success&&d.data){
+   var g=d.data;
+   i.textContent='✅';
+   r.className='p-5 bg-white rounded-2xl border-2 border-emerald-200 text-sm space-y-3';
+   var h='<div class="flex items-center gap-3"><div class="text-3xl font-extrabold text-emerald-600">'+g.score+'<span class="text-base font-normal text-slate-400">/'+g.max_score+'</span></div><div class="text-xs text-slate-400">via '+d.model+'</div></div>';
+   h+='<p class="text-slate-700">💬 '+g.feedback+'</p>';
+   if(g.strengths&&g.strengths.length) h+='<div class="space-y-1"><div class="text-xs font-bold text-emerald-600">✅ Kelebihan</div><div class="text-xs text-emerald-700">'+g.strengths.join('<br>')+'</div></div>';
+   if(g.areas_to_improve&&g.areas_to_improve.length) h+='<div class="space-y-1"><div class="text-xs font-bold text-amber-600">📌 Perlu Ditingkatkan</div><div class="text-xs text-amber-700">'+g.areas_to_improve.join('<br>')+'</div></div>';
+   r.innerHTML=h;
+  }else{
+   i.textContent='❌';r.className='p-4 bg-rose-50 rounded-2xl border-2 border-rose-200 text-sm text-rose-700';
+   r.textContent='Gagal: '+(d.error||'Unknown');
+  }
+ }catch(e){
+  i.textContent='❌';r.className='p-4 bg-rose-50 rounded-2xl border-2 border-rose-200 text-sm text-rose-700';
+  r.textContent='Error: '+e.message;
+ }finally{b.disabled=false;}
+}
+</script>
+@endpush

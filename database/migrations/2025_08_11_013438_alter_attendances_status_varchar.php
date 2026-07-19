@@ -9,6 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         if (!Schema::hasTable('attendances') || !Schema::hasColumn('attendances','status')) return;
+        if (DB::getDriverName() === 'sqlite') return;
 
         DB::statement("
             ALTER TABLE `attendances`
@@ -19,6 +20,7 @@ return new class extends Migration
     public function down(): void
     {
         if (!Schema::hasTable('attendances') || !Schema::hasColumn('attendances','status')) return;
+        if (DB::getDriverName() === 'sqlite') return;
 
         // Sesuaikan dengan tipe lama kamu (contoh: TINYINT(1))
         DB::statement("

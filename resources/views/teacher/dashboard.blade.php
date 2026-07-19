@@ -4,182 +4,137 @@
 
 @section('content')
 @php
-    $user              = Auth::user();
-    $nowLocal          = now()->timezone(config('app.timezone', 'Asia/Jakarta'));
-
-    // Stats defensif
-    $stats             = $stats ?? [];
-    $myPrograms        = (int) data_get($stats, 'my_programs', 0);
-    $openAssignments   = (int) data_get($stats, 'open_assignments', 0);
-    $dueToday          = (int) data_get($stats, 'due_today', 0);
-    $upcomingClasses   = (int) data_get($stats, 'upcoming_classes', 0);
-    $toGrade           = (int) data_get($stats, 'to_grade', 0);
-
-    $nextSchedules     = $nextSchedules ?? collect();
-    $recentSubmissions = $recentSubmissions ?? collect();
+ $user  = Auth::user();
+ $nowLocal  = now()->timezone(config('app.timezone', 'Asia/Jakarta'));
+ $stats  = $stats ?? [];
+ $myPrograms = (int) data_get($stats, 'my_programs', 0);
+ $openAssignments = (int) data_get($stats, 'open_assignments', 0);
+ $upcomingClasses = (int) data_get($stats, 'upcoming_classes', 0);
+ $toGrade  = (int) data_get($stats, 'to_grade', 0);
+ $nextSchedules = $nextSchedules ?? collect();
+ $recentSubmissions = $recentSubmissions ?? collect();
 @endphp
 
 <div class="space-y-8">
 
-    {{-- ==================== HERO COLORFUL ==================== --}}
-    <x-hero.conic
-        variant="cool"
-        density="soft"
-        position="top-left"
-        layout="split"
-        title="Teacher Dashboard"
-        :subtitle="'Selamat datang kembali, ' . ($user->name ?? 'Guru') . ' • ' . $nowLocal->format('d M Y, H:i')"
-        class="rounded-3xl"
-    >
-        {{-- Ringkasan kecil dalam hero --}}
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-            <div>
-                <div class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">{{ number_format($myPrograms) }}</div>
-                <div class="text-xs text-slate-500 dark:text-slate-400">Program Saya</div>
-            </div>
-            <div>
-                <div class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">{{ number_format($openAssignments) }}</div>
-                <div class="text-xs text-slate-500 dark:text-slate-400">Tugas Terbuka</div>
-            </div>
-            <div>
-                <div class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">{{ number_format($upcomingClasses) }}</div>
-                <div class="text-xs text-slate-500 dark:text-slate-400">Kelas Mendatang</div>
-            </div>
-            <div>
-                <div class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">{{ number_format($toGrade) }}</div>
-                <div class="text-xs text-slate-500 dark:text-slate-400">Perlu Dinilai</div>
-            </div>
-        </div>
+ {{-- HERO BANNER — gamified welcome --}}
+ <div class="card-gamify !p-0 overflow-hidden">
+ <div class="relative p-6 sm:p-8" style="background:linear-gradient(135deg,#FFF5F5,#F5FDFC,#FFFEF5)">
+  <div class="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+  <div>
+   <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800">Selamat Datang, {{ $user->name ?? 'Guru' }}! 👩‍🏫</h2>
+   <p class="text-slate-500 font-semibold mt-1">{{ $nowLocal->format('d M Y, H:i') }} • Siap mengajar hari ini?</p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+   @if (Route::has('teacher.assignments.create'))
+   <a href="{{ route('teacher.assignments.create') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold text-white shadow-md hover:shadow-lg transition-all" style="background:linear-gradient(135deg,#FF6B6B,#FF85A2)">
+    <x-icon name="plus" class="w-4 h-4" strokeWidth="2.5"/> Buat Tugas
+   </a>
+   @endif
+   @if (Route::has('teacher.schedules.create'))
+   <a href="{{ route('teacher.schedules.create') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold text-slate-700 bg-white border-2 border-slate-100 hover:border-slate-200 hover:shadow-md transition-all">
+    <x-icon name="schedule" class="w-4 h-4" color="peach"/> Jadwal Baru
+   </a>
+   @endif
+  </div>
+  </div>
 
-        <x-slot:actions>
-            <div class="flex flex-wrap gap-2">
-                @if (Route::has('teacher.assignments.create'))
-                    <a href="{{ route('teacher.assignments.create') }}"
-                       class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-brand-500 text-white text-sm font-semibold hover:bg-brand-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-400 transition">
-                        Buat Tugas
-                    </a>
-                @endif
-                @if (Route::has('teacher.schedules.create'))
-                    <a href="{{ route('teacher.schedules.create') }}"
-                       class="inline-flex items-center gap-2 px-4 py-2 rounded-full surface-soft ring-1 ring-slate-900/5 dark:ring-white/10 text-sm font-semibold hover:bg-white/60 dark:hover:bg-slate-800/60 transition">
-                        Jadwal Baru
-                    </a>
-                @endif
-                @if (Route::has('teacher.programs.index'))
-                    <a href="{{ route('teacher.programs.index') }}"
-                       class="inline-flex items-center gap-2 px-4 py-2 rounded-full surface-soft ring-1 ring-slate-900/5 dark:ring-white/10 text-sm font-semibold hover:bg-white/60 dark:hover:bg-slate-800/60 transition">
-                        Kelola Program
-                    </a>
-                @endif
-            </div>
-        </x-slot:actions>
-    </x-hero.conic>
+  {{-- Mini KPIs inside hero --}}
+  <div class="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6">
+  @php $heroKpis = [
+   [$myPrograms, 'Program Saya', '#FF6B6B'],
+   [$openAssignments, 'Tugas Terbuka', '#4ECDC4'],
+   [$upcomingClasses, 'Kelas Mendatang', '#FFB347'],
+   [$toGrade, 'Perlu Dinilai', '#A78BFA'],
+  ]; @endphp
+  @foreach($heroKpis as $hk)
+  <div class="bg-white/80 backdrop-blur-sm rounded-2xl p-4 text-center border-2 border-white shadow-[0_2px_12px_rgba(0,0,0,.04)]">
+   <div class="text-2xl font-extrabold" style="color:{{ $hk[2] }}">{{ number_format($hk[0]) }}</div>
+   <div class="text-xs font-semibold text-slate-500 mt-1">{{ $hk[1] }}</div>
+  </div>
+  @endforeach
+  </div>
+ </div>
+ </div>
 
-    {{-- ==================== NOTIFIKASI ==================== --}}
-    @if (session('success'))
-        <div class="surface-soft ring-1 ring-slate-900/5 dark:ring-white/10 rounded-2xl px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
-            {{ session('success') }}
-        </div>
-    @endif
-    @if ($errors->any())
-        <div class="surface-soft ring-1 ring-slate-900/5 dark:ring-white/10 rounded-2xl px-4 py-3 text-sm text-rose-700 dark:text-rose-300">
-            <ul class="list-disc ml-5 space-y-1">
-                @foreach ($errors->all() as $e)
-                    <li>{{ $e }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+ {{-- MAIN GRID — Bento layout --}}
+ <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+ {{-- Upcoming Classes --}}
+ <div class="card-soft">
+  <div class="flex items-center justify-between mb-4">
+  <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+   <span class="w-8 h-8 rounded-2xl grid place-items-center" style="background:#FFECD2"><x-icon name="schedule" class="w-4 h-4" color="peach"/></span>
+   Kelas Mendatang
+  </h3>
+  <span class="badge-pill badge-peach">{{ $nextSchedules->count() }} kelas</span>
+  </div>
+  @if($nextSchedules->count())
+  <div class="space-y-3">
+   @foreach($nextSchedules->take(5) as $sched)
+   <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 transition-colors">
+   <div class="w-10 h-10 rounded-2xl grid place-items-center shrink-0" style="background:#D4F8F4;color:#0d7377;font-weight:800;font-size:.8rem">
+    {{ \Carbon\Carbon::parse($sched->start_time)->format('d') }}
+   </div>
+   <div class="flex-1 min-w-0">
+    <div class="text-sm font-bold text-slate-800 truncate">{{ $sched->title ?? 'Kelas' }}</div>
+    <div class="text-xs text-slate-400">{{ \Carbon\Carbon::parse($sched->start_time)->format('H:i') }}</div>
+   </div>
+   <span class="badge-pill badge-sky text-[10px]">{{ $sched->program->name ?? '' }}</span>
+   </div>
+   @endforeach
+  </div>
+  @else
+  <p class="text-sm text-slate-400 py-6 text-center">Belum ada jadwal kelas.</p>
+  @endif
+ </div>
 
-    {{-- ==================== KPI GRID (opsional, pakai x-stat-card jika tersedia) ==================== --}}
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <x-stat-card label="Program Saya"      :value="number_format($myPrograms)"       :route="Route::has('teacher.programs.index') ? route('teacher.programs.index') : null" />
-        <x-stat-card label="Tugas Terbuka"     :value="number_format($openAssignments)"  :route="Route::has('teacher.assignments.index') ? route('teacher.assignments.index') : null" />
-        <x-stat-card label="Tenggat Hari Ini"  :value="number_format($dueToday)"         :route="Route::has('teacher.assignments.index') ? route('teacher.assignments.index') : null" />
-        <x-stat-card label="Kelas Mendatang"   :value="number_format($upcomingClasses)"  :route="Route::has('teacher.schedules.index') ? route('teacher.schedules.index') : null" />
-        <x-stat-card label="Perlu Dinilai"     :value="number_format($toGrade)"          :route="Route::has('teacher.assignments.index') ? route('teacher.assignments.index') : null" />
-    </div>
+ {{-- Recent Submissions --}}
+ <div class="card-dashed">
+  <div class="flex items-center justify-between mb-4">
+  <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+   <span class="w-8 h-8 rounded-2xl grid place-items-center" style="background:#F2EDF7"><x-icon name="assignment" class="w-4 h-4" color="lavender"/></span>
+   Pengumpulan Terbaru
+  </h3>
+  </div>
+  @if($recentSubmissions->count())
+  <div class="space-y-3">
+   @foreach($recentSubmissions->take(5) as $sub)
+   <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 transition-colors">
+   <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0" style="background:linear-gradient(135deg,#A78BFA,#C3AED6)">
+    {{ substr($sub->student->name ?? 'S',0,1) }}
+   </div>
+   <div class="flex-1 min-w-0">
+    <div class="text-sm font-bold text-slate-800 truncate">{{ $sub->student->name ?? 'Siswa' }}</div>
+    <div class="text-xs text-slate-400">{{ $sub->assignment->title ?? 'Tugas' }}</div>
+   </div>
+   @if(isset($sub->score) && $sub->score !== null)
+    <span class="badge-pill badge-mint">✓ Dinilai</span>
+   @else
+    <span class="badge-pill badge-coral">Menunggu</span>
+   @endif
+   </div>
+   @endforeach
+  </div>
+  @else
+  <p class="text-sm text-slate-400 py-6 text-center">Belum ada pengumpulan.</p>
+  @endif
+ </div>
+ </div>
 
-    <div class="grid gap-8 md:grid-cols-2">
-
-        {{-- ==================== KELAS MENDATANG ==================== --}}
-        <x-section.conic variant="default" density="soft" position="top-right" class="p-0">
-            <div class="p-4 sm:p-5 flex items-center justify-between">
-                <h3 class="font-semibold text-slate-800 dark:text-white">Kelas Mendatang</h3>
-                @if (Route::has('teacher.schedules.index'))
-                    <a href="{{ route('teacher.schedules.index') }}"
-                       class="text-sm text-brand-600 hover:text-brand-700 dark:text-brand-300 dark:hover:text-brand-200 underline-offset-2 hover:underline">
-                        Lihat semua
-                    </a>
-                @endif
-            </div>
-
-            @if(($nextSchedules instanceof \Illuminate\Contracts\Pagination\Paginator && $nextSchedules->count()) || (is_iterable($nextSchedules) && count($nextSchedules)))
-                <ul class="divide-y divide-slate-200/70 dark:divide-slate-700/50">
-                    @foreach ($nextSchedules as $sch)
-                        @php
-                            $st = \Illuminate\Support\Carbon::parse($sch->start_time)->timezone(config('app.timezone', 'Asia/Jakarta'));
-                            $dateText = $st->format('d M Y, H:i');
-                        @endphp
-                        <li class="p-4 sm:p-5 hover:bg-white/60 dark:hover:bg-slate-800/60 transition">
-                            <div class="flex items-start justify-between gap-3">
-                                <div class="min-w-0">
-                                    <div class="font-medium truncate text-slate-800 dark:text-slate-100">
-                                        {{ $sch->program->title ?? '-' }}
-                                    </div>
-                                    <div class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 truncate">
-                                        {{ $sch->title ?? 'Sesi Belajar' }} • {{ $sch->location ?? '—' }}
-                                    </div>
-                                </div>
-                                <div class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 shrink-0">
-                                    {{ $dateText }}
-                                </div>
-                            </div>
-                        </li>
-                    @endforeach
-                </ul>
-            @else
-                <p class="px-4 sm:px-5 pb-5 text-sm text-slate-500 dark:text-slate-400">Tidak ada kelas mendatang.</p>
-            @endif
-        </x-section.conic>
-
-        {{-- ==================== PENGUMPULAN TERBARU ==================== --}}
-        <x-section.conic variant="cool" density="soft" position="bottom-left" class="p-0">
-            <div class="p-4 sm:p-5 flex items-center justify-between">
-                <h3 class="font-semibold text-slate-800 dark:text-white">Pengumpulan Terbaru</h3>
-                @if (Route::has('teacher.assignments.index'))
-                    <a href="{{ route('teacher.assignments.index') }}"
-                       class="text-sm text-brand-600 hover:text-brand-700 dark:text-brand-300 dark:hover:text-brand-200 underline-offset-2 hover:underline">
-                        Kelola
-                    </a>
-                @endif
-            </div>
-
-            @if(($recentSubmissions instanceof \Illuminate\Contracts\Pagination\Paginator && $recentSubmissions->count()) || (is_iterable($recentSubmissions) && count($recentSubmissions)))
-                <ul class="divide-y divide-slate-200/70 dark:divide-slate-700/50">
-                    @foreach ($recentSubmissions as $s)
-                        @php
-                            $submittedAt = \Illuminate\Support\Carbon::parse($s->submitted_at)->timezone(config('app.timezone', 'Asia/Jakarta'));
-                        @endphp
-                        <li class="p-4 sm:p-5 hover:bg-white/60 dark:hover:bg-slate-800/60 transition">
-                            <div class="min-w-0">
-                                <div class="font-medium truncate text-slate-800 dark:text-slate-100">
-                                    {{ $s->student->name ?? '-' }}
-                                </div>
-                                <div class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-                                    Tugas: {{ $s->assignment->title ?? '-' }}
-                                    <span class="text-slate-300 dark:text-slate-600 mx-1">•</span>
-                                    {{ $submittedAt->diffForHumans() }}
-                                </div>
-                            </div>
-                        </li>
-                    @endforeach
-                </ul>
-            @else
-                <p class="px-4 sm:px-5 pb-5 text-sm text-slate-500 dark:text-slate-400">Belum ada tugas yang dikumpulkan.</p>
-            @endif
-        </x-section.conic>
-
-    </div>
+ {{-- Quick Actions — bento row --}}
+ <div class="bento-grid-sm">
+ <a href="{{ route('teacher.programs.index') }}" class="stat-card hover:border-coral-200" style="text-decoration:none">
+  <div class="stat-card-icon" style="background:#FFE0E0;color:#FF6B6B"><x-icon name="program" class="w-5 h-5"/></div>
+  <div><div class="stat-card-value text-base">Program</div><div class="stat-card-label">Kelola kurikulum & materi</div></div>
+ </a>
+ <a href="{{ route('teacher.materials.index') }}" class="stat-card hover:border-sky-200" style="text-decoration:none">
+  <div class="stat-card-icon" style="background:#D4F8F4;color:#4ECDC4"><x-icon name="material" class="w-5 h-5"/></div>
+  <div><div class="stat-card-value text-base">Materi</div><div class="stat-card-label">Upload PDF, video, modul</div></div>
+ </a>
+ <a href="{{ route('teacher.students.index') }}" class="stat-card hover:border-amber-200" style="text-decoration:none">
+  <div class="stat-card-icon" style="background:#FFF9D4;color:#FFB347"><x-icon name="student" class="w-5 h-5"/></div>
+  <div><div class="stat-card-value text-base">Siswa</div><div class="stat-card-label">Lihat daftar & progres</div></div>
+ </a>
+ </div>
 </div>
 @endsection

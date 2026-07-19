@@ -1,12 +1,12 @@
 {
   "colors": {
-    "brand": "#2563eb",
-    "primary": "#2563eb",
-    "secondary": "#e11d48",
-    "accent": "#f59e0b",
+    "brand": "#00529C",
+    "primary": "#00529C",
+    "secondary": "#007B3A",
+    "accent": "#1AAE6B",
 
-    "info": "#06b6d4",
-    "success": "#10b981",
+    "info": "#1C7BC6",
+    "success": "#007B3A",
     "warning": "#f59e0b",
     "danger": "#ef4444",
 
@@ -20,17 +20,17 @@
   },
 
   "gradients": {
-    "brand":   { "from": "#3b82f6", "to": "#22d3ee" },
-    "campus":  { "from": "#10b981", "to": "#84cc16" },
-    "sunrise": { "from": "#ec4899", "to": "#f59e0b" },
-    "ocean":   { "from": "#38bdf8", "to": "#6366f1" },
-    "mint":    { "from": "#14b8a6", "to": "#10b981" },
-    "aurora":  { "from": "#8b5cf6", "to": "#f472b6" },
+    "brand":   { "from": "#00529C", "to": "#007B3A" },
+    "campus":  { "from": "#00529C", "to": "#1AAE6B" },
+    "sunrise": { "from": "#38bdf8", "to": "#f59e0b" },
+    "ocean":   { "from": "#1C7BC6", "to": "#00529C" },
+    "mint":    { "from": "#1AAE6B", "to": "#007B3A" },
+    "aurora":  { "from": "#00529C", "to": "#1AAE6B" },
 
-    "primary":   { "from": "#60a5fa", "to": "#2563eb" },
-    "secondary": { "from": "#fb7185", "to": "#e11d48" },
-    "info":      { "from": "#22d3ee", "to": "#06b6d4" },
-    "success":   { "from": "#34d399", "to": "#10b981" },
+    "primary":   { "from": "#1C7BC6", "to": "#00529C" },
+    "secondary": { "from": "#1AAE6B", "to": "#007B3A" },
+    "info":      { "from": "#58A9E6", "to": "#1C7BC6" },
+    "success":   { "from": "#2BB673", "to": "#007B3A" },
     "warning":   { "from": "#fbbf24", "to": "#f59e0b" },
     "danger":    { "from": "#f87171", "to": "#ef4444" },
     "sunset":    { "from": "#f472b6", "to": "#fb923c" }

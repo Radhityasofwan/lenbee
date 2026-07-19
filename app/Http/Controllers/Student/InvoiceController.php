@@ -5,54 +5,40 @@ namespace App\Http\Controllers\Student;
 use App\Http\Controllers\Controller;
 use App\Models\Invoice;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
 
 class InvoiceController extends Controller
 {
-    /** Kolom penerima yang dipakai di tabel invoices: user_id atau student_id */
-    private function recipientCol(): string
-    {
-        return Schema::hasColumn('invoices','user_id')
-            ? 'user_id'
-            : (Schema::hasColumn('invoices','student_id') ? 'student_id' : 'user_id');
-    }
-
-    /** Kolom nomor invoice yang ada */
-    private function numberCol(): string
-    {
-        return Schema::hasColumn('invoices','invoice_number') ? 'invoice_number' : 'id';
-    }
-
-    /** Kolom tanggal utama untuk filter/sort */
-    private function dateCol(): string
-    {
-        if (Schema::hasColumn('invoices','due_date'))   return 'due_date';
-        if (Schema::hasColumn('invoices','issue_date')) return 'issue_date';
-        return Schema::hasColumn('invoices','created_at') ? 'created_at' : 'id';
-    }
-
+    /**
+     * GET /student/invoices
+     * Tagihan milik siswa. Filter: q, status, from, to.
+     */
     public function index(Request $request)
     {
-        $me        = Auth::user();
-        $tenantId  = (int) $me->tenant_id;
-        $rc        = $this->recipientCol();
-        $numCol    = $this->numberCol();
-        $dateCol   = $this->dateCol();
+        $me      = $request->user();
+        $q       = trim((string) $request->query('q', ''));
+        $status  = (string) $request->query('status', '');
+        $from    = (string) $request->query('from', '');
+        $to      = (string) $request->query('to', '');
 
-        $q      = trim((string) $request->query('q', ''));
-        $status = (string) $request->query('status', '');
-        $from   = (string) $request->query('from', '');
-        $to     = (string) $request->query('to', '');
+        $rc      = \App\Support\SchemaCache::hasColumn('invoices','user_id') ? 'user_id'
+                  : (\App\Support\SchemaCache::hasColumn('invoices','student_id') ? 'student_id' : 'user_id');
+        $numCol  = \App\Support\SchemaCache::hasColumn('invoices','invoice_number') ? 'invoice_number' : 'id';
+        $dateCol = \App\Support\SchemaCache::hasColumn('invoices','due_date') ? 'due_date'
+                 : (\App\Support\SchemaCache::hasColumn('invoices','issue_date') ? 'issue_date'
+                 : (\App\Support\SchemaCache::hasColumn('invoices','created_at') ? 'created_at' : 'id'));
+        $amountCol = \App\Support\SchemaCache::hasColumn('invoices','total_amount') ? 'total_amount' : 'amount';
 
         $invoices = Invoice::query()
-            ->where('tenant_id', $tenantId)
+            ->when(\App\Support\SchemaCache::hasColumn('invoices','tenant_id'), fn ($qr) => $qr->where('tenant_id', $me->tenant_id))
             ->where($rc, $me->id)
-            ->when($q !== '', fn($qq) => $qq->where($numCol, 'like', "%{$q}%")
-                                            ->orWhere('description', 'like', "%{$q}%"))
-            ->when($status !== '', fn($qq) => $qq->where('status', $status))
-            ->when($from !== '', fn($qq) => $qq->whereDate($dateCol, '>=', $from))
-            ->when($to !== '',   fn($qq) => $qq->whereDate($dateCol, '<=', $to))
+            ->when($q !== '', fn ($qr) => $qr->where(function ($w) use ($q, $numCol) {
+                $w->where($numCol, 'like', "%{$q}%");
+                if (\App\Support\SchemaCache::hasColumn('invoices','description')) $w->orWhere('description', 'like', "%{$q}%");
+            }))
+            ->when($status !== '', fn ($qr) => $qr->where('status', $status))
+            ->when($from !== '', fn ($qr) => $qr->whereDate($dateCol, '>=', $from))
+            ->when($to   !== '', fn ($qr) => $qr->whereDate($dateCol, '<=', $to))
             ->orderByRaw($dateCol === 'created_at'
                 ? 'created_at desc'
                 : 'CASE WHEN '.$dateCol.' IS NULL THEN 1 ELSE 0 END, '.$dateCol.' asc')
@@ -60,14 +46,13 @@ class InvoiceController extends Controller
             ->paginate(12)
             ->withQueryString();
 
-        // stats ringan
+        // Stats ringan
         $base = Invoice::query()
-            ->where('tenant_id', $tenantId)
+            ->when(\App\Support\SchemaCache::hasColumn('invoices','tenant_id'), fn ($qr) => $qr->where('tenant_id', $me->tenant_id))
             ->where($rc, $me->id);
 
-        $totalNominal = (float) (clone $base)->sum('amount');
-        $totalPaid    = (float) (clone $base)->with('transactions')->get()
-                            ->sum(fn($inv) => (float) $inv->total_paid);
+        $totalNominal = (float) (clone $base)->sum($amountCol);
+        $totalPaid    = (float) (clone $base)->with('transactions')->get()->sum(fn ($inv) => (float) ($inv->total_paid ?? 0));
 
         $stats = [
             'count'         => (clone $base)->count(),
@@ -76,25 +61,21 @@ class InvoiceController extends Controller
             'total_due'     => max(0, $totalNominal - $totalPaid),
         ];
 
-        return view('student.invoices.index', compact('invoices','q','status','from','to','stats'));
+        return view('student.invoices.index', compact('invoices', 'q', 'status', 'from', 'to', 'stats'));
     }
 
     public function show(Invoice $invoice)
     {
-        $me       = Auth::user();
-        $tenantId = (int) $me->tenant_id;
-        $rc       = $this->recipientCol();
+        $me  = request()->user();
+        $rc  = \App\Support\SchemaCache::hasColumn('invoices','user_id') ? 'user_id'
+             : (\App\Support\SchemaCache::hasColumn('invoices','student_id') ? 'student_id' : 'user_id');
 
-        // guard tenant & ownership
-        if ((int)$invoice->tenant_id !== $tenantId || (int)$invoice->{$rc} !== (int)$me->id) {
+        if ((\App\Support\SchemaCache::hasColumn('invoices','tenant_id') && (int) $invoice->tenant_id !== (int) $me->tenant_id)
+            || (int) $invoice->{$rc} !== (int) $me->id) {
             abort(404);
         }
 
-        // eager-load relasi yang ada
-        $invoice->load([
-            'recipient:id,name,email',
-            'transactions' => fn($q) => $q->latest('id'),
-        ]);
+        $invoice->load(['recipient:id,name,email', 'transactions' => fn ($q) => $q->latest('id')]);
 
         return view('student.invoices.show', compact('invoice'));
     }

@@ -88,7 +88,7 @@ class DashboardController extends Controller
             ->withCount(['enrollments' => function ($q) {
                 // Pastikan hanya yang status 'active' jika kolom itu ada
                 $q->when(
-                    \Schema::hasColumn('program_user', 'status'),
+                    \App\Support\SchemaCache::hasColumn('program_user', 'status'),
                     fn ($qq) => $qq->where('status', 'active')
                 );
             }])

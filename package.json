@@ -22,6 +22,7 @@
     "vite": "^5.0.0"
   },
   "dependencies": {
+    "@hotwired/turbo": "^8.0.0",
     "chart.js": "^4.5.0",
     "dayjs": "^1.11.18",
     "flatpickr": "^4.6.13"

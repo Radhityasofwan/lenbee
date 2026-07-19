@@ -4,38 +4,39 @@
 
 @section('content')
 <div class="space-y-8">
-  <x-hero.conic
-      variant="cool" density="soft" position="top-left" layout="split"
-      title="Buat Kelas Baru"
-      subtitle="Isi nama kelas dan (opsional) pilih anggota + level/role-nya."
-      class="rounded-3xl">
-      <x-slot:actions>
-        @if (Route::has('teacher.classrooms.index'))
-          <a href="{{ route('teacher.classrooms.index') }}"
-             class="inline-flex items-center gap-2 px-4 py-2 rounded-full surface-soft ring-1 ring-slate-900/10 dark:ring-white/10 hover:bg-white/60 dark:hover:bg-slate-800/60 transition">
-            Kembali ke Kelas
-          </a>
-        @endif
-      </x-slot:actions>
-  </x-hero.conic>
+ <div class="card-gamify overflow-hidden"
+ variant="cool" density="soft" position="top-left" layout="split"
+ title="Buat Kelas Baru"
+ subtitle="Isi nama kelas, pilih anggota (opsional), lalu pilih misi dari template dan sesuaikan syaratnya."
+ class="rounded-3xl">
+ @section('actions')
+ @if (Route::has('teacher.classrooms.index'))
+  <a href="{{ route('teacher.classrooms.index') }}"
+  class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white rounded-3xl border-2 border-[#f0ece6] shadow-[0_2px_12px_rgba(0,0,0,.04)] ring-1 ring-slate-900/10 hover:bg-slate-100 transition-colors transition">
+  Kembali ke Kelas
+  </a>
+ @endif
+ @endsection
+ </div>
 
-  <x-section.conic variant="default" density="soft" position="top-right" class="rounded-3xl max-w-3xl">
-    @if ($errors->any())
-      <div class="mb-4 rounded-xl ring-1 ring-rose-300/60 bg-rose-50 dark:bg-rose-500/10 dark:ring-rose-500/40 p-3 text-sm text-rose-700 dark:text-rose-300">
-        <ul class="list-disc pl-5 space-y-1">
-          @foreach ($errors->all() as $e) <li>{{ $e }}</li> @endforeach
-        </ul>
-      </div>
-    @endif
+ <div class="card-soft" variant="default" density="soft" position="top-right" class="rounded-3xl max-w-4xl">
+ @if ($errors->any())
+ <div class="mb-4 rounded-2xl ring-1 ring-rose-300/60 bg-rose-50500/10500/40 p-3 text-sm text-rose-700">
+ <ul class="list-disc pl-5 space-y-1">
+  @foreach ($errors->all() as $e) <li>{{ $e }}</li> @endforeach
+ </ul>
+ </div>
+ @endif
 
-    @include('teacher.classrooms._form', [
-      'classroom' => null,
-      'students'  => $students ?? collect(),
-      'selected'  => collect(),        // map id => ['level'=>..,'role_in_class'=>..]
-      'levels'    => $levels ?? ['basic','intermediate','advance'],
-      'action'    => route('teacher.classrooms.store'),
-      'method'    => 'POST',
-    ])
-  </x-section.conic>
+ @include('teacher.classrooms._form', [
+ 'classroom' => null,
+ 'students'  => $students ?? collect(),
+ 'selected'  => collect(), // map id => ['level'=>..,'role_in_class'=>..]
+ 'levels'  => $levels ?? ['basic','intermediate','advance'],
+ 'missionTemplates' => $missionTemplates ?? array_keys((array) config('missions.templates', [])),
+ 'action'  => route('teacher.classrooms.store'),
+ 'method'  => 'POST',
+ ])
+ </div>
 </div>
 @endsection

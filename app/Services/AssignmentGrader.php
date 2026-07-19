@@ -36,7 +36,7 @@ class AssignmentGrader
         $hasManualPart = false;
 
         // apakah table answers punya kolom 'score'?
-        $answersHaveScoreCol = Schema::hasColumn((new AssignmentAnswer)->getTable(), 'score');
+        $answersHaveScoreCol = \App\Support\SchemaCache::hasColumn((new AssignmentAnswer)->getTable(), 'score');
 
         $answersByQ = $submission->answers->keyBy('question_id');
 

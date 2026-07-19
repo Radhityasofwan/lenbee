@@ -3,10 +3,9 @@
 namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
-use App\Models\Certificate;
-use App\Models\Program;
+use App\Models\{Certificate, Program};
+use App\Support\CertificatePdfAssets;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
@@ -16,164 +15,111 @@ use Dompdf\Options;
 
 class CertificateController extends Controller
 {
-    /* =========================================================================
-     | Helpers: schema guard
-     * ========================================================================= */
-    private array $colCache = [];
-
-    private function hasCol(string $table, string $col): bool
-    {
-        $key = "$table.$col";
-        if (!array_key_exists($key, $this->colCache)) {
-            try { $this->colCache[$key] = Schema::hasColumn($table, $col); }
-            catch (\Throwable) { $this->colCache[$key] = false; }
-        }
-        return $this->colCache[$key];
-    }
-
-    private function dateColumn(): string
-    {
-        return $this->hasCol('certificates','issue_date')   ? 'issue_date'
-             : ($this->hasCol('certificates','issued_date') ? 'issued_date'
-             : ($this->hasCol('certificates','recorded_at') ? 'recorded_at' : 'created_at'));
-    }
-
-    private function scoreColumn(): ?string
-    {
-        return $this->hasCol('certificates','final_score') ? 'final_score'
-             : ($this->hasCol('certificates','score') ? 'score' : null);
-    }
-
-    private function pathColumn(): string
-    {
-        return $this->hasCol('certificates','certificate_path') ? 'certificate_path'
-             : ($this->hasCol('certificates','file_path') ? 'file_path' : 'file_path');
-    }
-
-    /* =========================================================================
-     | INDEX
-     * ========================================================================= */
+    /**
+     * GET /student/certificates
+     * Sertifikat milik siswa. Filter: search, program_id.
+     */
     public function index(Request $request)
     {
-        $student  = $request->user();
-        $tenantId = (int) $student->tenant_id;
+        $student = $request->user();
+        $search  = trim((string) $request->query('search', ''));
+        $pid     = (int) $request->query('program_id', 0);
 
-        $dateCol  = $this->dateColumn();
-        $scoreCol = $this->scoreColumn();
+        $dateCol = $this->col('certificates', ['issue_date','issued_date','recorded_at','created_at'], 'created_at');
 
-        $base = Certificate::query()
+        $q = Certificate::query()
             ->where('student_id', $student->id)
-            ->when($this->hasCol('certificates','tenant_id'), fn ($q) => $q->where('tenant_id',$tenantId));
-
-        $programIds = (clone $base)->pluck('program_id')->filter()->unique();
-        $programOptions = Program::whereIn('id', $programIds)->orderBy('title')->pluck('title','id');
-
-        $certificates = (clone $base)
-            ->with('program:id,title')
-            ->when($request->filled('program_id'), fn ($q) => $q->where('program_id',$request->program_id))
-            ->when($request->filled('search'), function ($q) use ($request) {
-                $s = trim($request->search);
-                $q->where(function ($qq) use ($s) {
-                    if ($this->hasCol('certificates','certificate_number')) {
-                        $qq->orWhere('certificate_number','like',"%{$s}%");
-                    }
-                    if ($this->hasCol('certificates','validation_code')) {
-                        $qq->orWhere('validation_code','like',"%{$s}%");
-                    }
-                    $qq->orWhereHas('program', fn ($pq) => $pq->where('title','like',"%{$s}%"));
+            ->when($this->has('certificates', 'tenant_id'), fn ($qr) => $qr->where('tenant_id', $student->tenant_id))
+            ->when($pid > 0, fn ($qr) => $qr->where('program_id', $pid))
+            ->when($search !== '', function ($qr) use ($search) {
+                $qr->where(function ($w) use ($search) {
+                    if ($this->has('certificates', 'certificate_number')) $w->orWhere('certificate_number', 'like', "%{$search}%");
+                    if ($this->has('certificates', 'validation_code'))   $w->orWhere('validation_code', 'like', "%{$search}%");
+                    $w->orWhereHas('program', fn ($pq) => $pq->where('title', 'like', "%{$search}%"));
                 });
             })
-            ->orderBy($dateCol,'desc')
+            ->with('program:id,title')
+            ->orderBy($dateCol, 'desc')
             ->paginate(12)
             ->withQueryString();
 
-        $stats = (clone $base)
-            ->selectRaw('COUNT(*) as total')
-            ->selectRaw($scoreCol ? "AVG($scoreCol) as avgScore" : "0 as avgScore")
-            ->selectRaw($scoreCol ? "SUM(CASE WHEN $scoreCol >= 60 THEN 1 ELSE 0 END) as passed" : "0 as passed")
-            ->first();
+        $programOptions = Program::query()
+            ->whereIn('id', (clone $q)->pluck('program_id')->filter()->unique())
+            ->orderBy('title')
+            ->pluck('title','id');
 
-        $total   = (int) $stats->total;
-        $avg     = (float) $stats->avgScore;
-        $passed  = (int) $stats->passed;
-        $passPct = $total > 0 ? round(($passed / $total) * 100, 1) : 0;
-
-        return view('student.certificates.index', compact(
-            'certificates','programOptions','total','avg','passPct'
-        ));
+        return view('student.certificates.index', compact('q', 'programOptions', 'search'))
+            ->with(['certificates' => $q]);
     }
 
-    /* =========================================================================
-     | DOWNLOAD (generate pdf bila belum ada)
-     * ========================================================================= */
+    /** Download/generate PDF (tanpa perubahan besar). */
     public function download(Certificate $certificate)
     {
-        $student = Auth::user();
+        $student = request()->user();
 
-        // Guard
-        if ($this->hasCol('certificates','tenant_id') && $certificate->tenant_id !== $student->tenant_id) {
-            abort(404);
-        }
-        if ($certificate->student_id !== $student->id) {
-            abort(404);
-        }
+        if ($this->has('certificates', 'tenant_id') && $certificate->tenant_id !== $student->tenant_id) abort(404);
+        if ($certificate->student_id !== $student->id) abort(404);
 
         $certificate->loadMissing(['student','program:id,title,user_id','tenant']);
 
-        $pathCol = $this->pathColumn();
+        $pathCol = $this->col('certificates', ['certificate_path','file_path'], 'file_path');
         $path    = $certificate->{$pathCol};
 
         if (!$path || !Storage::disk('public')->exists($path)) {
-            // Buat PDF
             $verificationUrl = URL::route('certificate.verify', ['validation_code' => $certificate->validation_code], true);
-
+            $backgroundImageDataUri = CertificatePdfAssets::backgroundDataUri($certificate);
+            $qrDataUri = CertificatePdfAssets::qrDataUri($verificationUrl);
             $html = view()->exists('certificates.pdf')
                 ? view('certificates.pdf', [
                     'certificate' => $certificate,
                     'verificationUrl' => $verificationUrl,
+                    'backgroundImageDataUri' => $backgroundImageDataUri,
+                    'qrDataUri' => $qrDataUri,
                 ])->render()
                 : $this->fallbackHtml($certificate, $verificationUrl);
 
-            $options = new Options();
-            $options->set('isRemoteEnabled', true);
-            $dompdf = new Dompdf($options);
-            $dompdf->loadHtml($html);
-            $dompdf->setPaper('A4','landscape');
-            $dompdf->render();
+            $opt = new Options(); $opt->set('isRemoteEnabled', true);
+            $pdf = new Dompdf($opt); $pdf->loadHtml($html); $pdf->setPaper('A4','landscape'); $pdf->render();
 
             $relativePath = 'certificates/'.$certificate->id.'-'.Str::slug($certificate->student->name).'.pdf';
-            Storage::disk('public')->put($relativePath, $dompdf->output());
+            Storage::disk('public')->put($relativePath, $pdf->output());
             $certificate->update([$pathCol => $relativePath]);
             $path = $relativePath;
         }
 
-        $downloadName = 'Sertifikat-'.Str::slug($certificate->student->name).'.pdf';
-        return Storage::disk('public')->download($path, $downloadName);
+        return Storage::disk('public')->download($path, 'Sertifikat-'.Str::slug($certificate->student->name).'.pdf');
     }
 
-    /* =========================================================================
-     | Fallback HTML sederhana
-     * ========================================================================= */
-    private function fallbackHtml(Certificate $c, string $verificationUrl): string
+    /* =========================== Helpers =========================== */
+
+    private function has(string $table, string $column): bool
+    {
+        try { return \App\Support\SchemaCache::hasColumn($table, $column); } catch (\Throwable) { return false; }
+    }
+
+    private function col(string $table, array $candidates, string $default): string
+    {
+        foreach ($candidates as $c) { if ($this->has($table, $c)) return $c; }
+        return $default;
+    }
+
+    private function fallbackHtml($c, string $url): string
     {
         $student = e(optional($c->student)->name ?? 'Siswa');
         $program = e(optional($c->program)->title ?? 'Program');
         $tenant  = e(optional($c->tenant)->name ?? config('app.name','LMS'));
-        $date    = optional($c->{$this->dateColumn()})->format('d M Y') ?? '—';
-        $scoreV  = $this->scoreColumn() ? ($c->{$this->scoreColumn()} ?? null) : null;
-        $score   = is_null($scoreV) ? '—' : number_format((float) $scoreV,2);
+        $dateCol = $this->col('certificates', ['issue_date','issued_date','recorded_at','created_at'], 'created_at');
+        $date    = optional($c->{$dateCol})->format('d M Y') ?? '—';
+        $scoreCol= $this->col('certificates', ['final_score','score'], null);
+        $score   = $scoreCol ? number_format((float) ($c->{$scoreCol} ?? 0), 2) : '—';
         $code    = e($c->validation_code ?? '—');
 
         return <<<HTML
 <!doctype html><html><head><meta charset="utf-8"><style>
-body{font-family:DejaVu Sans,sans-serif;color:#111}
-.box{border:2px solid #111;padding:24px}
-h1{text-align:center;margin:0 0 8px}
-h2{text-align:center;margin:8px 0 12px}
-.muted{color:#666;font-size:12px;text-align:center}
-table{width:100%;border-collapse:collapse;margin-top:18px;font-size:14px}
-td{padding:4px 0;vertical-align:top}
-.center{text-align:center}
+body{font-family:DejaVu Sans,sans-serif;color:#111}.box{border:2px solid #111;padding:24px}
+h1{text-align:center;margin:0 0 8px}h2{text-align:center;margin:8px 0 12px}
+.muted{color:#666;font-size:12px;text-align:center}table{width:100%;border-collapse:collapse;margin-top:18px;font-size:14px}
+td{padding:4px 0;vertical-align:top}.center{text-align:center}
 </style></head><body>
 <div class="box">
 <h1>SERTIFIKAT</h1>
@@ -185,7 +131,7 @@ td{padding:4px 0;vertical-align:top}
 <tr><td>Kode Validasi</td><td>: {$code}</td></tr>
 <tr><td>Tanggal Terbit</td><td>: {$date}</td></tr>
 <tr><td>Nilai Akhir</td><td>: {$score}</td></tr>
-<tr><td>Verifikasi</td><td>: {$verificationUrl}</td></tr>
+<tr><td>Verifikasi</td><td>: {$url}</td></tr>
 </table>
 <p class="muted" style="margin-top:24px;">Dokumen ini dihasilkan otomatis.</p>
 </div>

@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Schema;
 
 class AssignmentService
 {
@@ -105,8 +106,12 @@ class AssignmentService
         $submissionData = [
             'assignment_id' => $assignment->id,
             'student_id' => $student->id,
-            'status' => 'pending',
+            'status' => 'in_progress',
         ];
+
+        if (\App\Support\SchemaCache::hasColumn((new AssignmentSubmission)->getTable(), 'tenant_id')) {
+            $submissionData['tenant_id'] = $assignment->tenant_id ?? $student->tenant_id ?? null;
+        }
 
         // Handle different assignment types
         switch ($assignment->type) {
@@ -232,7 +237,9 @@ class AssignmentService
     {
         $totalSubmissions = $assignment->submissions()->count();
         $gradedSubmissions = $assignment->submissions()->where('status', 'graded')->count();
-        $pendingSubmissions = $assignment->submissions()->where('status', 'pending')->count();
+        $pendingSubmissions = $assignment->submissions()
+            ->whereIn('status', ['submitted','completed'])
+            ->count();
         $averageScore = $assignment->submissions()->whereNotNull('grade')->avg('grade') ?? 0;
 
         return [

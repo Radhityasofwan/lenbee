@@ -27,7 +27,7 @@ class Card extends Component
         bool $clickable = false,
         bool $loading = false,
         string $padding = 'p-4 md:p-5',
-        string $rounded = 'rounded-xl',
+        string $rounded = 'rounded-2xl',
         string $shadow = 'shadow-sm',
         bool $border = true
     ) {
@@ -47,12 +47,16 @@ class Card extends Component
     private function wrapperClasses(): string
     {
         $base   = "{$this->rounded} {$this->shadow} overflow-hidden";
-        $border = $this->border ? 'border border-gray-200 dark:border-gray-800' : '';
+        $border = $this->border
+            ? ($this->variant === 'soft'
+                ? 'border border-brand-100/70 dark:border-slate-800/70'
+                : 'border border-slate-200/70 dark:border-slate-800/70')
+            : '';
         $bg = match ($this->variant) {
-            'soft'    => 'bg-gray-50/80 dark:bg-gray-900/40',
-            'outline' => 'bg-white dark:bg-gray-950',
+            'soft'    => 'bg-white/85 bg-gradient-brand-soft-12 dark:bg-slate-900/60 dark:bg-gradient-brand-soft-12',
+            'outline' => 'bg-white/90 dark:bg-slate-950/70',
             'minimal' => 'bg-transparent shadow-none ' . ($this->border ? 'border-0' : ''),
-            default   => 'bg-white dark:bg-gray-950',
+            default   => 'bg-white/90 dark:bg-slate-950/70',
         };
         $hover = $this->clickable ? 'transition hover:shadow-md' : '';
         return trim("$base $border $bg $hover");

@@ -26,10 +26,10 @@ class DashboardController extends Controller
             ->where('tenant_id', $me->tenant_id)
             ->where(function ($q) use ($me) {
                 // fleksibel: owner/creator atau teacher_id kalau ada
-                if (Schema::hasColumn('programs', 'user_id')) {
+                if (\App\Support\SchemaCache::hasColumn('programs', 'user_id')) {
                     $q->orWhere('user_id', $me->id);
                 }
-                if (Schema::hasColumn('programs', 'teacher_id')) {
+                if (\App\Support\SchemaCache::hasColumn('programs', 'teacher_id')) {
                     $q->orWhere('teacher_id', $me->id);
                 }
             })
@@ -38,15 +38,15 @@ class DashboardController extends Controller
         // Open assignments: gunakan status/due_at bila closed_at tidak ada
         $openAssignmentsQ = Assignment::query()
             ->where('tenant_id', $me->tenant_id)
-            ->when(Schema::hasColumn('assignments', 'teacher_id'), fn($q) => $q->where('teacher_id', $me->id));
+            ->when(\App\Support\SchemaCache::hasColumn('assignments', 'teacher_id'), fn($q) => $q->where('teacher_id', $me->id));
 
-        if (Schema::hasColumn('assignments', 'closed_at')) {
+        if (\App\Support\SchemaCache::hasColumn('assignments', 'closed_at')) {
             $openAssignmentsQ->whereNull('closed_at');
-        } elseif (Schema::hasColumn('assignments', 'status')) {
+        } elseif (\App\Support\SchemaCache::hasColumn('assignments', 'status')) {
             $openAssignmentsQ->where(function ($q) {
                 $q->whereNull('status')->orWhereIn('status', ['open', 'published', 'active']);
             });
-        } elseif (Schema::hasColumn('assignments', 'due_at')) {
+        } elseif (\App\Support\SchemaCache::hasColumn('assignments', 'due_at')) {
             $openAssignmentsQ->where(function ($q) use ($now) {
                 $q->whereNull('due_at')->orWhere('due_at', '>=', $now->copy()->startOfDay()->utc());
             });
@@ -55,10 +55,10 @@ class DashboardController extends Controller
 
         // Due today (defensif)
         $dueToday = 0;
-        if (Schema::hasColumn('assignments', 'due_at')) {
+        if (\App\Support\SchemaCache::hasColumn('assignments', 'due_at')) {
             $dueToday = (int) Assignment::query()
                 ->where('tenant_id', $me->tenant_id)
-                ->when(Schema::hasColumn('assignments', 'teacher_id'), fn($q) => $q->where('teacher_id', $me->id))
+                ->when(\App\Support\SchemaCache::hasColumn('assignments', 'teacher_id'), fn($q) => $q->where('teacher_id', $me->id))
                 ->whereBetween('due_at', [
                     $now->copy()->startOfDay()->utc(),
                     $now->copy()->endOfDay()->utc(),
@@ -70,11 +70,12 @@ class DashboardController extends Controller
         if (class_exists(Schedule::class)) {
             $upcomingQ = Schedule::query()
                 ->where('tenant_id', $me->tenant_id);
-            if (Schema::hasColumn('schedules', 'teacher_id')) $upcomingQ->where('teacher_id', $me->id);
+            if (\App\Support\SchemaCache::hasColumn('schedules', 'teacher_id')) $upcomingQ->where('teacher_id', $me->id);
 
             // dukung nama kolom yang beda
-            $startCol = Schema::hasColumn('schedules', 'start_time') ? 'start_time'
-                      : (Schema::hasColumn('schedules', 'start_at') ? 'start_at' : null);
+            $startCol = \App\Support\SchemaCache::hasColumn('schedules', 'scheduled_at') ? 'scheduled_at'
+                      : (\App\Support\SchemaCache::hasColumn('schedules', 'start_time') ? 'start_time'
+                      : (\App\Support\SchemaCache::hasColumn('schedules', 'start_at') ? 'start_at' : null));
 
             if ($startCol) $upcomingQ->where($startCol, '>=', $now->copy()->utc());
 
@@ -86,12 +87,12 @@ class DashboardController extends Controller
         if (class_exists(AssignmentSubmission::class)) {
             $toGradeQ = AssignmentSubmission::query()
                 ->where('tenant_id', $me->tenant_id);
-            if (Schema::hasColumn('assignment_submissions', 'teacher_id')) {
+            if (\App\Support\SchemaCache::hasColumn('assignment_submissions', 'teacher_id')) {
                 $toGradeQ->where('teacher_id', $me->id);
             }
-            if (Schema::hasColumn('assignment_submissions', 'graded_at')) {
+            if (\App\Support\SchemaCache::hasColumn('assignment_submissions', 'graded_at')) {
                 $toGradeQ->whereNull('graded_at');
-            } elseif (Schema::hasColumn('assignment_submissions', 'status')) {
+            } elseif (\App\Support\SchemaCache::hasColumn('assignment_submissions', 'status')) {
                 $toGradeQ->where(function ($q) {
                     $q->whereNull('status')->orWhere('status', 'submitted');
                 });
@@ -110,17 +111,22 @@ class DashboardController extends Controller
             $dateMap[$key] = 0;
         }
 
-        if (class_exists(AssignmentSubmission::class) && Schema::hasColumn('assignment_submissions', 'submitted_at')) {
-            $rows = AssignmentSubmission::query()
-                ->selectRaw("DATE(CONVERT_TZ(submitted_at, '+00:00', '". $now->getTimezone()->toOffsetName() ."')) as d, COUNT(*) as c")
+        if (class_exists(AssignmentSubmission::class) && \App\Support\SchemaCache::hasColumn('assignment_submissions', 'submitted_at')) {
+            // PERBAIKAN: Ambil data 7 hari terakhir, lalu format timezone & group menggunakan PHP/Carbon
+            $submissions = AssignmentSubmission::query()
+                ->select('submitted_at')
                 ->where('tenant_id', $me->tenant_id)
-                ->groupBy('d')
                 ->where('submitted_at', '>=', $now->copy()->subDays(6)->startOfDay()->utc())
                 ->get();
 
-            foreach ($rows as $r) {
-                $k = Carbon::parse($r->d)->format('Y-m-d');
-                if (array_key_exists($k, $dateMap)) $dateMap[$k] = (int)$r->c;
+            foreach ($submissions as $sub) {
+                // Parse ke Carbon, ubah ke timezone aplikasi/lokal, lalu ambil format tanggalnya
+                $k = Carbon::parse($sub->submitted_at)->setTimezone($tz)->format('Y-m-d');
+                
+                // Tambahkan hitungan jika tanggal cocok dengan map 7 hari terakhir
+                if (array_key_exists($k, $dateMap)) {
+                    $dateMap[$k]++;
+                }
             }
         }
         $submissionsSeries = array_values($dateMap);
@@ -129,7 +135,7 @@ class DashboardController extends Controller
         $levelLabels = ['Basic', 'Intermediate', 'Advance'];
         $levelKeys   = ['basic', 'intermediate', 'advance'];
         $levelCounts = [0, 0, 0];
-        if (Schema::hasColumn('programs', 'difficulty')) {
+        if (\App\Support\SchemaCache::hasColumn('programs', 'difficulty')) {
             $agg = Program::query()
                 ->select('difficulty', DB::raw('COUNT(*) as c'))
                 ->where('tenant_id', $me->tenant_id)
@@ -164,9 +170,10 @@ class DashboardController extends Controller
         $nextSchedules = collect();
         if (class_exists(Schedule::class)) {
             $q = Schedule::query()->where('tenant_id', $me->tenant_id);
-            if (Schema::hasColumn('schedules', 'teacher_id')) $q->where('teacher_id', $me->id);
-            $startCol = Schema::hasColumn('schedules', 'start_time') ? 'start_time'
-                      : (Schema::hasColumn('schedules', 'start_at') ? 'start_at' : null);
+            if (\App\Support\SchemaCache::hasColumn('schedules', 'teacher_id')) $q->where('teacher_id', $me->id);
+            $startCol = \App\Support\SchemaCache::hasColumn('schedules', 'scheduled_at') ? 'scheduled_at'
+                      : (\App\Support\SchemaCache::hasColumn('schedules', 'start_time') ? 'start_time'
+                      : (\App\Support\SchemaCache::hasColumn('schedules', 'start_at') ? 'start_at' : null));
             if ($startCol) $q->orderBy($startCol)->limit(5);
             $nextSchedules = $q->with('program:id,title')->get();
         }

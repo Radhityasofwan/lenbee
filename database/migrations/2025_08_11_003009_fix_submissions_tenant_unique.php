@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Log;
 return new class extends Migration {
     public function up(): void
     {
+        $driver = DB::getDriverName();
+
         // 1) Tambah tenant_id jika belum ada
         if (! Schema::hasColumn('assignment_submissions', 'tenant_id')) {
             Schema::table('assignment_submissions', function (Blueprint $table) {
@@ -17,18 +19,35 @@ return new class extends Migration {
         }
 
         // 2) Backfill tenant_id dari assignments (lebih akurat), fallback users
-        DB::statement('
-            UPDATE assignment_submissions s
-            JOIN assignments a ON a.id = s.assignment_id
-            SET s.tenant_id = a.tenant_id
-            WHERE s.tenant_id IS NULL
-        ');
-        DB::statement('
-            UPDATE assignment_submissions s
-            JOIN users u ON u.id = s.student_id
-            SET s.tenant_id = COALESCE(s.tenant_id, u.tenant_id)
-            WHERE s.tenant_id IS NULL
-        ');
+        if ($driver === 'sqlite') {
+            DB::statement('
+                UPDATE assignment_submissions
+                SET tenant_id = (
+                    SELECT tenant_id FROM assignments WHERE assignments.id = assignment_submissions.assignment_id
+                )
+                WHERE tenant_id IS NULL
+            ');
+            DB::statement('
+                UPDATE assignment_submissions
+                SET tenant_id = (
+                    SELECT tenant_id FROM users WHERE users.id = assignment_submissions.student_id
+                )
+                WHERE tenant_id IS NULL
+            ');
+        } else {
+            DB::statement('
+                UPDATE assignment_submissions s
+                JOIN assignments a ON a.id = s.assignment_id
+                SET s.tenant_id = a.tenant_id
+                WHERE s.tenant_id IS NULL
+            ');
+            DB::statement('
+                UPDATE assignment_submissions s
+                JOIN users u ON u.id = s.student_id
+                SET s.tenant_id = COALESCE(s.tenant_id, u.tenant_id)
+                WHERE s.tenant_id IS NULL
+            ');
+        }
 
         // 3) Pastikan ADA index biasa untuk kolom FK agar aman saat drop unique lama
         try { DB::statement('CREATE INDEX idx_asub_assignment_id ON assignment_submissions (assignment_id)'); } catch (\Throwable $e) {}

@@ -19,12 +19,20 @@ class InvoiceService
      */
     public function getPaginatedInvoices(Request $request): LengthAwarePaginator
     {
+        $recipientCol = \App\Support\SchemaCache::hasColumn('invoices', 'student_id')
+            ? 'student_id'
+            : (\App\Support\SchemaCache::hasColumn('invoices', 'user_id') ? 'user_id' : null);
+
         $query = Invoice::with(['user', 'tenant', 'transactions'])
             ->when(!Auth::user()->isSystemAdmin(), function ($query) {
                 if (Auth::user()->isOwner()) {
                     $query->where('tenant_id', Auth::user()->tenant_id);
                 } else {
-                    $query->where('user_id', Auth::user()->id);
+                    if (\App\Support\SchemaCache::hasColumn('invoices', 'student_id')) {
+                        $query->where('student_id', Auth::user()->id);
+                    } elseif (\App\Support\SchemaCache::hasColumn('invoices', 'user_id')) {
+                        $query->where('user_id', Auth::user()->id);
+                    }
                 }
             })
             ->when($request->status, function ($query, $status) {
@@ -71,6 +79,12 @@ class InvoiceService
         $data['tenant_id'] = Auth::user()->tenant_id;
         $data['invoice_number'] = Invoice::generateInvoiceNumber(Auth::user()->tenant);
 
+        // Pastikan recipient tersimpan di kolom yang ada
+        if (\App\Support\SchemaCache::hasColumn('invoices', 'student_id') && isset($data['user_id']) && !isset($data['student_id'])) {
+            $data['student_id'] = $data['user_id'];
+            unset($data['user_id']);
+        }
+
         $invoice = Invoice::create($data);
 
         // Log activity
@@ -81,8 +95,8 @@ class InvoiceService
             [
                 'invoice_id' => $invoice->id,
                 'invoice_number' => $invoice->invoice_number,
-                'user_id' => $invoice->user_id,
-                'user_name' => $invoice->user->name,
+                'user_id' => $invoice->recipient?->id,
+                'user_name' => $invoice->recipient?->name,
                 'amount' => $invoice->amount,
             ]
         );
@@ -163,7 +177,7 @@ class InvoiceService
         // Create a manual transaction record
         Transaction::create([
             'invoice_id' => $invoice->id,
-            'user_id' => $invoice->user_id,
+            'user_id' => $invoice->recipient?->id,
             'amount' => $invoice->remaining_amount,
             'payment_method' => 'other',
             'transaction_date' => now(),
@@ -185,8 +199,8 @@ class InvoiceService
             [
                 'invoice_id' => $invoice->id,
                 'invoice_number' => $invoice->invoice_number,
-                'user_id' => $invoice->user_id,
-                'user_name' => $invoice->user->name,
+                'user_id' => $invoice->recipient?->id,
+                'user_name' => $invoice->recipient?->name,
             ]
         );
     }
@@ -208,7 +222,7 @@ class InvoiceService
      */
     public function voidInvoice(Invoice $invoice): void
     {
-        $invoice->update(['status' => 'defaulted']);
+        $invoice->update(['status' => 'void', 'paid_at' => null]);
 
         // Log activity
         \App\Models\ActivityLog::logActivity(
@@ -218,8 +232,8 @@ class InvoiceService
             [
                 'invoice_id' => $invoice->id,
                 'invoice_number' => $invoice->invoice_number,
-                'user_id' => $invoice->user_id,
-                'user_name' => $invoice->user->name,
+                'user_id' => $invoice->recipient?->id,
+                'user_name' => $invoice->recipient?->name,
             ]
         );
     }
@@ -271,7 +285,7 @@ class InvoiceService
         foreach ($invoices as $invoice) {
             $csvData[] = [
                 $invoice->invoice_number,
-                $invoice->user->name,
+                $invoice->user?->name ?? '-',
                 $invoice->issue_date->format('d/m/Y'),
                 $invoice->due_date->format('d/m/Y'),
                 $invoice->amount,
@@ -306,7 +320,7 @@ class InvoiceService
         foreach ($data['user_ids'] as $userId) {
             $invoiceData = [
                 'tenant_id' => $tenantId,
-                'user_id' => $userId,
+                \App\Support\SchemaCache::hasColumn('invoices', 'student_id') ? 'student_id' : 'user_id' => $userId,
                 'invoice_number' => Invoice::generateInvoiceNumber(Auth::user()->tenant),
                 'issue_date' => now(),
                 'due_date' => $data['due_date'],

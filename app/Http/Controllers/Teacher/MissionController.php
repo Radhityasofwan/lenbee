@@ -29,6 +29,8 @@ class MissionController extends Controller
                 fn($q) => $q->where('scope_type', $filters['scope_type']))
             ->when(isset($filters['is_active']) && $filters['is_active'] !== '',
                 fn($q) => $q->where('is_active', (bool) $filters['is_active']))
+            ->with(['classroom:id,name', 'program:id,title'])
+            ->withCount(['criteria', 'rewards'])
             ->latest('id')
             ->paginate(15)
             ->withQueryString();
@@ -182,7 +184,7 @@ class MissionController extends Controller
 
         if ($scopeType === Mission::SCOPE_PROGRAM) {
             $program = Program::query()
-                ->when(\Schema::hasColumn('programs', 'tenant_id'), fn($q) => $q->where('tenant_id', $tenantId))
+                ->when(\App\Support\SchemaCache::hasColumn('programs', 'tenant_id'), fn($q) => $q->where('tenant_id', $tenantId))
                 ->find($scopeId);
             abort_unless($program, 422, 'Program tidak valid.');
             return (int) $program->id;
@@ -190,7 +192,7 @@ class MissionController extends Controller
 
         // CLASSROOM
         $classroom = Classroom::query()
-            ->when(\Schema::hasColumn('classrooms', 'tenant_id'), fn($q) => $q->where('tenant_id', $tenantId))
+            ->when(\App\Support\SchemaCache::hasColumn('classrooms', 'tenant_id'), fn($q) => $q->where('tenant_id', $tenantId))
             ->find($scopeId);
         abort_unless($classroom, 422, 'Classroom tidak valid.');
         return (int) $classroom->id;
@@ -204,12 +206,12 @@ class MissionController extends Controller
     private function formData($user): array
     {
         $programs = Program::query()
-            ->when(\Schema::hasColumn('programs', 'tenant_id'), fn($q) => $q->where('tenant_id', $user->tenant_id))
+            ->when(\App\Support\SchemaCache::hasColumn('programs', 'tenant_id'), fn($q) => $q->where('tenant_id', $user->tenant_id))
             ->orderBy('title')
             ->pluck('title', 'id');
 
         $classrooms = Classroom::query()
-            ->when(\Schema::hasColumn('classrooms', 'tenant_id'), fn($q) => $q->where('tenant_id', $user->tenant_id))
+            ->when(\App\Support\SchemaCache::hasColumn('classrooms', 'tenant_id'), fn($q) => $q->where('tenant_id', $user->tenant_id))
             ->orderBy('name')
             ->pluck('name', 'id');
 

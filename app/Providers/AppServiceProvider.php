@@ -76,13 +76,13 @@ class AppServiceProvider extends ServiceProvider
             // === Role-based items ===
             switch ($role) {
                 case 'system_admin':
-                case 'admin':
                     $title = 'Admin • Quick actions';
                     $add($items, 'Tenant Baru', 'admin.tenants.create', [], $icon('prog', 'text-brand-600'), 'text-brand-600');
                     $add($items, 'Tambah User', 'admin.users.create', [], $icon('user', 'text-emerald-500'), 'text-emerald-500');
                     $add($items, 'Laporan (Export)', 'admin.reports.export', [], $icon('exp', 'text-accent-500'), 'text-accent-500');
                     break;
 
+                case 'admin':
                 case 'owner':
                     $title = 'Owner • Quick actions';
                     $add($items, 'Program Baru', 'owner.programs.create', [], $icon('prog', 'text-brand-600'), 'text-brand-600');
@@ -148,7 +148,6 @@ class AppServiceProvider extends ServiceProvider
 
             switch ($role) {
                 case 'system_admin':
-                case 'admin':
                     $push($sug, 'Program populer',              $searchUrl('program'), 'bg-brand-500');
                     $push($sug, 'Materi terbaru',               $searchUrl('materi'),  'bg-rose-500');
                     $push($sug, 'Tugas mendekati deadline',     $searchUrl('tugas'),    'bg-amber-500');
@@ -156,6 +155,7 @@ class AppServiceProvider extends ServiceProvider
                     if (Route::has('admin.users.index'))   $push($sug, 'Lihat Users',   route('admin.users.index'),   'bg-emerald-500');
                     break;
 
+                case 'admin':
                 case 'owner':
                     $push($sug, 'Program populer',              $searchUrl('program'), 'bg-brand-500');
                     if (Route::has('owner.programs.index')) $push($sug, 'Kelola Program', route('owner.programs.index'), 'bg-indigo-500');

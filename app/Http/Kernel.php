@@ -67,6 +67,7 @@ class Kernel extends HttpKernel
         'role' => \App\Http\Middleware\RoleMiddleware::class,
         'tenant.scope' => \App\Http\Middleware\TenantScope::class,
         'tenant' => \App\Http\Middleware\TenantScope::class,
+        'tenant.domain' => \App\Http\Middleware\DetectTenantFromDomain::class,
         'role.redirect' => \App\Http\Middleware\RedirectByRole::class,
     ];
 }

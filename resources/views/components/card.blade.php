@@ -1,68 +1,85 @@
+{{-- Lenbee Design System: Card Component
+  Variants: soft (default), dashed, doodle, stitched, gamify, paper, sticky, pill, bento
+  Usage: <x-card variant="dashed" title="..." icon="..."> content </x-card>
+--}}
 @props([
-  // menggunakan public properties dari class: $variant, $title, $subtitle, $icon,
-  // $href, $clickable, $loading, $padding, $rounded, $shadow, $border
-  // serta variabel turunan dari class: $wrapper, $node
+ 'variant' => 'soft', // soft|dashed|doodle|stitched|gamify|paper|sticky|pill|bento
+ 'title'  => null,
+ 'subtitle' => null,
+ 'icon'  => null,
+ 'iconColor' => 'coral',
+ 'padding' => 'p-5 sm:p-6',
+ 'class'  => '',
+ 'clickable' => false,
+ 'href'  => null,
 ])
 
-<{{ $node }}
-  @if($node === 'a') href="{{ $href }}" @endif
-  {{ $attributes->merge([
-      'class' => $wrapper.' group focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 relative'
-  ]) }}
-  aria-busy="{{ $loading ? 'true' : 'false' }}"
+@php
+$base = 'bg-white relative overflow-hidden transition-all duration-250';
+$hover = 'hover:-translate-y-1 hover:shadow-lg';
+
+$variants = [
+ 'soft' => 'rounded-3xl border-2 border-[#f0ece6] shadow-[0_3px_16px_rgba(0,0,0,.03)] ' . $hover . ' hover:border-[#e0d8d0]',
+ 'dashed' => 'rounded-3xl border-[2.5px] border-dashed border-[#e0d8d0] shadow-[0_3px_16px_rgba(0,0,0,.02)] ' . $hover,
+ 'doodle' => 'border-2 border-[#e8d8f0] shadow-[0_3px_16px_rgba(0,0,0,.02)] ' . $hover . ' hover:rotate-[-0.3deg]',
+ 'stitched'=> 'rounded-3xl border-[3px] border-dashed border-[#d8c8f0] shadow-[0_3px_16px_rgba(0,0,0,.02)] outline outline-2 outline-[#f0e8f8] outline-offset-[-8px] ' . $hover,
+ 'gamify' => 'rounded-3xl border-2 border-[#f8e8d0] shadow-[0_4px_24px_rgba(255,179,71,.1),0_2px_8px_rgba(0,0,0,.03)] ' . $hover,
+ 'paper' => 'rounded-2xl border-[1.5px] border-[#e8e0d8] shadow-[0_2px_8px_rgba(0,0,0,.02)]',
+ 'sticky' => 'rounded-sm border border-[#f0e0a0] shadow-[2px_3px_8px_rgba(0,0,0,.05)] bg-yellow-50 -rotate-[0.3deg] hover:rotate-0 ' . $hover,
+ 'pill' => 'rounded-[40px] border-2 border-[#f0ece6] shadow-[0_4px_20px_rgba(0,0,0,.04)] ' . $hover,
+ 'bento' => 'rounded-3xl border-2 border-[#f0ece6] shadow-[0_3px_16px_rgba(0,0,0,.03)] ' . $hover . ' hover:border-[#e0d8d0]',
+];
+
+// Doodle uses irregular border-radius
+$doodleStyle = $variant === 'doodle' ? 'border-radius:55%_45%_60%_40%_/_50%_55%_45%_50%' : '';
+$doodleHover = $variant === 'doodle' ? 'hover:border-radius:40%_60%_45%_55%_/_55%_45%_60%_40%' : '';
+
+// Bento top gradient bar on hover
+$bentoBar = in_array($variant, ['bento','soft']) ?
+ '<div class="absolute top-0 left-0 right-0 h-[3px] opacity-0 group-hover:opacity-100 transition-opacity duration-250" style="background:linear-gradient(90deg,#FF6B6B,#FFE66D,#4ECDC4,#C3AED6)"></div>' : '';
+
+// Gamify inner glow
+$gamifyGlow = $variant === 'gamify' ?
+ '<div class="absolute inset-0 pointer-events-none" style="background:radial-gradient(circle at 30% 70%,rgba(255,230,109,.1),transparent 50%),radial-gradient(circle at 70% 30%,rgba(255,107,107,.05),transparent 50%)"></div>' : '';
+
+$isLink = $clickable || $href;
+$tag = $isLink ? 'a' : 'div';
+@endphp
+
+<{{ $tag }}
+ @if($isLink && $href) href="{{ $href }}" @endif
+ {{ $attributes->merge(['class' => "$base {$variants[$variant]} $padding group $class"]) }}
+ @if($doodleStyle) style="{{ $doodleStyle }}" @endif
 >
+ {!! $bentoBar !!}
+ {!! $gamifyGlow !!}
 
-  {{-- Header --}}
-  @if($title || $subtitle || isset($header) || isset($actions))
-    <div class="flex items-start justify-between {{ $padding }} pb-0">
-      <div class="min-w-0">
-        @if($title || isset($header))
-          <div class="flex items-center gap-2">
-            @if($icon)
-              <x-icon name="{{ $icon }}" class="w-5 h-5 text-gray-500 dark:text-gray-400" />
-            @endif
-            <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100 truncate">
-              {{ $title ?? $header }}
-            </h3>
-          </div>
-        @endif
-
-        @if($subtitle)
-          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            {{ $subtitle }}
-          </p>
-        @endif
-      </div>
-
-      @isset($actions)
-        <div class="ml-4 flex-shrink-0">
-          {{ $actions }}
-        </div>
-      @endisset
-    </div>
-  @endif
-
-  {{-- Body --}}
-  <div class="{{ $padding }}">
-    {{ $slot }}
+ @if($title || $icon)
+ <div class="flex items-start justify-between mb-4 relative z-10">
+  <div class="flex items-center gap-3 min-w-0">
+   @if($icon)
+   <div class="w-10 h-10 rounded-2xl grid place-items-center shrink-0" style="background:var(--{{ $iconColor }}-bg, #FFE0E0)">
+    <x-icon name="{{ $icon }}" class="w-5 h-5" color="{{ $iconColor }}"/>
+   </div>
+   @endif
+   <div class="min-w-0">
+    @if($title)<h3 class="text-base font-extrabold text-slate-800 truncate">{{ $title }}</h3>@endif
+    @if($subtitle)<p class="text-xs text-slate-400 font-semibold mt-0.5">{{ $subtitle }}</p>@endif
+   </div>
   </div>
-
-  {{-- Footer --}}
-  @isset($footer)
-    <div class="border-t border-gray-100 dark:border-gray-900 {{ $padding }} pt-4 -mt-4">
-      {{ $footer }}
-    </div>
-  @endisset
-
-  {{-- Loading overlay --}}
-  @if($loading)
-    <div class="absolute inset-0 bg-white/60 dark:bg-gray-950/60 backdrop-blur-sm flex items-center justify-center">
-      <svg class="animate-spin h-5 w-5 text-gray-600" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
-        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
-      </svg>
-      <span class="sr-only">Loading…</span>
-    </div>
+  @if(isset($actions))
+  <div class="ml-3 shrink-0">{{ $actions }}</div>
   @endif
+ </div>
+ @endif
 
-</{{ $node }}>
+ <div class="relative z-10">
+  {{ $slot }}
+ </div>
+
+ @if(isset($footer))
+ <div class="mt-4 pt-4 border-t-2 border-slate-50 relative z-10">
+  {{ $footer }}
+ </div>
+ @endif
+</{{ $tag }}>

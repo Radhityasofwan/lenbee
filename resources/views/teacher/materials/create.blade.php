@@ -1,179 +1,125 @@
-{{-- resources/views/teacher/materials/create.blade.php --}}
+{{-- Create Material — clean, modern, spacious --}}
 @extends('layouts.app')
 
 @section('title', 'Buat Materi Baru')
 
 @section('content')
 @php
-    $programs = $programs ?? [];
-    $progOld  = (string) old('program_id', '');
-    $titleOld = old('title', '');
-    $bodyOld  = old('body', '');
+ $ctx = request()->only(['classroom_id','student_id','program_id']);
+ $programs = $programs ?? [];
+ $progOld = (string) old('program_id', (string) request()->query('program_id', ''));
+ $titleOld = old('title', '');
+ $bodyOld = old('body', '');
+ $youtubeOld = old('youtube_url', '');
+ $instagramOld = old('instagram_url', '');
+ $tiktokOld = old('tiktok_url', '');
 @endphp
 
-<div class="space-y-6 sm:space-y-8">
+<div class="max-w-3xl mx-auto space-y-8">
 
-    {{-- ==================== HERO COLORFUL ==================== --}}
-    <x-hero.conic
-        variant="cool"
-        density="soft"
-        position="top-left"
-        layout="split"
-        title="Buat Materi Baru"
-        subtitle="Lengkapi formulir di bawah ini untuk menambahkan materi pembelajaran baru."
-        class="rounded-3xl"
-    >
-        {{-- KPI ringkas: 2 kolom di mobile, 3 di sm+ --}}
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3 text-center">
-            <div class="p-2 sm:p-0">
-                <div class="text-base sm:text-2xl font-bold text-slate-900 dark:text-white truncate">
-                    {{ $progOld !== '' ? ($programs[$progOld] ?? '—') : 'Belum Dipilih' }}
-                </div>
-                <div class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">Program</div>
-            </div>
-            <div class="p-2 sm:p-0">
-                <div class="text-base sm:text-2xl font-bold text-slate-900 dark:text-white">
-                    {{ $titleOld !== '' ? 'Judul Diisi' : 'Judul Kosong' }}
-                </div>
-                <div class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">Status Judul</div>
-            </div>
-            <div class="col-span-2 sm:col-span-1 p-2 sm:p-0">
-                <div class="text-base sm:text-2xl font-bold text-slate-900 dark:text-white">Opsional</div>
-                <div class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">Lampiran File</div>
-            </div>
-        </div>
+ {{-- Header --}}
+ <div class="flex flex-wrap items-center justify-between gap-3">
+  <div>
+   <h1 class="text-2xl font-extrabold text-slate-800">📝 Buat Materi Baru</h1>
+   <p class="text-sm text-slate-500 mt-1">Setelah disimpan, buka <strong>Edit Materi</strong> untuk menambahkan <strong>soal kuis AI</strong>.</p>
+  </div>
+  <a href="{{ route('teacher.materials.index', $ctx) }}"
+   class="px-4 py-2.5 rounded-2xl bg-white border-2 border-[#f0ece6] text-sm font-bold text-slate-500 hover:bg-slate-50 transition-colors">← Kembali</a>
+ </div>
 
-        <x-slot:actions>
-            @if (Route::has('teacher.materials.index'))
-                <a href="{{ route('teacher.materials.index') }}"
-                   class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full surface-soft ring-1 ring-slate-900/5 dark:ring-white/10 hover:bg-white/60 dark:hover:bg-slate-800/60 transition text-sm">
-                    Kembali ke Daftar
-                </a>
-            @endif
-        </x-slot:actions>
-    </x-hero.conic>
+ <form method="POST" action="{{ route('teacher.materials.store', $ctx) }}" enctype="multipart/form-data" class="space-y-6">
+  @csrf
 
-    {{-- ==================== FORM ==================== --}}
-    <x-section.conic variant="default" density="soft" position="top-right" class="rounded-3xl">
-        <div class="max-w-2xl mx-auto">
+  <div class="bg-white rounded-2xl border-2 border-[#f0ece6] shadow-sm p-6">
+   <label class="block text-sm font-bold text-slate-700 mb-2">Program <span class="text-red-400">*</span></label>
+   <select name="program_id" required class="w-full rounded-xl border-2 border-[#f0ece6] px-4 py-3 text-sm font-semibold outline-none focus:border-sky-300 transition-colors">
+    <option value="" disabled {{ $progOld === '' ? 'selected' : '' }}>Pilih program</option>
+    @forelse($programs as $id => $name)<option value="{{ $id }}" @selected($progOld===(string)$id)>{{ $name }}</option>@empty
+    <option value="" disabled>Belum ada program</option>@endforelse
+   </select>
+   @error('program_id')<p class="text-xs text-red-500 mt-1 font-bold">{{ $message }}</p>@enderror
+  </div>
 
-            {{-- ⚠️ Global error list DIHAPUS agar tidak duplikat dengan toast. Pakai error per-field di bawah input. --}}
+  <div class="bg-white rounded-2xl border-2 border-[#f0ece6] shadow-sm p-6">
+   <label class="block text-sm font-bold text-slate-700 mb-2">Judul Materi <span class="text-red-400">*</span></label>
+   <input name="title" type="text" value="{{ $titleOld }}" maxlength="255" required placeholder="Contoh: Pengenalan Aljabar"
+    class="w-full rounded-xl border-2 border-[#f0ece6] px-4 py-3 text-sm font-semibold outline-none focus:border-sky-300 transition-colors">
+   @error('title')<p class="text-xs text-red-500 mt-1 font-bold">{{ $message }}</p>@enderror
+  </div>
 
-            <form method="POST"
-                  action="{{ route('teacher.materials.store') }}"
-                  enctype="multipart/form-data"
-                  class="space-y-4 sm:space-y-5">
-                @csrf
+  <div class="bg-white rounded-2xl border-2 border-[#f0ece6] shadow-sm p-6">
+   <label class="block text-sm font-bold text-slate-700 mb-2">Isi Materi (Teks)</label>
+   <textarea name="body" rows="8" placeholder="Tulis konten materi di sini. Konten ini akan digunakan oleh AI untuk generate soal kuis."
+    class="w-full rounded-xl border-2 border-[#f0ece6] px-4 py-3 text-sm font-semibold outline-none focus:border-sky-300 resize-y transition-colors">{{ $bodyOld }}</textarea>
+   <p class="text-xs text-slate-400 mt-2">💡 Konten ini digunakan sebagai sumber untuk <strong>AI Generate Soal Kuis</strong>.</p>
+   @error('body')<p class="text-xs text-red-500 mt-1 font-bold">{{ $message }}</p>@enderror
+  </div>
 
-                {{-- Program --}}
-                <div>
-                    <label for="program_id" class="block text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                        Program <span class="text-rose-600">*</span>
-                    </label>
-                    <select
-                        id="program_id"
-                        name="program_id"
-                        required
-                        class="w-full rounded-xl surface-soft ring-1 ring-slate-900/5 dark:ring-white/10
-                               focus:outline-none focus:ring-2 focus:ring-brand-400 px-3 py-2.5 text-sm sm:text-base
-                               text-slate-700 dark:text-slate-200"
-                    >
-                        <option value="" disabled {{ $progOld === '' ? 'selected' : '' }}>Pilih program</option>
-                        @forelse($programs as $id => $name)
-                            <option value="{{ $id }}" @selected((string)$progOld === (string)$id)>{{ $name }}</option>
-                        @empty
-                            <option value="" disabled>Anda belum membuat program</option>
-                        @endforelse
-                    </select>
-                    @error('program_id')
-                        <p class="mt-1 text-sm text-rose-600 dark:text-rose-400">{{ $message }}</p>
-                    @enderror
-                </div>
+  {{-- Embed Links --}}
+  <div class="bg-white rounded-2xl border-2 border-[#f0ece6] shadow-sm p-6">
+   <h3 class="text-sm font-bold text-slate-700 mb-4">🔗 Link Embed (Opsional)</h3>
+   <p class="text-xs text-slate-400 mb-4">Tambahkan link YouTube, Instagram, atau TikTok. Link ini akan tampil sebagai embed di halaman siswa.</p>
 
-                {{-- Judul Materi --}}
-                <div>
-                    <label for="title" class="block text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                        Judul Materi <span class="text-rose-600">*</span>
-                    </label>
-                    <input
-                        id="title"
-                        name="title"
-                        type="text"
-                        value="{{ $titleOld }}"
-                        maxlength="255"
-                        required
-                        class="w-full rounded-xl surface-soft ring-1 ring-slate-900/5 dark:ring-white/10
-                               focus:outline-none focus:ring-2 focus:ring-brand-400 px-3 py-2.5
-                               text-sm sm:text-base text-slate-700 dark:text-slate-200
-                               placeholder-slate-400 dark:placeholder-slate-500"
-                        placeholder="Contoh: Pengenalan Aljabar"
-                    />
-                    @error('title')
-                        <p class="mt-1 text-sm text-rose-600 dark:text-rose-400">{{ $message }}</p>
-                    @enderror
-                </div>
+   <div class="space-y-4">
+    <div>
+     <label class="block text-xs font-semibold text-slate-600 mb-1">
+      <span class="inline-flex items-center gap-1.5">▶️ YouTube URL</span>
+     </label>
+     <input name="youtube_url" type="url" value="{{ $youtubeOld }}" maxlength="500" placeholder="https://www.youtube.com/watch?v=..."
+      class="w-full rounded-xl border-2 border-[#f0ece6] px-4 py-3 text-sm outline-none focus:border-red-300 transition-colors">
+     @error('youtube_url')<p class="text-xs text-red-500 mt-1 font-bold">{{ $message }}</p>@enderror
+    </div>
+    <div>
+     <label class="block text-xs font-semibold text-slate-600 mb-1">
+      <span class="inline-flex items-center gap-1.5">📷 Instagram URL</span>
+     </label>
+     <input name="instagram_url" type="url" value="{{ $instagramOld }}" maxlength="500" placeholder="https://www.instagram.com/p/..."
+      class="w-full rounded-xl border-2 border-[#f0ece6] px-4 py-3 text-sm outline-none focus:border-pink-300 transition-colors">
+     @error('instagram_url')<p class="text-xs text-red-500 mt-1 font-bold">{{ $message }}</p>@enderror
+    </div>
+    <div>
+     <label class="block text-xs font-semibold text-slate-600 mb-1">
+      <span class="inline-flex items-center gap-1.5">🎵 TikTok URL</span>
+     </label>
+     <input name="tiktok_url" type="url" value="{{ $tiktokOld }}" maxlength="500" placeholder="https://www.tiktok.com/@..."
+      class="w-full rounded-xl border-2 border-[#f0ece6] px-4 py-3 text-sm outline-none focus:border-slate-800 transition-colors">
+     @error('tiktok_url')<p class="text-xs text-red-500 mt-1 font-bold">{{ $message }}</p>@enderror
+    </div>
+   </div>
+  </div>
 
-                {{-- Isi Materi --}}
-                <div>
-                    <label for="body" class="block text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                        Isi Materi (Teks)
-                    </label>
-                    <textarea
-                        id="body"
-                        name="body"
-                        rows="7"
-                        class="w-full rounded-xl surface-soft ring-1 ring-slate-900/5 dark:ring-white/10
-                               focus:outline-none focus:ring-2 focus:ring-brand-400 px-3 py-2.5
-                               text-sm sm:text-base text-slate-700 dark:text-slate-200"
-                    >{{ $bodyOld }}</textarea>
-                    @error('body')
-                        <p class="mt-1 text-sm text-rose-600 dark:text-rose-400">{{ $message }}</p>
-                    @enderror
-                </div>
+  <div class="bg-white rounded-2xl border-2 border-[#f0ece6] shadow-sm p-6">
+   <label class="block text-sm font-bold text-slate-700 mb-2">📎 Unggah File (Opsional)</label>
+   <input type="file" name="file" class="block w-full text-sm file:mr-3 file:py-2.5 file:px-5 file:rounded-xl file:border-0 file:font-bold file:bg-sky-50 file:text-sky-600 hover:file:bg-sky-100 transition-colors">
+   <p class="text-xs text-slate-400 mt-2">Maks 100MB. PDF, DOC, PPT, gambar, video.</p>
+   @error('file')<p class="text-xs text-red-500 mt-1 font-bold">{{ $message }}</p>@enderror
+  </div>
 
-                {{-- Unggah File (Opsional) --}}
-                <div>
-                    <label for="file" class="block text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                        Unggah File (Opsional)
-                    </label>
-                    <input
-                        id="file"
-                        type="file"
-                        name="file"
-                        class="block w-full text-sm sm:text-base text-slate-600 dark:text-slate-300
-                               file:mr-3 file:py-2.5 file:px-4 file:rounded-full file:border-0 file:font-semibold
-                               file:bg-slate-50 file:text-slate-700 hover:file:bg-slate-100"
-                    >
-                    <p class="mt-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">Maksimal ukuran file: 10MB.</p>
-                    @error('file')
-                        <p class="mt-1 text-sm text-rose-600 dark:text-rose-400">{{ $message }}</p>
-                    @enderror
-                </div>
+  <div class="bg-white rounded-2xl border-2 border-[#f0ece6] shadow-sm p-6">
+   <label class="block text-sm font-bold text-slate-700 mb-2">Level Materi</label>
+   <select name="level" class="w-full rounded-xl border-2 border-[#f0ece6] px-4 py-3 text-sm font-semibold outline-none focus:border-sky-300 transition-colors">
+    <option value="">Ikut Level Program</option>
+    <option value="basic" @selected(old('level')==='basic')>⭐ Basic</option>
+    <option value="intermediate" @selected(old('level')==='intermediate')>🌟 Intermediate</option>
+    <option value="advance" @selected(old('level')==='advance')>💎 Advance</option>
+   </select>
+  </div>
 
-                {{-- Tombol Aksi --}}
-                <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 pt-1 sm:pt-2">
-                    <button
-                        type="submit"
-                        class="inline-flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-xl
-                               bg-brand-500 text-white font-semibold text-sm sm:text-base
-                               hover:bg-brand-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-400
-                               transition"
-                    >
-                        Simpan Materi
-                    </button>
+  <div class="flex flex-wrap items-center gap-3 pt-2">
+   <button type="submit" class="px-6 py-3 rounded-2xl text-white font-bold shadow-md hover:shadow-lg transition-all text-sm"
+    style="background:linear-gradient(135deg,#4ECDC4,#0D9488)">💾 Simpan Materi</button>
+   <a href="{{ route('teacher.materials.index', $ctx) }}" class="px-5 py-3 rounded-2xl bg-white border-2 border-[#f0ece6] text-sm font-bold text-slate-500 hover:bg-slate-50 transition-colors">Batal</a>
+  </div>
+ </form>
 
-                    @if (Route::has('teacher.materials.index'))
-                        <a href="{{ route('teacher.materials.index') }}"
-                           class="inline-flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-xl
-                                  surface-soft ring-1 ring-slate-900/5 dark:ring-white/10
-                                  text-sm sm:text-base font-medium hover:bg-white/60 dark:hover:bg-slate-800/60
-                                  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-400 transition">
-                            Batal
-                        </a>
-                    @endif
-                </div>
-            </form>
-        </div>
-    </x-section.conic>
+ {{-- Quiz note --}}
+ <div class="rounded-2xl bg-violet-50 border border-violet-200 p-5 flex items-start gap-4">
+  <span class="text-2xl shrink-0">🤖</span>
+  <div>
+   <h4 class="text-sm font-extrabold text-violet-800">AI Generate Soal Kuis</h4>
+   <p class="text-xs text-violet-600 mt-1">Setelah materi disimpan, buka <strong>Edit Materi</strong> → scroll ke <strong>🤖 AI Generate Soal Kuis</strong>. AI akan membuat soal pilihan ganda otomatis <strong>hanya dari Judul + Isi Materi (Teks)</strong>. Link embed tidak digunakan sebagai sumber soal. Siswa harus <strong>lulus kuis (skor ≥ 90%)</strong> untuk menandai materi selesai.</p>
+  </div>
+ </div>
+
 </div>
 @endsection

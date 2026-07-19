@@ -5,155 +5,239 @@
 
 @section('content')
 @php
-    // Guard & metrik ringan
-    $name        = $student->name ?? '—';
-    $email       = $student->email ?? '—';
-    $joinedAt    = optional($student->created_at)->format('d M Y') ?? '—';
+ $name = $student->name ?? '—';
+ $email = $student->email ?? '—';
+ $whatsapp = $student->whatsapp ?? null;
+ $joinedAt = optional($student->created_at)->format('d M Y') ?? '—';
 
-    $programs    = ($enrolledPrograms ?? []) ?: [];
-    $programCnt  = is_countable($programs) ? count($programs) : (is_iterable($programs) ? iterator_count((function($it){$c=0;foreach($it as $_)$c++;return new ArrayIterator([$c]);})($programs)) : 0);
-
-    $subs        = $student->assignmentSubmissions ?? collect();
-    if (!is_iterable($subs)) { $subs = collect(); }
-    $submittedCnt = 0;
-    $gradedCnt    = 0;
-
-    foreach ($subs as $s) {
-        $hasSubmitted = !empty($s?->submitted_at);
-        $hasGrade     = isset($s?->grade) && $s->grade !== null && $s->grade !== '';
-        if ($hasSubmitted) $submittedCnt++;
-        if ($hasGrade)     $gradedCnt++;
-    }
+ $ctx = request()->only(['classroom_id','student_id','program_id']);
 @endphp
 
 <div class="space-y-8">
 
-    {{-- ==================== HERO COLORFUL ==================== --}}
-    <x-hero.conic
-        variant="cool"
-        density="soft"
-        position="top-left"
-        layout="split"
-        :title="'Detail Siswa'"
-        :subtitle="'Informasi lengkap untuk siswa: ' . $name"
-        class="rounded-3xl"
-    >
-        {{-- Ringkasan kecil dalam hero --}}
-        <div class="grid grid-cols-3 gap-3 text-center">
-            <div>
-                <div class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">{{ number_format($programCnt) }}</div>
-                <div class="text-xs text-slate-500 dark:text-slate-400">Program Diikuti</div>
-            </div>
-            <div>
-                <div class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">{{ number_format($submittedCnt) }}</div>
-                <div class="text-xs text-slate-500 dark:text-slate-400">Tugas Terkirim</div>
-            </div>
-            <div>
-                <div class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">{{ number_format($gradedCnt) }}</div>
-                <div class="text-xs text-slate-500 dark:text-slate-400">Sudah Dinilai</div>
-            </div>
-        </div>
+ {{-- ==================== HERO ==================== --}}
+ <div class="card-gamify overflow-hidden"
+  variant="cool" density="soft" position="top-left" layout="split"
+  :title="'Detail Siswa'" :subtitle="'Informasi lengkap untuk: ' . $name"
+  class="rounded-3xl">
 
-        <x-slot:actions>
-            @if (Route::has('teacher.students.index'))
-                <a href="{{ route('teacher.students.index') }}"
-                   class="inline-flex items-center gap-2 px-4 py-2 rounded-full surface-soft ring-1 ring-slate-900/5 dark:ring-white/10 hover:bg-white/60 dark:hover:bg-slate-800/60 transition"
-                   aria-label="Kembali ke daftar siswa">
-                    Kembali ke Daftar
-                </a>
-            @endif
-        </x-slot:actions>
-    </x-hero.conic>
+  <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 sm:gap-3 text-center">
+   <div class="p-2 sm:p-0">
+    <div class="text-lg sm:text-2xl font-bold text-slate-900">{{ number_format($programs->count()) }}</div>
+    <div class="text-[11px] sm:text-xs text-slate-500">Program</div>
+   </div>
+   <div class="p-2 sm:p-0">
+    <div class="text-lg sm:text-2xl font-bold text-slate-900">{{ number_format($totalMaterials) }}</div>
+    <div class="text-[11px] sm:text-xs text-slate-500">Materi</div>
+   </div>
+   <div class="p-2 sm:p-0">
+    <div class="text-lg sm:text-2xl font-bold text-slate-900">{{ $submittedCount }}/{{ $totalAssignments }}</div>
+    <div class="text-[11px] sm:text-xs text-slate-500">Tugas Terkirim</div>
+   </div>
+   <div class="p-2 sm:p-0">
+    <div class="text-lg sm:text-2xl font-bold text-slate-900">{{ $attendedCount }}/{{ $totalSchedules }}</div>
+    <div class="text-[11px] sm:text-xs text-slate-500">Hadir</div>
+   </div>
+  </div>
 
-    {{-- ==================== KONTEN ==================== --}}
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {{-- Kolom Kiri: Info Dasar --}}
-        <x-section.conic variant="default" density="soft" position="top-right" class="lg:col-span-1">
-            <h3 class="text-base md:text-lg font-semibold text-slate-800 dark:text-white mb-3">Info Dasar</h3>
-            <div class="space-y-4 text-sm">
-                <div>
-                    <label class="block font-medium text-slate-600 dark:text-slate-300">Nama</label>
-                    <p class="text-slate-800 dark:text-slate-100">{{ $name }}</p>
-                </div>
-                <div>
-                    <label class="block font-medium text-slate-600 dark:text-slate-300">Email</label>
-                    <p class="text-slate-800 dark:text-slate-100">{{ $email }}</p>
-                </div>
-                <div>
-                    <label class="block font-medium text-slate-600 dark:text-slate-300">Tanggal Bergabung</label>
-                    <p class="text-slate-800 dark:text-slate-100">{{ $joinedAt }}</p>
-                </div>
-            </div>
-        </x-section.conic>
+  @section('actions')
+   <div class="flex flex-wrap gap-2">
+    @if(Route::has('teacher.students.index'))
+    <a href="{{ route('teacher.students.index', $ctx) }}"
+     class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white rounded-3xl border-2 border-[#f0ece6] shadow-[0_2px_12px_rgba(0,0,0,.04)] hover:bg-slate-100 transition-colors transition text-sm">
+     ← Kembali ke Daftar
+    </a>
+    @endif
+    @if(Route::has('teacher.students.edit'))
+    <a href="{{ route('teacher.students.edit', $student) }}"
+     class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-brand-500 text-white font-semibold hover:bg-brand-600 transition text-sm">
+     ✏️ Edit Siswa
+    </a>
+    @endif
+   </div>
+  @endsection
+ </div>
 
-        {{-- Kolom Kanan: Detail Akademik --}}
-        <div class="lg:col-span-2 space-y-6">
-            {{-- Program yang Diikuti --}}
-            <x-section.conic variant="default" density="soft" position="top-right">
-                <h3 class="text-base md:text-lg font-semibold text-slate-800 dark:text-white mb-3">Program yang Diikuti</h3>
-                @forelse ($programs as $program)
-                    <span class="inline-block surface-soft ring-1 ring-slate-900/5 dark:ring-white/10 text-slate-700 dark:text-slate-200 text-sm font-medium mr-2 mb-2 px-3 py-1 rounded-full">
-                        {{ $program->title ?? '—' }}
-                    </span>
-                @empty
-                    <p class="text-sm text-slate-500 dark:text-slate-400">Siswa ini belum terdaftar di program manapun.</p>
-                @endforelse
-            </x-section.conic>
+ {{-- ==================== 2-KOLOM LAYOUT ==================== --}}
+ <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-            {{-- Aktivitas Terbaru (Pengumpulan Tugas) --}}
-            <x-section.conic variant="cool" density="soft" position="bottom-left">
-                <h3 class="text-base md:text-lg font-semibold text-slate-800 dark:text-white mb-3">Aktivitas Terbaru</h3>
-
-                <div class="overflow-x-auto rounded-xl ring-1 ring-slate-900/10 dark:ring-white/10">
-                    <table class="w-full text-sm">
-                        <thead class="bg-slate-50/80 dark:bg-slate-800/60">
-                            <tr class="text-left text-slate-600 dark:text-slate-300">
-                                <th scope="col" class="px-3 py-2.5">Tugas</th>
-                                <th scope="col" class="px-3 py-2.5">Status</th>
-                                <th scope="col" class="px-3 py-2.5 text-right">Waktu</th>
-                                <th scope="col" class="px-3 py-2.5 text-right">Nilai</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-200/70 dark:divide-slate-700/50 text-slate-800 dark:text-slate-100">
-                            @forelse ($subs as $submission)
-                                @php
-                                    $asgTitle = $submission->assignment->title ?? '-';
-                                    $submittedAt = $submission->submitted_at ?? null;
-                                    $when = $submittedAt ? \Carbon\Carbon::parse($submittedAt)->timezone(config('app.timezone'))->diffForHumans() : '—';
-                                    $hasGrade = isset($submission->grade) && $submission->grade !== null && $submission->grade !== '';
-                                    $statusText = $submittedAt ? 'Terkirim' : 'Belum Dikirim';
-                                    $badgeCls = $submittedAt
-                                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'
-                                        : 'bg-slate-100 text-slate-700 dark:bg-slate-700/40 dark:text-slate-200';
-                                @endphp
-                                <tr class="hover:bg-white/60 dark:hover:bg-slate-800/60 transition">
-                                    <td class="px-3 py-2.5 truncate">{{ $asgTitle }}</td>
-                                    <td class="px-3 py-2.5">
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium {{ $badgeCls }}">{{ $statusText }}</span>
-                                    </td>
-                                    <td class="px-3 py-2.5 text-right">{{ $when }}</td>
-                                    <td class="px-3 py-2.5 text-right">
-                                        @if ($hasGrade)
-                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full
-                                                {{ $submission->grade >= 60 ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'
-                                                                            : 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300' }}">
-                                                {{ number_format((float)$submission->grade, 2) }}
-                                            </span>
-                                        @else
-                                            <span class="text-slate-400 dark:text-slate-500">Belum dinilai</span>
-                                        @endif
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="4" class="px-3 py-6 text-center text-slate-500 dark:text-slate-400">Tidak ada aktivitas terbaru.</td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-            </x-section.conic>
-        </div>
+  {{-- Kolom Kiri: Info Dasar --}}
+  <div class="lg:col-span-1 space-y-6">
+   <div class="card-soft rounded-3xl" variant="default" density="soft">
+    <h3 class="text-base font-semibold text-slate-800 mb-4">📋 Info Dasar</h3>
+    <div class="space-y-3 text-sm">
+     <div>
+      <label class="block text-xs font-semibold text-slate-500">Nama</label>
+      <p class="text-slate-800 font-semibold">{{ $name }}</p>
+     </div>
+     <div>
+      <label class="block text-xs font-semibold text-slate-500">Email</label>
+      <p class="text-slate-800">{{ $email }}</p>
+     </div>
+     @if($whatsapp)
+     <div>
+      <label class="block text-xs font-semibold text-slate-500">WhatsApp</label>
+      <p class="text-slate-800">{{ $whatsapp }}</p>
+     </div>
+     @endif
+     <div>
+      <label class="block text-xs font-semibold text-slate-500">Bergabung</label>
+      <p class="text-slate-800">{{ $joinedAt }}</p>
+     </div>
     </div>
+   </div>
+
+   {{-- Ringkasan Cepat --}}
+   <div class="card-soft rounded-3xl" variant="cool" density="soft">
+    <h3 class="text-base font-semibold text-slate-800 mb-3">📊 Ringkasan</h3>
+    <div class="space-y-2 text-sm">
+     <div class="flex justify-between">
+      <span class="text-slate-500">Nilai Rata-rata</span>
+      <span class="font-bold text-slate-800">
+       @php
+        $avgGrade = $submissions->whereNotNull('grade')->avg('grade');
+       @endphp
+       {{ $avgGrade ? number_format($avgGrade, 1) : '—' }}
+      </span>
+     </div>
+     <div class="flex justify-between">
+      <span class="text-slate-500">Tugas Dinilai</span>
+      <span class="font-bold text-slate-800">{{ $gradedCount }}/{{ $totalAssignments }}</span>
+     </div>
+     <div class="flex justify-between">
+      <span class="text-slate-500">Kehadiran</span>
+      <span class="font-bold text-slate-800">{{ $totalSchedules > 0 ? round($attendedCount/$totalSchedules*100) : 0 }}%</span>
+     </div>
+    </div>
+   </div>
+  </div>
+
+  {{-- Kolom Kanan: Detail Akademik --}}
+  <div class="lg:col-span-2 space-y-6">
+
+   {{-- ===== PROGRAM ===== --}}
+   <div class="card-soft rounded-3xl" variant="default" density="soft">
+    <h3 class="text-base font-semibold text-slate-800 mb-4">📚 Program ({{ $programs->count() }})</h3>
+    @forelse($programs as $program)
+    <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
+     <div>
+      <p class="text-sm font-semibold text-slate-800">{{ $program->title }}</p>
+      <p class="text-xs text-slate-400">Kelas: {{ $program->classroom->name ?? '—' }} · Level: {{ ucfirst($program->level ?? '—') }}</p>
+     </div>
+     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $program->is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500' }}">
+      {{ $program->is_active ? 'Aktif' : 'Nonaktif' }}
+     </span>
+    </div>
+    @empty
+    <p class="text-sm text-slate-400 py-4 text-center">Belum terdaftar di program manapun.</p>
+    @endforelse
+   </div>
+
+   {{-- ===== MATERI ===== --}}
+   <div class="card-soft rounded-3xl" variant="default" density="soft">
+    <h3 class="text-base font-semibold text-slate-800 mb-4">📝 Materi ({{ $totalMaterials }})</h3>
+    @forelse($materials->take(15) as $material)
+    <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
+     <div class="min-w-0 flex-1">
+      <p class="text-sm font-semibold text-slate-800 truncate">{{ $material->title }}</p>
+      <p class="text-xs text-slate-400">Program: {{ $material->program->title ?? '—' }} {{ $material->file_path ? '📎' : '' }}</p>
+     </div>
+     @if(Route::has('teacher.materials.show'))
+     <a href="{{ route('teacher.materials.show', $material->id) }}" class="shrink-0 text-xs font-semibold text-brand-600 hover:text-brand-700 px-3 py-1.5 rounded-lg hover:bg-brand-50 transition-colors">Lihat</a>
+     @endif
+    </div>
+    @empty
+    <p class="text-sm text-slate-400 py-4 text-center">Belum ada materi.</p>
+    @endforelse
+    @if($materials->count() > 15)
+    <p class="text-xs text-slate-400 mt-2 text-center">Menampilkan 15 dari {{ $totalMaterials }} materi.</p>
+    @endif
+   </div>
+
+   {{-- ===== TUGAS ===== --}}
+   <div class="card-soft rounded-3xl" variant="cool" density="soft">
+    <h3 class="text-base font-semibold text-slate-800 mb-4">📋 Tugas ({{ $totalAssignments }})</h3>
+    @forelse($assignments as $assignment)
+    @php
+     $sub = $submissions[$assignment->id] ?? null;
+     $isSubmitted = $sub && $sub->submitted_at;
+     $isGraded = $sub && $sub->status === 'graded';
+     $grade = $sub->grade ?? null;
+     $qCount = $assignment->questions->count();
+    @endphp
+    <div class="flex items-center justify-between py-2.5 border-b border-slate-100 last:border-0 gap-3">
+     <div class="min-w-0 flex-1">
+      <p class="text-sm font-semibold text-slate-800 truncate">{{ $assignment->title }}</p>
+      <p class="text-xs text-slate-400">
+       Program: {{ $assignment->program->title ?? '—' }}
+       @if($qCount > 0) · {{ $qCount }} soal @endif
+      </p>
+     </div>
+     <div class="shrink-0 flex items-center gap-2">
+      {{-- Status --}}
+      @if($isGraded)
+      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold {{ $grade >= 60 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700' }}">
+       {{ number_format((float)$grade, 1) }}
+      </span>
+      @elseif($isSubmitted)
+      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-700">Terkirim</span>
+      @else
+      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-500">Belum</span>
+      @endif
+
+      @if(Route::has('teacher.assignments.show_submission') && $sub)
+      <a href="{{ route('teacher.assignments.show_submission', ['assignment' => $assignment->id, 'student' => $student->id]) }}"
+       class="text-xs font-semibold text-brand-600 hover:text-brand-700 px-2 py-1 rounded-lg hover:bg-brand-50 transition-colors">Detail</a>
+      @endif
+     </div>
+    </div>
+    @empty
+    <p class="text-sm text-slate-400 py-4 text-center">Belum ada tugas.</p>
+    @endforelse
+   </div>
+
+   {{-- ===== JADWAL ===== --}}
+   <div class="card-soft rounded-3xl" variant="default" density="soft">
+    <h3 class="text-base font-semibold text-slate-800 mb-4">📅 Jadwal ({{ $totalSchedules }})</h3>
+    @forelse($schedules->take(10) as $schedule)
+    @php
+     $att = $attendances[$schedule->id] ?? null;
+     $attStatus = $att->status ?? null;
+     $attBadge = match($attStatus) {
+      'present' => 'bg-emerald-100 text-emerald-700',
+      'late' => 'bg-amber-100 text-amber-700',
+      'absent' => 'bg-rose-100 text-rose-700',
+      'excused' => 'bg-blue-100 text-blue-700',
+      default => 'bg-slate-100 text-slate-500',
+     };
+     $attLabel = match($attStatus) {
+      'present' => 'Hadir',
+      'late' => 'Terlambat',
+      'absent' => 'Absen',
+      'excused' => 'Izin',
+      default => '—',
+     };
+    @endphp
+    <div class="flex items-center justify-between py-2.5 border-b border-slate-100 last:border-0 gap-3">
+     <div class="min-w-0 flex-1">
+      <p class="text-sm font-semibold text-slate-800 truncate">{{ $schedule->title ?? 'Jadwal #'.$schedule->id }}</p>
+      <p class="text-xs text-slate-400">
+       {{ $schedule->program->title ?? '—' }}
+       · {{ \Carbon\Carbon::parse($schedule->scheduled_at)->format('d M Y, H:i') }}
+       · Guru: {{ $schedule->teacher->name ?? '—' }}
+      </p>
+     </div>
+     <span class="shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $attBadge }}">{{ $attLabel }}</span>
+    </div>
+    @empty
+    <p class="text-sm text-slate-400 py-4 text-center">Belum ada jadwal.</p>
+    @endforelse
+    @if($schedules->count() > 10)
+    <p class="text-xs text-slate-400 mt-2 text-center">Menampilkan 10 dari {{ $totalSchedules }} jadwal.</p>
+    @endif
+   </div>
+
+  </div>
+ </div>
 </div>
 @endsection

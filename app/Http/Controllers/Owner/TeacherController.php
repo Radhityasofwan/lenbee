@@ -16,6 +16,7 @@ class TeacherController extends Controller
         $tenantId = Auth::user()->tenant_id;
         $q       = (string) $request->get('q', '');
         $status  = (string) $request->get('status', 'all'); // all|active|inactive
+        $classroomId = (int) $request->get('classroom_id', 0);
 
         $query = User::where('tenant_id', $tenantId)->where('role', 'teacher');
 
@@ -27,6 +28,9 @@ class TeacherController extends Controller
         }
         if ($status === 'active')   $query->where('is_active', 1);
         if ($status === 'inactive') $query->where('is_active', 0);
+        if ($classroomId > 0) {
+            $query->whereHas('classrooms', fn($c) => $c->where('classrooms.id', $classroomId));
+        }
 
         $teachers = $query->latest()->paginate(15)->withQueryString();
 

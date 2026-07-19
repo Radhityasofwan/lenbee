@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\Schema;
  * - program.classroom_id NULL: konten umum → bebas (tetap tenant-locked)
  *
  * Catatan:
- * - Aman terhadap skema bertahap (cek Schema::hasTable/hasColumn).
+ * - Aman terhadap skema bertahap (cek \App\Support\SchemaCache::hasTable/hasColumn).
  * - Cache in-memory per-request untuk meminimalkan query.
  * - Tidak memaksa policy; hanya pembatas Builder atau checker boolean.
  */
@@ -42,12 +42,12 @@ class LevelGate
     // ---------------------------------------------------------------------
     public static function hasTable(string $table): bool
     {
-        try { return Schema::hasTable($table); } catch (\Throwable $e) { return false; }
+        try { return \App\Support\SchemaCache::hasTable($table); } catch (\Throwable $e) { return false; }
     }
 
     public static function hasCol(string $table, string $col): bool
     {
-        try { return Schema::hasColumn($table, $col); } catch (\Throwable $e) { return false; }
+        try { return \App\Support\SchemaCache::hasColumn($table, $col); } catch (\Throwable $e) { return false; }
     }
 
     // ---------------------------------------------------------------------
@@ -176,6 +176,44 @@ class LevelGate
         if (!$contentLevel) return true;              // konten tidak dibatasi level
         if (!$studentLevel) return true;              // siswa tidak memiliki level spesifik
         return strtolower($contentLevel) === strtolower($studentLevel);
+    }
+
+    /**
+     * Promote level siswa pada classroom tertentu (atau semua classroom yang dia ikuti).
+     * Tidak akan membuat membership baru jika belum ada.
+     */
+    public static function promoteTo(User $user, string $targetLevel, ?int $classroomId = null): void
+    {
+        if (!self::hasTable('classroom_user') || !self::hasCol('classroom_user', 'level')) return;
+
+        $targetLevel = strtolower((string) $targetLevel);
+        if (!in_array($targetLevel, ['basic', 'intermediate', 'advance'], true)) return;
+
+        $q = DB::table('classroom_user')->where('user_id', $user->id);
+        if (self::hasCol('classroom_user', 'tenant_id') && !empty($user->tenant_id)) {
+            $q->where('tenant_id', $user->tenant_id);
+        }
+        if (!empty($classroomId)) {
+            $q->where('classroom_id', (int) $classroomId);
+        }
+
+        $classroomIds = $q->pluck('classroom_id')->map(fn ($v) => (int) $v)->all();
+        if (empty($classroomIds)) return;
+
+        $update = ['level' => $targetLevel];
+        if (self::hasCol('classroom_user', 'updated_at')) {
+            $update['updated_at'] = now();
+        }
+
+        $uq = DB::table('classroom_user')->where('user_id', $user->id)->whereIn('classroom_id', $classroomIds);
+        if (self::hasCol('classroom_user', 'tenant_id') && !empty($user->tenant_id)) {
+            $uq->where('tenant_id', $user->tenant_id);
+        }
+        $uq->update($update);
+
+        // reset cache
+        $uid = (int) $user->id;
+        unset(self::$cache['levelsByUser'][$uid], self::$cache['flatLevelsByUser'][$uid]);
     }
 
     // ---------------------------------------------------------------------

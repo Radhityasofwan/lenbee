@@ -54,11 +54,21 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
-        // Tagihan terbaru
+        // Tagihan terbaru (dukung kolom user_id/student_id)
+        $hasUserCol    = \App\Support\SchemaCache::hasColumn('invoices', 'user_id');
+        $hasStudentCol = \App\Support\SchemaCache::hasColumn('invoices', 'student_id');
+        $dateCol       = \App\Support\SchemaCache::hasColumn('invoices', 'issue_date') ? 'issue_date'
+                        : (\App\Support\SchemaCache::hasColumn('invoices', 'created_at') ? 'created_at' : 'id');
+
         $recentInvoices = Invoice::query()
-            ->when($childIds->isNotEmpty(), fn($q) => $q->whereIn('student_id', $childIds), fn($q) => $q->whereRaw('1=0'))
+            ->when($childIds->isNotEmpty(), function ($q) use ($childIds, $hasUserCol, $hasStudentCol) {
+                $q->where(function ($w) use ($childIds, $hasUserCol, $hasStudentCol) {
+                    if ($hasStudentCol) $w->orWhereIn('student_id', $childIds);
+                    if ($hasUserCol)    $w->orWhereIn('user_id', $childIds);
+                });
+            }, fn($q) => $q->whereRaw('1=0'))
             ->when($tenantId, fn($q) => $q->where('tenant_id', $tenantId))
-            ->latest('issue_date')
+            ->latest($dateCol)
             ->take(5)
             ->get();
 

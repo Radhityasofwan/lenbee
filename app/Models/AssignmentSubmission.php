@@ -32,9 +32,12 @@ class AssignmentSubmission extends Model
     ];
 
     public const STATUSES = [
-        'pending'   => 'Pending',
-        'completed' => 'Completed',
-        'graded'    => 'Graded',
+        'in_progress' => 'In Progress',
+        'submitted'   => 'Submitted',
+        'graded'      => 'Graded',
+        // legacy/compat
+        'pending'     => 'Pending',
+        'completed'   => 'Completed',
     ];
 
     /** Relationships */
@@ -60,9 +63,20 @@ class AssignmentSubmission extends Model
         return self::STATUSES[$this->status] ?? $this->status;
     }
 
-    public function isPending(): bool   { return $this->status === 'pending'; }
-    public function isCompleted(): bool { return $this->status === 'completed'; }
-    public function isGraded(): bool    { return $this->status === 'graded'; }
+    public function isPending(): bool
+    {
+        return in_array($this->status, ['pending', 'in_progress'], true);
+    }
+
+    public function isCompleted(): bool
+    {
+        return in_array($this->status, ['submitted', 'completed', 'graded'], true);
+    }
+
+    public function isGraded(): bool
+    {
+        return $this->status === 'graded' || ! is_null($this->graded_at);
+    }
 
     public function isSubmitted(): bool
     {
@@ -85,8 +99,9 @@ class AssignmentSubmission extends Model
 
     public function markAsCompleted(): void
     {
+        // "completed" pada konteks siswa = sudah submit.
         $this->update([
-            'status'       => 'completed',
+            'status'       => 'submitted',
             'submitted_at' => now(),
         ]);
     }

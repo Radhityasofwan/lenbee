@@ -17,7 +17,7 @@ return new class extends Migration
         }
 
         // Jika tabel tenants ada dan FK belum ada, baru tambahkan FK
-        if (Schema::hasTable('tenants') && !$this->tenantFkExists()) {
+        if (Schema::hasTable('tenants') && !$this->tenantFkExists() && DB::getDriverName() !== 'sqlite') {
             Schema::table('comments', function (Blueprint $table) {
                 $table->foreign('tenant_id', 'comments_tenant_id_fk')
                       ->references('id')->on('tenants')
@@ -30,7 +30,7 @@ return new class extends Migration
     {
         if (Schema::hasTable('comments')) {
             // Lepas FK hanya jika memang ada
-            if ($this->tenantFkExists()) {
+            if (DB::getDriverName() !== 'sqlite' && $this->tenantFkExists()) {
                 Schema::table('comments', function (Blueprint $table) {
                     $table->dropForeign('comments_tenant_id_fk');
                 });
@@ -46,6 +46,16 @@ return new class extends Migration
 
     private function tenantFkExists(): bool
     {
+        if (DB::getDriverName() === 'sqlite') {
+            $rows = DB::select("PRAGMA foreign_key_list('comments')");
+            foreach ($rows as $row) {
+                if (($row->table ?? null) === 'tenants' && ($row->from ?? null) === 'tenant_id') {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         $row = DB::selectOne("
             SELECT CONSTRAINT_NAME
             FROM information_schema.KEY_COLUMN_USAGE

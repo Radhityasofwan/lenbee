@@ -251,7 +251,7 @@ class ProgramService
             ->whereHas('assignment', function ($query) use ($program) {
                 $query->where('program_id', $program->id);
             })
-            ->where('status', 'graded')
+            ->whereIn('status', ['submitted','completed','graded'])
             ->count();
 
         $averageScore = $student->scores()

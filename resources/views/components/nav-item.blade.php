@@ -2,10 +2,10 @@
 
 @php
 $classes = ($active ?? false)
-            ? 'flex items-center px-3 py-2 rounded bg-blue-50 text-blue-700 font-semibold'
-            : 'flex items-center px-3 py-2 rounded hover:bg-gray-100 text-gray-800';
+   ? 'flex items-center px-3 py-2 rounded-2xl bg-blue-100 text-brand-900 font-semibold'
+   : 'flex items-center px-3 py-2 rounded-2xl hover:bg-slate-100 text-slate-800';
 @endphp
 
 <a {{ $attributes->merge(['class' => $classes]) }}>
-    {{ $slot }}
+ {{ $slot }}
 </a>

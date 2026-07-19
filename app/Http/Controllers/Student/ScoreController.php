@@ -3,241 +3,222 @@
 namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
-use App\Models\{ Program, Score };
+use App\Models\{Assignment, AssignmentSubmission, Program};
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Carbon\Carbon;
 
 class ScoreController extends Controller
 {
     /**
      * GET /student/scores
-     * Daftar & ringkasan nilai siswa — TERKUNCI oleh classroom + level.
+     * Nilai saya dari assignments pada program yang visible.
+     * Filter: q (judul assignment), program_id, classroom_id.
      */
     public function index(Request $request)
     {
-        $student  = $request->user();
-        $tenantId = (int) $student->tenant_id;
-        $userId   = (int) $student->id;
+        $student     = $request->user();
+        $q           = trim((string) $request->query('q', ''));
+        $programId   = (int) $request->query('program_id', 0);
+        $classroomId = (int) $request->query('classroom_id', 0);
 
-        $programFilter = (int) $request->query('program_id', 0);
-        $q             = trim((string) $request->query('q', ''));
+        $assignmentsQ = Assignment::query()
+            ->whereHas('program', function ($p) use ($student, $programId, $classroomId) {
+                $p->visibleTo($student)
+                  ->when($programId > 0, fn ($qq) => $qq->where('id', $programId))
+                  ->when(
+                      $classroomId > 0,
+                      fn ($qq) => \App\Support\SchemaCache::hasColumn('programs', 'classroom_id')
+                          ? $qq->where('classroom_id', $classroomId)
+                          : $qq->whereHas('classroom', fn ($c) => $c->where('classrooms.id', $classroomId))
+                  );
+            })
+            ->when($q !== '', fn ($qr) => $qr->where('title', 'like', "%{$q}%"));
 
-        // ============================
-        // 1) Program visible & level map
-        // ============================
-        $visibleProgramIds = $this->visibleProgramIds($student);                 // Collection<int>
-        $allowedLevelsMap  = $this->allowedLevelsPerProgram($student, $visibleProgramIds); // [pid => [levels]]
+        $this->applyAudienceFilter($assignmentsQ, $student);
 
-        // Filter 'program_id' harus berada dalam visible set
-        if ($programFilter && !$visibleProgramIds->contains($programFilter)) {
-            // jika tidak valid, kosongkan filter agar tidak bocor data
-            $programFilter = 0;
+        $assignmentIds = $assignmentsQ->pluck('assignments.id');
+
+        $scores = new LengthAwarePaginator([], 0, 15, $request->integer('page', 1), [
+            'path' => $request->url(),
+            'query' => $request->query(),
+        ]);
+
+        $avgScore = 0.0;
+        $passRate = 0.0;
+
+        if ($assignmentIds->isNotEmpty()) {
+            $base = DB::table('assignment_submissions as s')
+                ->join('assignments as a', 'a.id', '=', 's.assignment_id')
+                ->join('programs as p', 'p.id', '=', 'a.program_id')
+                ->when(\App\Support\SchemaCache::hasColumn('assignment_submissions', 'tenant_id'),
+                    fn ($qr) => $qr->where('s.tenant_id', $student->tenant_id))
+                ->where('s.student_id', $student->id)
+                ->whereIn('s.assignment_id', $assignmentIds)
+                ->whereNotNull('s.grade')
+                ->when($q !== '', fn ($qr) => $qr->where('a.title', 'like', "%{$q}%"));
+
+            $avgScore = (float) ((clone $base)->avg('s.grade') ?? 0);
+            $totalCount = (int) (clone $base)->count();
+            $passCount = (int) (clone $base)->where('s.grade', '>=', 60)->count();
+            $passRate = $totalCount > 0 ? round(($passCount / $totalCount) * 100, 2) : 0;
+
+            $rows = (clone $base)
+                ->select([
+                    's.grade',
+                    's.feedback',
+                    's.graded_at',
+                    's.updated_at',
+                    's.created_at',
+                    'a.title as assignment_title',
+                    'p.title as program_title',
+                ])
+                ->orderByDesc('s.graded_at')
+                ->orderByDesc('s.updated_at')
+                ->paginate(15)
+                ->withQueryString();
+
+            $scores = $rows->through(function ($row) {
+                $createdAt = $row->graded_at ?? $row->updated_at ?? $row->created_at;
+                return (object) [
+                    'score' => (float) $row->grade,
+                    'notes' => $row->feedback,
+                    'created_at' => $createdAt ? Carbon::parse($createdAt) : null,
+                    'assignment' => (object) ['title' => $row->assignment_title],
+                    'program' => (object) ['title' => $row->program_title],
+                ];
+            });
         }
 
-        // ============================
-        // 2) Base query (terkunci tenant + program visible + level)
-        // ============================
-        $base = Score::query()
-            ->when($this->hasCol('scores', 'tenant_id'), fn ($q2) => $q2->where('tenant_id', $tenantId))
-            ->where('student_id', $userId)
-            // Pastikan Score terkait program visible
-            ->when($this->hasCol('scores', 'program_id'),
-                fn ($q2) => $q2->whereIn('program_id', $visibleProgramIds),
-                // bila tak ada kolom program_id di scores → filter via assignment.program
-                fn ($q2) => $q2->whereHas('assignment', fn ($qa) => $qa->whereIn('program_id', $visibleProgramIds))
-            )
-            // Filter judul assignment
-            ->when($q !== '', fn ($q2) => $q2->whereHas('assignment', fn ($qa) => $qa->where('title', 'like', "%{$q}%")))
-            // Filter program_id spesifik
-            ->when($programFilter > 0 && $this->hasCol('scores', 'program_id'),
-                fn ($q2) => $q2->where('program_id', $programFilter))
-            ->when($programFilter > 0 && !$this->hasCol('scores', 'program_id'),
-                fn ($q2) => $q2->whereHas('assignment', fn ($qa) => $qa->where('program_id', $programFilter)));
-
-        // Terapkan filter level (assignment.level override program.level)
-        $base = $this->applyLevelFilter($base, $allowedLevelsMap);
-
-        // ============================
-        // 3) Statistik
-        // ============================
-        $avgScore   = round((float) (clone $base)->avg('score'), 2);
-        $totalCount =        (clone $base)->count();
-        $passCount  =        (clone $base)->where('score', '>=', 60)->count();
-        $passRate   = $totalCount > 0 ? round($passCount / $totalCount * 100, 1) : 0.0;
-
-        // ============================
-        // 4) List data
-        // ============================
-        $scores = (clone $base)
-            ->with([
-                'assignment:id,title,program_id',
-                'assignment.program:id,title',
-                'program:id,title', // jika relasi & kolom ada
-            ])
-            ->when($this->hasCol('scores', 'recorded_at'),
-                fn ($q2) => $q2->orderBy('recorded_at', 'desc'),
-                fn ($q2) => $q2->latest()
-            )
-            ->paginate(15)
-            ->withQueryString();
-
-        // Opsi program: hanya yang visible
         $programOptions = Program::query()
-            ->whereIn('id', $visibleProgramIds)
+            ->visibleTo($student)
             ->orderBy('title')
             ->pluck('title', 'id');
 
         return view('student.scores.index', [
             'scores'         => $scores,
             'programOptions' => $programOptions,
-            'filters'        => ['program_id' => $programFilter, 'q' => $q],
+            'filters'        => [
+                'q'            => $q,
+                'program_id'   => $programId,
+                'classroom_id' => $classroomId,
+            ],
             'avgScore'       => $avgScore,
             'passRate'       => $passRate,
         ]);
     }
 
-    /* =========================================================================
-     |                                HELPERS
-     * ========================================================================= */
+    /* =========================== Helpers =========================== */
 
-    private function hasCol(string $table, string $col): bool
+    private function hasColumn(string $table, string $column): bool
     {
-        try { return Schema::hasColumn($table, $col); } catch (\Throwable) { return false; }
+        try { return \App\Support\SchemaCache::hasColumn($table, $column); } catch (\Throwable) { return false; }
     }
 
     /**
-     * Program IDs yang terlihat oleh siswa sesuai Policy (tenant + classroom + level Program).
-     * Menggunakan Eloquent scope Program::visibleTo($user) bila tersedia.
+     * Filter assignments berdasarkan audiens (auto/manual) agar konsisten dengan policy.
      */
-    private function visibleProgramIds($student)
+    private function applyAudienceFilter(Builder $q, $student): void
     {
-        try {
-            return Program::query()
-                ->visibleTo($student)
-                ->pluck('id');
-        } catch (\Throwable) {
-            return collect(); // fallback aman
+        $asgTable = $q->getModel()->getTable();
+        $studentId = (int) $student->id;
+
+        if ($this->hasColumn($asgTable, 'tenant_id') && !empty($student->tenant_id)) {
+            $q->where($asgTable . '.tenant_id', $student->tenant_id);
         }
-    }
 
-    /**
-     * Terapkan filter level ke query Score:
-     * - join ke assignments untuk baca assignment.level dan program_id
-     * - jika assignment.level null → pakai allowedLevelsMap[program_id]
-     * - jika assignment.level ada → harus in allowed
-     */
-    private function applyLevelFilter($baseQuery, array $allowedLevelsMap)
-    {
-        // Bila tabel assignments tidak tersedia atau tidak punya kolom level/program_id, lewati
-        if (!Schema::hasTable('assignments')) return $baseQuery;
-        if (!$this->hasCol('assignments', 'program_id')) return $baseQuery;
+        $hasAssignScope = $this->hasColumn($asgTable, 'assign_scope');
+        $hasPivot = \App\Support\SchemaCache::hasTable('assignment_user')
+            && $this->hasColumn('assignment_user', 'assignment_id')
+            && $this->hasColumn('assignment_user', 'user_id');
 
-        // Gunakan whereHas agar tetap Eloquent-friendly
-        return $baseQuery->whereHas('assignment', function ($qa) use ($allowedLevelsMap) {
-            // Tidak bisa langsung ekspresikan per-program array via SQL murni,
-            // jadi kita batasi ke program_id yang memiliki allowedLevelsMap,
-            // lalu cek level=Null OR level in allowed untuk program tsb.
-            // Implementasi praktis: pecah menjadi OR-kelompok per bucket level.
-            // Agar tetap efisien, kita kelompokkan program_id menurut allowed set unik.
-            $buckets = $this->bucketProgramsByAllowedLevels($allowedLevelsMap);
+        $hasProgramClassroom = \App\Support\SchemaCache::hasTable('programs')
+            && $this->hasColumn('programs', 'classroom_id')
+            && \App\Support\SchemaCache::hasTable('classroom_user')
+            && $this->hasColumn('classroom_user', 'classroom_id')
+            && $this->hasColumn('classroom_user', 'user_id');
 
-            $qa->where(function ($w) use ($buckets) {
-                // case: program_id tanpa constraint (tidak ada di map) → treat as bebas
-                // namun secara konstruksi map selalu mengisi seluruh visible program.
-                foreach ($buckets as $allowed => $programIds) {
-                    $levels = $allowed === '*' ? null : explode('|', $allowed); // '*' = bebas
-                    $w->orWhere(function ($w2) use ($programIds, $levels) {
-                        $w2->whereIn('program_id', $programIds);
-                        if (Schema::hasColumn('assignments', 'level')) {
-                            if (is_array($levels)) {
-                                // assignment.level null → lolos (bebas), ATAU berada di allowed list
-                                $w2->where(function ($w3) use ($levels) {
-                                    $w3->whereNull('level')
-                                       ->orWhereIn(DB::raw('LOWER(level)'), array_map('strtolower', $levels));
-                                });
-                            } else {
-                                // '*' : bebas, tidak perlu kondisi level
-                            }
-                        }
+        $hasClassroomLevel = $this->hasColumn('classroom_user', 'level');
+        $hasAsgLevel = $this->hasColumn($asgTable, 'level');
+        $hasProgramLevel = $this->hasColumn('programs', 'level');
+
+        $effectiveLevelExpr = null;
+        if ($hasAsgLevel && $hasProgramLevel) {
+            $effectiveLevelExpr = "COALESCE({$asgTable}.level, programs.level)";
+        } elseif ($hasAsgLevel) {
+            $effectiveLevelExpr = "{$asgTable}.level";
+        } elseif ($hasProgramLevel) {
+            $effectiveLevelExpr = "programs.level";
+        }
+
+        if ($hasAssignScope) {
+            $q->where(function ($w) use (
+                $asgTable,
+                $studentId,
+                $hasPivot,
+                $hasProgramClassroom,
+                $hasClassroomLevel,
+                $effectiveLevelExpr
+            ) {
+                if ($hasPivot) {
+                    $w->where(function ($m) use ($asgTable, $studentId) {
+                        $m->where($asgTable . '.assign_scope', 'manual')
+                          ->whereExists(function ($x) use ($asgTable, $studentId) {
+                              $x->select(DB::raw(1))
+                                ->from('assignment_user')
+                                ->whereColumn('assignment_user.assignment_id', $asgTable . '.id')
+                                ->where('assignment_user.user_id', $studentId);
+                          });
                     });
                 }
+
+                $w->orWhere(function ($a) use (
+                    $asgTable,
+                    $studentId,
+                    $hasProgramClassroom,
+                    $hasClassroomLevel,
+                    $effectiveLevelExpr
+                ) {
+                    $a->where(function ($s) use ($asgTable) {
+                        $s->where($asgTable . '.assign_scope', 'auto')
+                          ->orWhereNull($asgTable . '.assign_scope');
+                    });
+
+                    if (!$hasProgramClassroom) {
+                        $a->whereRaw('1=0');
+                        return;
+                    }
+
+                    $a->whereExists(function ($x) use (
+                        $asgTable,
+                        $studentId,
+                        $hasClassroomLevel,
+                        $effectiveLevelExpr
+                    ) {
+                        $x->select(DB::raw(1))
+                          ->from('programs')
+                          ->join('classroom_user', 'classroom_user.classroom_id', '=', 'programs.classroom_id')
+                          ->whereColumn('programs.id', $asgTable . '.program_id')
+                          ->where('classroom_user.user_id', $studentId);
+
+                        if ($effectiveLevelExpr && $hasClassroomLevel) {
+                            $x->where(function ($qq) use ($effectiveLevelExpr) {
+                                $qq->whereNull('classroom_user.level')
+                                   ->orWhereRaw('LOWER(classroom_user.level) = LOWER(' . $effectiveLevelExpr . ')');
+                            });
+                        }
+                    });
+                });
             });
-        });
-    }
-
-    /**
-     * Buat bucket program -> allowedLevels unik untuk optimasi whereHas:
-     * return: [ "basic|intermediate" => [pid1,pid2], "*" => [pid3,...] ]
-     */
-    private function bucketProgramsByAllowedLevels(array $allowedLevelsMap): array
-    {
-        $buckets = [];
-        foreach ($allowedLevelsMap as $pid => $levels) {
-            sort($levels);
-            // '*' untuk bebas (basic|intermediate|advance semua = bebas pada filter assignment.level)
-            $key = (count($levels) === 3 && empty(array_diff(['basic','intermediate','advance'], $levels))) ? '*' : implode('|', $levels);
-            $buckets[$key] = $buckets[$key] ?? [];
-            $buckets[$key][] = (int) $pid;
+        } elseif ($hasPivot) {
+            $q->whereExists(function ($x) use ($asgTable, $studentId) {
+                $x->select(DB::raw(1))
+                  ->from('assignment_user')
+                  ->whereColumn('assignment_user.assignment_id', $asgTable . '.id')
+                  ->where('assignment_user.user_id', $studentId);
+            });
         }
-        return $buckets;
-    }
-
-    /**
-     * Bangun peta allowed levels per-program untuk siswa:
-     * - Jika program.level ada → hanya level tsb
-     * - Jika program.level null & ada classroom_id → ambil pivot classroom_user.level siswa
-     * - Jika tidak ada keduanya → bebas (basic|intermediate|advance)
-     *
-     * @return array<int, string[]> [program_id => [allowedLevels]]
-     */
-    private function allowedLevelsPerProgram($student, $programIds): array
-    {
-        if ($programIds->isEmpty()) return [];
-
-        // Ambil (id, classroom_id, level) dari tabel programs (hemat query)
-        $programRows = Program::query()
-            ->whereIn('id', $programIds)
-            ->get(['id','classroom_id','level']);
-
-        // Ambil level pivot untuk semua classroom_id unik
-        $pivotLevels = [];
-        $classroomIds = $programRows->pluck('classroom_id')->filter()->unique()->values();
-        if ($classroomIds->isNotEmpty() && Schema::hasTable('classroom_user')) {
-            $qr = DB::table('classroom_user')
-                ->whereIn('classroom_id', $classroomIds)
-                ->where('user_id', $student->id);
-
-            if (Schema::hasColumn('classroom_user','tenant_id')) {
-                $qr->where('tenant_id', $student->tenant_id);
-            }
-
-            if (Schema::hasColumn('classroom_user','level')) {
-                $pivotLevels = $qr->pluck('level','classroom_id')->map(fn($v) => $v ? strtolower($v) : null)->all();
-            }
-        }
-
-        $map = [];
-        foreach ($programRows as $p) {
-            $pid  = (int) $p->id;
-            $plev = $p->level ? strtolower($p->level) : null;
-
-            if ($plev) {
-                $map[$pid] = [ $plev ];
-                continue;
-            }
-
-            $cId = (int) ($p->classroom_id ?? 0);
-            $piv = $cId ? ($pivotLevels[$cId] ?? null) : null;
-
-            if ($piv) {
-                $map[$pid] = [ $piv ];
-            } else {
-                $map[$pid] = ['basic','intermediate','advance'];
-            }
-        }
-
-        return $map;
     }
 }

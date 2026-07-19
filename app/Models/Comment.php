@@ -12,6 +12,7 @@ class Comment extends Model
 
     protected $fillable = [
         'tenant_id',
+        'parent_id',
         'material_id',
         'user_id',
         'content',
@@ -22,21 +23,13 @@ class Comment extends Model
         'updated_at' => 'datetime',
     ];
 
-    /**
-     * Get the material that owns the comment.
-     */
-    public function material(): BelongsTo
-    {
-        return $this->belongsTo(Material::class);
-    }
+    /** Parent comment */
+    public function parent(): BelongsTo { return $this->belongsTo(Comment::class, 'parent_id'); }
+    /** Replies */
+    public function replies(): \Illuminate\Database\Eloquent\Relations\HasMany { return $this->hasMany(Comment::class, 'parent_id'); }
 
-    /**
-     * Get the user who posted the comment.
-     */
-    public function user(): BelongsTo
-    {
-        return $this->belongsTo(User::class);
-    }
+    public function material(): BelongsTo { return $this->belongsTo(Material::class); }
+    public function user(): BelongsTo { return $this->belongsTo(User::class); }
 
     /**
      * Get formatted creation date.

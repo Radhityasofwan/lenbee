@@ -5,13 +5,18 @@ namespace App\Modules\Certificate\Services;
 use App\Models\Certificate;
 use App\Models\Program;
 use App\Models\User;
+use App\Models\AssignmentSubmission;
+use App\Models\Score;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
-use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\URL;
+use App\Support\CertificatePdfAssets;
+use Dompdf\Dompdf;
+use Dompdf\Options;
 
 class CertificateService
 {
@@ -73,15 +78,30 @@ class CertificateService
         $program = Program::find($data['program_id']);
 
         // Calculate final score
-        $finalScore = $this->calculateFinalScore($student, $program);
+        $finalScore = $this->calculateFinalScore(
+            $student,
+            $program,
+            $data['score_source'] ?? null,
+            isset($data['assignment_id']) ? (int) $data['assignment_id'] : null,
+            isset($data['assignment_ids']) ? (array) $data['assignment_ids'] : []
+        );
+
+        $scoreSource = $data['score_source'] ?? 'average_all';
+        $assignmentId = $scoreSource === 'assignment' ? (int) ($data['assignment_id'] ?? 0) : null;
+        $assignmentIds = $scoreSource === 'assignments'
+            ? collect($data['assignment_ids'] ?? [])->map(fn ($v) => (int) $v)->filter()->values()->all()
+            : [];
 
         $certificate = Certificate::create([
             'student_id' => $student->id,
             'program_id' => $program->id,
             'tenant_id' => Auth::user()->tenant_id,
-            'issue_date' => now(),
-            'final_score' => $finalScore,
+            'issued_date' => now(),
+            'score' => $finalScore,
             'validation_code' => Certificate::generateValidationCode(),
+            'score_source' => $scoreSource,
+            'score_assignment_id' => $assignmentId ?: null,
+            'score_assignment_ids' => $assignmentIds ?: null,
         ]);
 
         // Generate PDF
@@ -110,9 +130,11 @@ class CertificateService
      */
     public function deleteCertificate(Certificate $certificate): bool
     {
+        $pathCol = $this->pathColumn();
+
         // Delete PDF file
-        if ($certificate->certificate_path) {
-            Storage::delete($certificate->certificate_path);
+        if ($certificate->{$pathCol}) {
+            Storage::delete($certificate->{$pathCol});
         }
 
         return $certificate->delete();
@@ -146,17 +168,102 @@ class CertificateService
     /**
      * Calculate final score for a student in a program.
      */
-    private function calculateFinalScore(User $student, Program $program): float
+    public function calculateFinalScore(
+        User $student,
+        Program $program,
+        ?string $source = null,
+        ?int $assignmentId = null,
+        array $assignmentIds = []
+    ): float
     {
-        $scores = $student->scores()
-            ->where('program_id', $program->id)
-            ->get();
+        $source = $source ?: 'average_all';
 
-        if ($scores->isEmpty()) {
-            return 0;
+        if ($source === 'assignment' && $assignmentId) {
+            $grade = AssignmentSubmission::query()
+                ->where('student_id', $student->id)
+                ->where('assignment_id', $assignmentId)
+                ->whereNotNull('grade')
+                ->orderByDesc('graded_at')
+                ->value('grade');
+
+            if (is_null($grade)) {
+                $grade = Score::query()
+                    ->where('student_id', $student->id)
+                    ->where('assignment_id', $assignmentId)
+                    ->value('score');
+            }
+
+            return is_null($grade) ? 0.0 : (float) $grade;
         }
 
-        return $scores->avg('score');
+        if ($source === 'assignments') {
+            $ids = collect($assignmentIds)->map(fn ($v) => (int) $v)->filter()->unique()->values();
+            if ($ids->isEmpty()) {
+                return 0.0;
+            }
+
+            $submissionRows = AssignmentSubmission::query()
+                ->where('student_id', $student->id)
+                ->whereIn('assignment_id', $ids)
+                ->whereNotNull('grade')
+                ->orderByDesc('graded_at')
+                ->get(['assignment_id', 'grade', 'graded_at', 'updated_at']);
+
+            $submissionMap = [];
+            foreach ($submissionRows as $row) {
+                $aid = (int) $row->assignment_id;
+                if (!array_key_exists($aid, $submissionMap)) {
+                    $submissionMap[$aid] = (float) $row->grade;
+                }
+            }
+
+            $scoreMap = Score::query()
+                ->where('student_id', $student->id)
+                ->whereIn('assignment_id', $ids)
+                ->pluck('score', 'assignment_id')
+                ->mapWithKeys(fn ($v, $k) => [(int) $k => (float) $v])
+                ->all();
+
+            $values = [];
+            foreach ($ids as $aid) {
+                $aid = (int) $aid;
+                if (array_key_exists($aid, $submissionMap)) {
+                    $values[] = $submissionMap[$aid];
+                } elseif (array_key_exists($aid, $scoreMap)) {
+                    $values[] = $scoreMap[$aid];
+                }
+            }
+
+            if (count($values) === 0) {
+                return 0.0;
+            }
+
+            return array_sum($values) / count($values);
+        }
+
+        $submissionAvg = AssignmentSubmission::query()
+            ->where('student_id', $student->id)
+            ->whereNotNull('grade')
+            ->whereHas('assignment', function ($q) use ($program) {
+                $q->where('program_id', $program->id);
+            })
+            ->avg('grade');
+
+        if (!is_null($submissionAvg)) {
+            return (float) $submissionAvg;
+        }
+
+        $scoreAvg = Score::query()
+            ->where('student_id', $student->id)
+            ->where('program_id', $program->id)
+            ->avg('score');
+
+        return is_null($scoreAvg) ? 0.0 : (float) $scoreAvg;
+    }
+
+    public function previewScore(User $student, Program $program, ?string $source, ?int $assignmentId, array $assignmentIds): float
+    {
+        return $this->calculateFinalScore($student, $program, $source, $assignmentId, $assignmentIds);
     }
 
     /**
@@ -165,30 +272,48 @@ class CertificateService
     private function generateCertificatePdf(Certificate $certificate): void
     {
         $certificate = $this->getCertificateWithDetails($certificate);
+        $pathCol = $this->pathColumn();
 
-        $pdf = Pdf::loadView('certificates.pdf', compact('certificate'));
+        $verificationUrl = URL::route('certificate.verify', ['validation_code' => $certificate->validation_code], true);
+        $backgroundImageDataUri = CertificatePdfAssets::backgroundDataUri($certificate);
+        $qrDataUri = CertificatePdfAssets::qrDataUri($verificationUrl);
+
+        $html = view('certificates.pdf', compact(
+            'certificate',
+            'verificationUrl',
+            'backgroundImageDataUri',
+            'qrDataUri'
+        ))->render();
+
+        $options = new Options();
+        $options->set('isRemoteEnabled', true);
+        $pdf = new Dompdf($options);
+        $pdf->loadHtml($html);
+        $pdf->setPaper('A4', 'landscape');
+        $pdf->render();
         
         $filename = $certificate->generateFileName();
         $path = 'certificates/' . $filename;
 
         Storage::put($path, $pdf->output());
 
-        $certificate->update(['certificate_path' => $path]);
+        $certificate->update([$pathCol => $path]);
     }
 
     /**
      * Download certificate PDF.
      */
-    public function downloadCertificate(Certificate $certificate): Response
+    public function downloadCertificate(Certificate $certificate): \Symfony\Component\HttpFoundation\StreamedResponse
     {
-        if (!$certificate->certificate_path || !Storage::exists($certificate->certificate_path)) {
+        $pathCol = $this->pathColumn();
+        if (!$certificate->{$pathCol} || !Storage::exists($certificate->{$pathCol})) {
             // Regenerate if not exists
             $this->generateCertificatePdf($certificate);
         }
 
         $filename = $certificate->generateFileName();
 
-        return Storage::download($certificate->certificate_path, $filename);
+        return Storage::download($certificate->{$pathCol}, $filename);
     }
 
     /**
@@ -196,17 +321,32 @@ class CertificateService
      */
     public function regenerateCertificate(Certificate $certificate): void
     {
+        $pathCol = $this->pathColumn();
+
         // Delete old PDF
-        if ($certificate->certificate_path) {
-            Storage::delete($certificate->certificate_path);
+        if ($certificate->{$pathCol}) {
+            Storage::delete($certificate->{$pathCol});
         }
 
         // Recalculate final score
-        $finalScore = $this->calculateFinalScore($certificate->student, $certificate->program);
-        $certificate->update(['final_score' => $finalScore]);
+        $finalScore = $this->calculateFinalScore(
+            $certificate->student,
+            $certificate->program,
+            $certificate->score_source,
+            $certificate->score_assignment_id,
+            $certificate->score_assignment_ids ?? []
+        );
+        $certificate->update(['score' => $finalScore]);
 
         // Generate new PDF
         $this->generateCertificatePdf($certificate);
+    }
+
+    private function pathColumn(): string
+    {
+        return \App\Support\SchemaCache::hasColumn('certificates', 'certificate_path')
+            ? 'certificate_path'
+            : 'file_path';
     }
 
     /**

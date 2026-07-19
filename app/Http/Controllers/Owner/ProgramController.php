@@ -14,6 +14,7 @@ class ProgramController extends Controller
     {
         $tenantId = Auth::user()->tenant_id;
         $q = (string) $request->get('q', '');
+        $classroomId = (int) $request->get('classroom_id', 0);
 
         $query = Program::where('tenant_id', $tenantId);
         if ($q !== '') {
@@ -22,8 +23,11 @@ class ProgramController extends Controller
                   ->orWhere('description', 'like', "%{$q}%");
             });
         }
+        if ($classroomId > 0) {
+            $query->where('classroom_id', $classroomId);
+        }
 
-        $programs = $query->latest()->paginate(15)->withQueryString();
+        $programs = $query->with('classroom:id,name')->latest()->paginate(15)->withQueryString();
 
         return view('owner.programs.index', compact('programs', 'q'));
     }

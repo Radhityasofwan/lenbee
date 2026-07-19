@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasLevelAccess;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\{BelongsTo, HasMany};
@@ -10,6 +11,7 @@ use Illuminate\Support\Facades\Storage;
 
 class Material extends Model
 {
+    use HasLevelAccess;
     use HasFactory;
 
     protected $fillable = [
@@ -17,10 +19,15 @@ class Material extends Model
         'created_by',
         'program_id',
         'title',
+        'type',
         'content',
         'file_path',
         'order',
-        'level', // NEW (nullable) — default ikut program
+        'level',
+        'reflection_question',
+        'youtube_url',
+        'instagram_url',
+        'tiktok_url',
     ];
 
     protected $casts = [
@@ -57,15 +64,15 @@ class Material extends Model
         static::creating(function (Material $m) {
             if (is_null($m->order)) {
                 $q = self::query();
-                if (Schema::hasColumn('materials', 'tenant_id')) $q->where('tenant_id', $m->tenant_id);
-                if (Schema::hasColumn('materials', 'program_id')) $q->where('program_id', $m->program_id);
+                if (\App\Support\SchemaCache::hasColumn('materials', 'tenant_id')) $q->where('tenant_id', $m->tenant_id);
+                if (\App\Support\SchemaCache::hasColumn('materials', 'program_id')) $q->where('program_id', $m->program_id);
                 $m->order = (int) $q->max('order') + 1;
             }
         });
     }
 
     // scopes
-    public function scopeForTenant($q, int $tenantId) { return Schema::hasColumn('materials','tenant_id') ? $q->where('tenant_id',$tenantId) : $q; }
+    public function scopeForTenant($q, int $tenantId) { return \App\Support\SchemaCache::hasColumn('materials','tenant_id') ? $q->where('tenant_id',$tenantId) : $q; }
     public function scopeInProgram($q, int $programId) { return $q->where('program_id', $programId); }
     public function scopeSearch($q, ?string $s) { return !$s ? $q : $q->where(fn($qq)=>$qq->where('title','like',"%{$s}%")->orWhere('content','like',"%{$s}%")); }
     public function scopeOrdered($q, string $dir='asc') { return $q->orderBy('order',$dir)->orderBy('id',$dir); }
@@ -73,6 +80,11 @@ class Material extends Model
     // relations
     public function program(): BelongsTo { return $this->belongsTo(Program::class, 'program_id'); }
     public function creator(): BelongsTo { return $this->belongsTo(User::class, 'created_by'); }
+
+    public function questions(): HasMany
+    {
+        return $this->hasMany(MaterialQuestion::class, 'material_id');
+    }
 
     public function comments(): HasMany
     {
@@ -87,7 +99,7 @@ class Material extends Model
     {
         if (!$this->program) return null;
         return $this->program->materials()
-            ->when(Schema::hasColumn('materials','tenant_id'), fn($q)=>$q->where('tenant_id',$this->tenant_id))
+            ->when(\App\Support\SchemaCache::hasColumn('materials','tenant_id'), fn($q)=>$q->where('tenant_id',$this->tenant_id))
             ->where('order','>',$this->order)->ordered('asc')->first();
     }
 
@@ -95,7 +107,7 @@ class Material extends Model
     {
         if (!$this->program) return null;
         return $this->program->materials()
-            ->when(Schema::hasColumn('materials','tenant_id'), fn($q)=>$q->where('tenant_id',$this->tenant_id))
+            ->when(\App\Support\SchemaCache::hasColumn('materials','tenant_id'), fn($q)=>$q->where('tenant_id',$this->tenant_id))
             ->where('order','<',$this->order)->ordered('desc')->first();
     }
 

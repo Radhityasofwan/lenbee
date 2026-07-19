@@ -53,7 +53,7 @@ class TenantScope
 
             $instance = new $model;
             $table = method_exists($instance, 'getTable') ? $instance->getTable() : null;
-            if (!$table || !Schema::hasColumn($table, 'tenant_id')) continue;
+            if (!$table || !\App\Support\SchemaCache::hasColumn($table, 'tenant_id')) continue;
 
             $model::addGlobalScope('tenant', function ($builder) use ($tenantId, $table) {
                 $builder->where($table.'.tenant_id', $tenantId);

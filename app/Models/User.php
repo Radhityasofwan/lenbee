@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\Role;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -32,7 +33,7 @@ class User extends Authenticatable implements MustVerifyEmail
     use HasApiTokens, HasFactory, Notifiable;
 
     protected $fillable = [
-        'tenant_id', 'parent_id', 'name', 'email', 'password', 'role', 'avatar_path',
+        'tenant_id', 'parent_id', 'name', 'email', 'whatsapp', 'password', 'role', 'avatar_path',
     ];
 
     protected $hidden = [ 'password', 'remember_token' ];
@@ -56,14 +57,35 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function getAvatarUrlAttribute(): string
     {
-        if ($this->avatar_path && Storage::disk('public')->exists($this->avatar_path)) {
-            return Storage::url($this->avatar_path);
+        $raw = $this->avatar_path;
+
+        if ($raw) {
+            if (preg_match('/^https?:\/\//i', $raw) || str_starts_with($raw, 'data:image/')) {
+                return $raw;
+            }
+
+            $path = ltrim($raw, '/');
+            if (preg_match('/^storage\//i', $path)) {
+                $path = preg_replace('/^storage\//i', '', $path);
+            }
+
+            if (Storage::disk('public')->exists($path)) {
+                if (Route::has('media.public')) {
+                    return route('media.public', ['path' => $path]);
+                }
+                return Storage::disk('public')->url($path);
+            }
+
+            if (file_exists(public_path($path))) {
+                return asset($path);
+            }
         }
+
         $name = urlencode($this->name ?: 'User');
         return "https://ui-avatars.com/api/?name={$name}&background=0ea5e9&color=ffffff";
     }
 
-    public function tenant(): BelongsTo { return $this->belongsTo(Tenant::class)->withDefault(['name'=>'System']); }
+    public function tenant(): BelongsTo { return $this->belongsTo(Tenant::class)->withDefault(['name'=>'System', 'domain'=>'system.local', 'database_name'=>'system']); }
     public function parent(): BelongsTo { return $this->belongsTo(User::class, 'parent_id'); }
     public function children(): HasMany { return $this->hasMany(User::class, 'parent_id'); }
 
@@ -94,10 +116,10 @@ class User extends Authenticatable implements MustVerifyEmail
     public function assignmentsAsTeacher(): HasMany { return $this->hasMany(Assignment::class, 'teacher_id'); }
 
     // NEW: Classroom relations
-    public function homeroomClassrooms(): HasMany
+    public function homeroomClassrooms(): HasMany // Guru sebagai wali kelas
     { return $this->hasMany(Classroom::class, 'homeroom_teacher_id'); }
 
-    public function classrooms(): BelongsToMany
+    public function classrooms(): BelongsToMany // Guru/Siswa sebagai anggota kelas
     {
         return $this->belongsToMany(Classroom::class, 'classroom_user', 'user_id', 'classroom_id')
             ->withPivot('role_in_class')->withTimestamps();
@@ -105,7 +127,11 @@ class User extends Authenticatable implements MustVerifyEmail
 
     // ================= ROLE HELPERS =================
     public function isSystemAdmin(): bool { return $this->role === Role::SYSTEM_ADMIN; }
-    public function isOwner(): bool { return $this->role === Role::OWNER; }
+    public function isAdmin(): bool { return $this->role === Role::ADMIN; }
+    public function isOwner(): bool
+    {
+        return in_array($this->role, [Role::OWNER, Role::ADMIN], true);
+    }
     public function isTeacher(): bool { return $this->role === Role::TEACHER; }
     public function isStudent(): bool { return $this->role === Role::STUDENT; }
     public function isParent(): bool { return $this->role === Role::PARENT; }
@@ -114,6 +140,7 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return match ($this->role) {
             Role::SYSTEM_ADMIN => '/admin/dashboard',
+            Role::ADMIN => '/owner/dashboard',
             Role::OWNER => '/owner/dashboard',
             Role::TEACHER => '/teacher/dashboard',
             Role::STUDENT => '/student/dashboard',

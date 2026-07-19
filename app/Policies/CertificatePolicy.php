@@ -89,6 +89,11 @@ class CertificatePolicy
             return true;
         }
 
+        // Teachers can delete certificates for students in their tenant
+        if ($user->isTeacher() && $user->tenant_id === $certificate->tenant_id) {
+            return true;
+        }
+
         return false;
     }
 

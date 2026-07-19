@@ -9,6 +9,8 @@ return new class extends Migration
 {
     public function up(): void
     {
+        $driver = DB::getDriverName();
+
         if (!Schema::hasTable('schedules')) {
             return;
         }
@@ -34,30 +36,56 @@ return new class extends Migration
 
         // b) dari start_time (bisa TIME atau DATETIME) -> ambil TIME-nya
         if (Schema::hasColumn('schedules','start_time')) {
-            DB::statement("
-                UPDATE schedules
-                SET scheduled_at = CONCAT(CURDATE(), ' ', TIME(start_time))
-                WHERE scheduled_at IS NULL
-                  AND start_time IS NOT NULL
-            ");
+            if ($driver === 'sqlite') {
+                DB::statement("
+                    UPDATE schedules
+                    SET scheduled_at = date('now') || ' ' || time(start_time)
+                    WHERE scheduled_at IS NULL
+                      AND start_time IS NOT NULL
+                ");
+            } else {
+                DB::statement("
+                    UPDATE schedules
+                    SET scheduled_at = CONCAT(CURDATE(), ' ', TIME(start_time))
+                    WHERE scheduled_at IS NULL
+                      AND start_time IS NOT NULL
+                ");
+            }
         }
 
         // c) dari date (DATE) -> set jam 00:00:00
         if (Schema::hasColumn('schedules','date')) {
-            DB::statement("
-                UPDATE schedules
-                SET scheduled_at = CONCAT(date, ' 00:00:00')
-                WHERE scheduled_at IS NULL
-                  AND date IS NOT NULL
-            ");
+            if ($driver === 'sqlite') {
+                DB::statement("
+                    UPDATE schedules
+                    SET scheduled_at = date || ' 00:00:00'
+                    WHERE scheduled_at IS NULL
+                      AND date IS NOT NULL
+                ");
+            } else {
+                DB::statement("
+                    UPDATE schedules
+                    SET scheduled_at = CONCAT(date, ' 00:00:00')
+                    WHERE scheduled_at IS NULL
+                      AND date IS NOT NULL
+                ");
+            }
         }
 
         // d) fallback terakhir -> isi NOW() biar tidak ada NULL
-        DB::statement("
-            UPDATE schedules
-            SET scheduled_at = NOW()
-            WHERE scheduled_at IS NULL
-        ");
+        if ($driver === 'sqlite') {
+            DB::statement("
+                UPDATE schedules
+                SET scheduled_at = datetime('now')
+                WHERE scheduled_at IS NULL
+            ");
+        } else {
+            DB::statement("
+                UPDATE schedules
+                SET scheduled_at = NOW()
+                WHERE scheduled_at IS NULL
+            ");
+        }
     }
 
     public function down(): void

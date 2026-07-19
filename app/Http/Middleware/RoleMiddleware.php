@@ -17,6 +17,12 @@ class RoleMiddleware
      */
     public function handle(Request $request, Closure $next, ...$roles): Response
     {
+        // Allow logout & stop-impersonation across roles
+        $routeName = $request->route()?->getName();
+        if ($routeName === 'logout' || $routeName === 'impersonate.stop' || $request->is('logout')) {
+            return $next($request);
+        }
+
         if (!Auth::check()) {
             return redirect()->route('login');
         }
@@ -24,7 +30,19 @@ class RoleMiddleware
         $user = Auth::user();
 
         // SAFE: jika role null (data lama), cegah fatal error
-        $roleValue = $user->role?->value ?? null;
+        $roleRaw = $user->role ?? null;
+        if ($roleRaw instanceof \BackedEnum) {
+            $roleValue = $roleRaw->value;
+        } elseif ($roleRaw instanceof \UnitEnum) {
+            $roleValue = $roleRaw->name;
+        } else {
+            $roleValue = is_null($roleRaw) ? null : (string) $roleRaw;
+        }
+
+        if (!is_null($roleValue)) {
+            $roleValue = strtolower($roleValue);
+        }
+
         if (!in_array($roleValue, $roles, true)) {
             abort(403, 'Access denied. Insufficient permissions.');
         }

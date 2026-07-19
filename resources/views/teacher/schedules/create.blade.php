@@ -1,225 +1,126 @@
-{{-- resources/views/teacher/schedules/create.blade.php --}}
+{{-- Create Schedule — Simple & Practical --}}
 @extends('layouts.app')
 
 @section('title', 'Buat Jadwal Baru')
 
 @section('content')
-@php
-    $programs = $programs ?? [];
-    $students = $students ?? [];
-@endphp
+@php $students = $students ?? []; @endphp
 
-<div class="space-y-8">
+<div class="max-w-xl mx-auto space-y-6">
 
-    {{-- ==================== HERO COLORFUL ==================== --}}
-    <x-hero.conic
-        variant="cool"
-        density="soft"
-        position="top-left"
-        layout="split"
-        title="Buat Jadwal Baru"
-        subtitle="Lengkapi formulir di bawah untuk menambahkan jadwal kelas."
-        class="rounded-3xl"
-    >
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3 text-center">
-            <div class="p-1.5 sm:p-0">
-                <div class="text-lg sm:text-2xl font-bold text-slate-900 dark:text-white">Form</div>
-                <div class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">Detail Jadwal</div>
-            </div>
-            <div class="p-1.5 sm:p-0">
-                <div class="text-lg sm:text-2xl font-bold text-slate-900 dark:text-white">Waktu</div>
-                <div class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">Mulai &amp; Selesai</div>
-            </div>
-            <div class="col-span-2 sm:col-span-1 p-1.5 sm:p-0">
-                @if (Route::has('teacher.schedules.index'))
-                <a href="{{ route('teacher.schedules.index') }}"
-                   class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 rounded-full surface-soft ring-1 ring-slate-900/5 dark:ring-white/10 font-semibold hover:bg-white/60 dark:hover:bg-slate-800/60 transition">
-                    Kembali ke Jadwal
-                </a>
-                @endif
-            </div>
-        </div>
-    </x-hero.conic>
+ <div class="flex items-center justify-between">
+  <div>
+   <h1 class="text-2xl font-extrabold text-slate-800">📅 Buat Jadwal Baru</h1>
+   <p class="text-sm text-slate-500 mt-1">Pilih siswa, tentukan waktu & tarif. Judul dibuat otomatis.</p>
+  </div>
+  <a href="{{ route('teacher.schedules.index') }}" class="px-4 py-2.5 rounded-2xl bg-white border-2 border-[#f0ece6] text-sm font-bold hover:bg-slate-50">← Kembali</a>
+ </div>
 
-    {{-- ==================== FORM ==================== --}}
-    <x-section.conic variant="default" density="soft" position="top-right" class="!p-0">
-        <div class="p-4 sm:p-6">
-            {{-- Errors --}}
-            @if ($errors->any())
-                <div class="mb-4 rounded-xl ring-1 ring-rose-300/60 bg-rose-50 dark:bg-rose-500/10 dark:ring-rose-500/40 p-3 text-sm text-rose-700 dark:text-rose-300">
-                    <ul class="list-disc pl-5 space-y-1">
-                        @foreach ($errors->all() as $e)
-                            <li>{{ $e }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
+ <form method="POST" action="{{ route('teacher.schedules.store') }}" class="bg-white rounded-3xl ring-1 ring-slate-900/10 p-6 space-y-5">
+  @csrf
 
-            <form method="POST" action="{{ route('teacher.schedules.store') }}" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                @csrf
+  {{-- Siswa --}}
+  <div>
+   <div class="flex items-center justify-between mb-2">
+    <label class="text-sm font-bold text-slate-700">👤 Pilih Siswa</label>
+    @if($students->isNotEmpty())
+    <div class="flex gap-2">
+     <button type="button" id="select-all" class="text-[11px] font-bold text-emerald-600 hover:text-emerald-800">Pilih Semua</button>
+     <button type="button" id="deselect-all" class="text-[11px] font-bold text-rose-500 hover:text-rose-700">Hapus Semua</button>
+    </div>
+    @endif
+   </div>
+   @if($students->isNotEmpty())
+   <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-48 overflow-y-auto p-2 rounded-2xl border-2 border-[#f0ece6]">
+    @foreach($students as $id => $name)
+    <label class="flex items-center gap-2 text-sm text-slate-700 hover:bg-slate-50 rounded-lg px-2 py-1 cursor-pointer transition">
+     <input type="checkbox" name="students[]" value="{{ $id }}"
+      @checked(in_array((string)$id, old('students', [])))
+      class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+     <span class="truncate text-xs">{{ $name }}</span>
+    </label>
+    @endforeach
+   </div>
+   @else
+   <p class="text-xs text-slate-400 py-4 text-center bg-slate-50 rounded-2xl">Tidak ada siswa. Tambahkan siswa terlebih dahulu.</p>
+   @endif
+   <p class="text-[11px] text-slate-400 mt-1">Centang = satu jadwal per siswa. Judul dibuat otomatis: "Sesi: [Nama] — [Tanggal]".</p>
+  </div>
 
-                {{-- Judul Jadwal --}}
-                <div class="space-y-1">
-                    <label for="title" class="text-sm font-medium text-slate-700 dark:text-slate-200">
-                        Judul Jadwal <span class="text-rose-600">*</span>
-                    </label>
-                    <input
-                        id="title"
-                        name="title"
-                        type="text"
-                        value="{{ old('title') }}"
-                        placeholder="Contoh: Kelas Matematika Sesi Pagi"
-                        required
-                        autofocus
-                        class="w-full rounded-xl surface-soft ring-1 ring-slate-900/5 dark:ring-white/10
-                               focus:outline-none focus:ring-2 focus:ring-brand-400 px-3 py-2.5
-                               text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500"
-                    />
-                    @error('title')<p class="text-xs text-rose-600">{{ $message }}</p>@enderror
-                </div>
+  {{-- Tipe Jadwal --}}
+  <div>
+   <label class="block text-sm font-bold text-slate-700 mb-2">📡 Tipe Jadwal</label>
+   <div class="flex gap-3">
+    @foreach(['online' => '💻 Online', 'offline' => '🏫 Offline'] as $val => $label)
+    <label class="flex items-center gap-2 px-4 py-3 rounded-2xl border-2 cursor-pointer transition-all
+     {{ old('type', 'online') === $val ? 'border-indigo-400 bg-indigo-50' : 'border-slate-200 hover:border-slate-300' }}">
+     <input type="radio" name="type" value="{{ $val }}" {{ old('type', 'online') === $val ? 'checked' : '' }}
+      class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+     <span class="text-sm font-semibold">{{ $label }}</span>
+    </label>
+    @endforeach
+   </div>
+  </div>
 
-                {{-- Program --}}
-                <div class="space-y-1">
-                    <label for="program_id" class="text-sm font-medium text-slate-700 dark:text-slate-200">
-                        Program <span class="text-rose-600">*</span>
-                    </label>
-                    <select
-                        id="program_id"
-                        name="program_id"
-                        required
-                        class="w-full rounded-xl surface-soft ring-1 ring-slate-900/5 dark:ring-white/10
-                               focus:outline-none focus:ring-2 focus:ring-brand-400 px-3 py-2.5 text-sm
-                               text-slate-800 dark:text-slate-100 bg-white/70 dark:bg-slate-900/50"
-                    >
-                        <option value="" disabled {{ old('program_id') ? '' : 'selected' }}>Pilih program</option>
-                        @foreach($programs as $id => $name)
-                            <option value="{{ $id }}" @selected(old('program_id') == $id)>{{ $name }}</option>
-                        @endforeach
-                    </select>
-                    @error('program_id')<p class="text-xs text-rose-600">{{ $message }}</p>@enderror
-                </div>
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+   {{-- Tanggal --}}
+   <div>
+    <label class="block text-sm font-bold text-slate-700 mb-1">📅 Tanggal <span class="text-rose-600">*</span></label>
+    <input type="date" name="start_date" value="{{ old('start_date') }}" required
+     class="w-full rounded-2xl border-2 border-[#f0ece6] px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400">
+   </div>
 
-                {{-- Siswa (Opsional) --}}
-                <div class="space-y-1">
-                    <label for="student_id" class="text-sm font-medium text-slate-700 dark:text-slate-200">
-                        Siswa (Opsional)
-                    </label>
-                    <select
-                        id="student_id"
-                        name="student_id"
-                        class="w-full rounded-xl surface-soft ring-1 ring-slate-900/5 dark:ring-white/10
-                               focus:outline-none focus:ring-2 focus:ring-brand-400 px-3 py-2.5 text-sm
-                               text-slate-800 dark:text-slate-100 bg-white/70 dark:bg-slate-900/50"
-                    >
-                        <option value="" {{ old('student_id') ? '' : 'selected' }}>Untuk Grup / Semua Siswa</option>
-                        @foreach($students as $id => $name)
-                            <option value="{{ $id }}" @selected(old('student_id') == $id)>{{ $name }}</option>
-                        @endforeach
-                    </select>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400">
-                        Kosongkan jika jadwal untuk seluruh siswa pada program.
-                    </p>
-                    @error('student_id')<p class="text-xs text-rose-600">{{ $message }}</p>@enderror
-                </div>
+   {{-- Jam Mulai --}}
+   <div>
+    <label class="block text-sm font-bold text-slate-700 mb-1">🕐 Jam Mulai <span class="text-rose-600">*</span></label>
+    <input type="time" name="start_time_val" value="{{ old('start_time_val') }}" required
+     class="w-full rounded-2xl border-2 border-[#f0ece6] px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400">
+   </div>
 
-                {{-- Waktu Mulai --}}
-                <div class="space-y-1">
-                    <label for="start_time" class="text-sm font-medium text-slate-700 dark:text-slate-200">
-                        Waktu Mulai <span class="text-rose-600">*</span>
-                    </label>
-                    <input
-                        id="start_time"
-                        type="datetime-local"
-                        name="start_time"
-                        step="60"
-                        value="{{ old('start_time') }}"
-                        required
-                        class="w-full rounded-xl surface-soft ring-1 ring-slate-900/5 dark:ring-white/10
-                               focus:outline-none focus:ring-2 focus:ring-brand-400 px-3 py-2.5
-                               text-sm text-slate-800 dark:text-slate-100 bg-white/70 dark:bg-slate-900/50"
-                    />
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400">
-                        Zona waktu aplikasi: {{ config('app.timezone') ?? 'Asia/Jakarta' }} (format 24-jam).
-                    </p>
-                    @error('start_time')<p class="text-xs text-rose-600">{{ $message }}</p>@enderror
-                </div>
+   {{-- Jam Selesai --}}
+   <div>
+    <label class="block text-sm font-bold text-slate-700 mb-1">🕒 Jam Selesai</label>
+    <input type="time" name="end_time_val" value="{{ old('end_time_val') }}"
+     class="w-full rounded-2xl border-2 border-[#f0ece6] px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400">
+   </div>
+  </div>
 
-                {{-- Waktu Selesai (Opsional) --}}
-                <div class="space-y-1">
-                    <label for="end_time" class="text-sm font-medium text-slate-700 dark:text-slate-200">
-                        Waktu Selesai (Opsional)
-                    </label>
-                    <input
-                        id="end_time"
-                        type="datetime-local"
-                        name="end_time"
-                        step="60"
-                        value="{{ old('end_time') }}"
-                        class="w-full rounded-xl surface-soft ring-1 ring-slate-900/5 dark:ring-white/10
-                               focus:outline-none focus:ring-2 focus:ring-brand-400 px-3 py-2.5
-                               text-sm text-slate-800 dark:text-slate-100 bg-white/70 dark:bg-slate-900/50"
-                    />
-                    @error('end_time')<p class="text-xs text-rose-600">{{ $message }}</p>@enderror
-                </div>
+   {{-- Tarif per Jam --}}
+   <div>
+    <label class="block text-sm font-bold text-slate-700 mb-1">💰 Tarif per Jam (Rp)</label>
+    <input type="number" name="hourly_rate" min="0" step="1000" value="{{ old('hourly_rate') }}" placeholder="80000"
+     class="w-full rounded-2xl border-2 border-[#f0ece6] px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400">
+    <p class="text-[11px] text-slate-400 mt-1">Biaya = durasi × tarif.</p>
+   </div>
 
-                {{-- Lokasi / Tautan --}}
-                <div class="md:col-span-2 space-y-1">
-                    <label for="location" class="text-sm font-medium text-slate-700 dark:text-slate-200">
-                        Lokasi / Tautan
-                    </label>
-                    <input
-                        id="location"
-                        name="location"
-                        type="text"
-                        value="{{ old('location') }}"
-                        placeholder="Contoh: Ruang A / Link Zoom"
-                        class="w-full rounded-xl surface-soft ring-1 ring-slate-900/5 dark:ring-white/10
-                               focus:outline-none focus:ring-2 focus:ring-brand-400 px-3 py-2.5
-                               text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500"
-                    />
-                    @error('location')<p class="text-xs text-rose-600">{{ $message }}</p>@enderror
-                </div>
+   {{-- Lokasi --}}
+   <div>
+    <label class="block text-sm font-bold text-slate-700 mb-1">📍 Lokasi / Tautan</label>
+    <input type="text" name="location" value="{{ old('location') }}" placeholder="Ruang A / Link Zoom"
+     class="w-full rounded-2xl border-2 border-[#f0ece6] px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400">
+   </div>
+  </div>
 
-                {{-- Catatan --}}
-                <div class="md:col-span-2 space-y-1">
-                    <label for="note" class="text-sm font-medium text-slate-700 dark:text-slate-200">
-                        Catatan (Opsional)
-                    </label>
-                    <textarea
-                        id="note"
-                        name="note"
-                        rows="4"
-                        class="w-full rounded-xl surface-soft ring-1 ring-slate-900/5 dark:ring-white/10
-                               focus:outline-none focus:ring-2 focus:ring-brand-400 px-3 py-2.5
-                               text-sm text-slate-800 dark:text-slate-100 bg-white/70 dark:bg-slate-900/50"
-                    >{{ old('note') }}</textarea>
-                    @error('note')<p class="text-xs text-rose-600">{{ $message }}</p>@enderror
-                </div>
+  {{-- Catatan --}}
+  <div>
+   <label class="block text-sm font-bold text-slate-700 mb-1">📝 Catatan (Opsional)</label>
+   <textarea name="note" rows="3" placeholder="Tambahan info..."
+    class="w-full rounded-2xl border-2 border-[#f0ece6] px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 resize-y">{{ old('note') }}</textarea>
+  </div>
 
-                {{-- Tombol Aksi --}}
-                <div class="md:col-span-2 flex flex-col sm:flex-row gap-3 pt-1">
-                    <button
-                        type="submit"
-                        class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl
-                               bg-brand-600 text-white font-semibold
-                               hover:bg-brand-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-400
-                               transition"
-                    >
-                        Simpan Jadwal
-                    </button>
-
-                    @if (Route::has('teacher.schedules.index'))
-                        <a href="{{ route('teacher.schedules.index') }}"
-                           class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl
-                                  surface-soft ring-1 ring-slate-900/5 dark:ring-white/10 font-semibold
-                                  hover:bg-white/60 dark:hover:bg-slate-800/60
-                                  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-400 transition">
-                            Batal
-                        </a>
-                    @endif
-                </div>
-            </form>
-        </div>
-    </x-section.conic>
+  <button type="submit" class="w-full px-6 py-3 rounded-2xl text-white font-bold shadow-md hover:shadow-lg transition-all"
+   style="background:linear-gradient(135deg,#6366F1,#8B5CF6)">📅 Buat Jadwal</button>
+ </form>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+(function() {
+ var all = document.getElementById('select-all'), none = document.getElementById('deselect-all');
+ var boxes = function() { return document.querySelectorAll('input[name="students[]"]'); };
+ if(all) all.addEventListener('click', function(){ boxes().forEach(function(c){c.checked=true}); });
+ if(none) none.addEventListener('click', function(){ boxes().forEach(function(c){c.checked=false}); });
+})();
+</script>
+@endpush

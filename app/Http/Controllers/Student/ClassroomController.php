@@ -4,177 +4,202 @@ namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
 use App\Models\Classroom;
-use App\Models\User;
 use App\Models\Mission;
+use App\Models\Program;
 use App\Models\UserMissionProgress;
+use App\Services\MissionProgressService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 class ClassroomController extends Controller
 {
-    /* =========================================================================
-     | Helpers: schema guards
-     * ========================================================================= */
-    private array $colCache = [];
-
-    private function hasCol(string $table, string $col): bool
-    {
-        $key = "$table.$col";
-        if (!array_key_exists($key, $this->colCache)) {
-            try { $this->colCache[$key] = Schema::hasColumn($table, $col); }
-            catch (\Throwable) { $this->colCache[$key] = false; }
-        }
-        return $this->colCache[$key];
-    }
-
-    private function hasTable(string $table): bool
-    {
-        try { return Schema::hasTable($table); }
-        catch (\Throwable) { return false; }
-    }
-
-    /* =========================================================================
-     | INDEX: daftar kelas yang diikuti student + ringkas misi aktif/progress
-     * ========================================================================= */
+    /**
+     * Daftar kelas yang diikuti siswa + ringkas progress misi per kelas.
+     */
     public function index(Request $request)
     {
         $user = $request->user();
 
-        // Ambil classrooms tempat student menjadi member
         $classrooms = Classroom::query()
             ->where('tenant_id', $user->tenant_id)
             ->whereHas('users', fn ($q) => $q->where('users.id', $user->id))
             ->with([
+                'users' => fn($q) => $q->where('users.id', $user->id),
+                'programs:id,classroom_id,title,level',
                 'homeroomTeacher:id,name',
             ])
-            ->orderBy('id', 'desc')
+            ->orderByDesc('id')
             ->get(['id','tenant_id','name','homeroom_teacher_id']);
 
-        // Hitung misi aktif per classroom (scope: classroom)
-        $missionTotals = $this->hasTable('missions')
-            ? DB::table('missions')
-                ->selectRaw('scope_id AS classroom_id, COUNT(*) AS total')
-                ->where('scope_type', 'classroom')
-                ->where('is_active', true)
-                ->when($this->hasCol('missions','tenant_id'),
-                    fn($q) => $q->where('tenant_id', $user->tenant_id))
-                ->groupBy('scope_id')
-                ->pluck('total', 'classroom_id')
-            : collect();
+        $progressByClass = [];
 
-        // Hitung progress misi user per classroom (completed)
-        $missionDone = ($this->hasTable('user_mission_progress') && $this->hasTable('missions'))
-            ? DB::table('user_mission_progress as ump')
-                ->join('missions as m', 'm.id', '=', 'ump.mission_id')
-                ->selectRaw('m.scope_id AS classroom_id, SUM(CASE WHEN ump.status = "completed" THEN 1 ELSE 0 END) AS done')
-                ->where('ump.user_id', $user->id)
-                ->where('m.scope_type', 'classroom')
-                ->when($this->hasCol('missions','tenant_id'),
-                    fn($q) => $q->where('m.tenant_id', $user->tenant_id))
-                ->groupBy('m.scope_id')
-                ->pluck('done', 'classroom_id')
-            : collect();
-
-        // Jumlah teman sekelas per classroom
-        $classmatesCount = $this->hasTable('classroom_user')
-            ? DB::table('classroom_user')
-                ->selectRaw('classroom_id, COUNT(*) AS cnt')
-                ->when($this->hasCol('classroom_user','tenant_id'),
-                    fn($q) => $q->where('tenant_id', $user->tenant_id))
-                ->groupBy('classroom_id')
-                ->pluck('cnt', 'classroom_id')
-            : collect();
-
-        // Gabungkan ringkasan per classroom
-        $summaries = [];
+        // Get student's highest level across all classrooms
+        $studentLevel = 'basic';
         foreach ($classrooms as $c) {
-            $cid = (int) $c->id;
-            $summaries[$cid] = [
-                'missions_done'  => (int) ($missionDone[$cid] ?? 0),
-                'missions_total' => (int) ($missionTotals[$cid] ?? 0),
-                'classmates'     => max(0, ((int) ($classmatesCount[$cid] ?? 0)) - 1), // exclude self
-            ];
+            $pl = optional($c->users->first())->pivot->level;
+            if ($pl) {
+                $order = ['basic'=>0,'intermediate'=>1,'advance'=>2];
+                if (($order[strtolower($pl)] ?? 0) > ($order[$studentLevel] ?? 0)) {
+                    $studentLevel = strtolower($pl);
+                }
+            }
+        }
+        $allowedLevels = ['basic'];
+        if ($studentLevel === 'intermediate' || $studentLevel === 'advance') $allowedLevels = ['basic','intermediate'];
+        if ($studentLevel === 'advance') $allowedLevels = ['basic','intermediate','advance'];
+
+        foreach ($classrooms as $c) {
+            // ambil mission aktif yang berlaku untuk kelas ini + filter level
+            $missionIds = Mission::query()
+                ->select('missions.id')
+                ->where('missions.tenant_id', $user->tenant_id)
+                ->where('missions.is_active', true)
+                ->where(function ($w) use ($c) {
+                    $w->where('missions.scope_type', Mission::SCOPE_GLOBAL)
+                      ->orWhere(function ($q) use ($c) {
+                          $q->where('missions.scope_type', Mission::SCOPE_CLASSROOM)
+                            ->where('missions.scope_id', $c->id);
+                      })
+                      ->orWhere(function ($q) use ($c) {
+                          $q->where('missions.scope_type', Mission::SCOPE_PROGRAM)
+                            ->whereIn('missions.scope_id', function ($sub) use ($c) {
+                                $sub->from((new Program)->getTable())
+                                    ->select('id')
+                                    ->where('classroom_id', $c->id);
+                            });
+                      });
+                })
+                ->where(function ($q) use ($allowedLevels) {
+                    $q->whereNull('missions.promotion_level')
+                      ->orWhereIn('missions.promotion_level', $allowedLevels);
+                })
+                ->pluck('id');
+
+        $total = $missionIds->count();
+
+        $done = $total > 0
+            ? UserMissionProgress::query()
+                ->where('user_id', $user->id)
+                ->whereIn('mission_id', $missionIds)
+                ->where('status', UserMissionProgress::STATUS_COMPLETED)
+                ->count()
+            : 0;
+
+            $progressByClass[$c->id] = [$done, $total];
         }
 
         return view('student.classrooms.index', [
-            'classrooms' => $classrooms,
-            'summaries'  => $summaries,
+            'classrooms'      => $classrooms,
+            'progressByClass' => $progressByClass,
         ]);
     }
 
-    /* =========================================================================
-     | SHOW: detail kelas → wali kelas, level saya (pivot), teman sekelas, misi
-     * ========================================================================= */
+    /**
+     * Detail kelas untuk siswa: program, misi (visible), progress, jadwal, level pivot.
+     */
     public function show(Request $request, Classroom $classroom)
-    {
-        $user = $request->user();
+{
+    $user = $request->user();
 
-        // Guard: student harus menjadi member classroom
-        abort_unless(
-            $classroom->users()->where('users.id', $user->id)->exists(),
-            403
-        );
+    // Tenant guard + policy (policy sudah izinkan anggota kelas)
+    abort_unless($classroom->tenant_id === $user->tenant_id, 404);
+    $this->authorize('view', $classroom);
 
-        // Muat wali kelas (homeroom)
-        $classroom->load(['homeroomTeacher:id,name,email,avatar_path']);
+    // Program pada kelas ini — filter by classroom AND student level
+    $programs = $classroom->programs()
+        ->select('id','classroom_id','title','level')
+        ->visibleTo($user)
+        ->orderByDesc('id')
+        ->get();
 
-        // Level siswa pada pivot classroom_user (jika ada kolom level di pivot)
-        $myLevel = null;
-        if ($this->hasTable('classroom_user') && $this->hasCol('classroom_user','level')) {
-            $pivotRow = DB::table('classroom_user')
-                ->where('classroom_id', $classroom->id)
-                ->where('user_id', $user->id)
-                ->when($this->hasCol('classroom_user','tenant_id'),
-                    fn($q) => $q->where('tenant_id', $user->tenant_id))
-                ->first();
-            $myLevel = $pivotRow->level ?? null;
-        }
+    // === FIX: jangan pakai visibleTo() di sini; filter eksplisit GLOBAL/CLASSROOM/PROGRAM ===
+    $missions = Mission::query()
+        ->select('missions.*') // pastikan FROM eksplisit
+        ->where('missions.tenant_id', $user->tenant_id)
+        ->where('missions.is_active', true)
+        ->where(function ($w) use ($classroom) {
+            // GLOBAL
+            $w->where('missions.scope_type', Mission::SCOPE_GLOBAL)
 
-        // Daftar teman sekelas (kecuali diri sendiri) — paginated
-        $classmates = User::query()
-            ->select('users.id','users.name','users.email','users.avatar_path')
-            ->where('users.tenant_id', $user->tenant_id)
-            ->whereHas('classrooms', fn ($q) => $q->where('classrooms.id', $classroom->id))
-            ->where('users.id', '!=', $user->id)
-            ->orderBy('users.name')
-            ->paginate(20, ['*'], 'cm_page')
-            ->withQueryString();
+              // CLASSROOM = kelas ini
+              ->orWhere(function ($q) use ($classroom) {
+                  $q->where('missions.scope_type', Mission::SCOPE_CLASSROOM)
+                    ->where('missions.scope_id', $classroom->id);
+              })
 
-        // Misi aktif pada scope classroom ini (+ progress user)
-        $missions = Mission::query()
-            ->where('scope_type', 'classroom')
-            ->where('scope_id', $classroom->id)
-            ->where('is_active', true)
-            ->when($this->hasCol('missions','tenant_id'),
-                fn($q) => $q->where('tenant_id', $user->tenant_id))
-            ->with([
-                'criteria:id,mission_id,type,config_json',
-                'rewards:id,mission_id,type,params_json',
-            ])
-            ->orderBy('id','desc')
-            ->paginate(12, ['*'], 'ms_page')
-            ->withQueryString();
+              // PROGRAM = milik kelas ini (pakai subquery agar FROM jelas)
+              ->orWhere(function ($q) use ($classroom) {
+                  $q->where('missions.scope_type', Mission::SCOPE_PROGRAM)
+                    ->whereIn('missions.scope_id', function ($sub) use ($classroom) {
+                        $sub->from((new Program)->getTable())
+                            ->select('id')
+                            ->where('classroom_id', $classroom->id);
+                    });
+              });
+        })
+        ->with([
+            'criteria:id,mission_id,type,config_json',
+            'rewards:id,mission_id,type,config_json',
+            'progresses' => fn($p) => $p->where('user_id', $user->id),
+        ])
+        ->orderByDesc('missions.id')
+        ->get();
 
-        // Progress user untuk misi-misi yang sedang ditampilkan
-        $progress = collect();
-        if ($missions->count() > 0) {
-            $missionIds = $missions->pluck('id')->all();
-            $progress = UserMissionProgress::query()
-                ->where('user_id', $user->id)
-                ->whereIn('mission_id', $missionIds)
-                ->get()
-                ->keyBy('mission_id');
-        }
+    // Progress: mission_id => record (default in_progress bila belum ada)
+    $progress = $missions->mapWithKeys(fn($m) => [
+        $m->id => $m->progresses->first()
+            ?? (object)['status' => UserMissionProgress::STATUS_IN_PROGRESS],
+    ]);
 
-        return view('student.classrooms.show', [
-            'classroom' => $classroom,
-            'homeroom'  => $classroom->homeroomTeacher,
-            'myLevel'   => $myLevel,
-            'classmates'=> $classmates,
-            'missions'  => $missions,
-            'progress'  => $progress,
-        ]);
-    }
+    // Jadwal terdekat — filter by classroom AND student level
+    $upcoming = $classroom->programs()
+        ->visibleTo($user)
+        ->with(['schedules' => fn($q) => $q->orderBy('start_time','asc')->limit(5)])
+        ->get();
+
+    // Level siswa pada pivot (untuk badge di hero)
+    $pivotLevel = optional(
+        $classroom->users()->where('users.id', $user->id)->first()
+    )->pivot->level;
+
+    // Filter missions by student's level: only show missions up to student's level
+    $studentLevel = $pivotLevel ? strtolower($pivotLevel) : 'basic';
+    $levelOrder = ['basic' => 0, 'intermediate' => 1, 'advance' => 2];
+    $studentLevelIdx = $levelOrder[$studentLevel] ?? 0;
+
+    $missions = $missions->filter(function ($m) use ($levelOrder, $studentLevelIdx) {
+        $missionLevel = $m->promotion_level ? strtolower($m->promotion_level) : 'basic';
+        $missionLevelIdx = $levelOrder[$missionLevel] ?? 0;
+        return $missionLevelIdx <= $studentLevelIdx;
+    })->values();
+
+    // Enriched mission cards (like missions index page)
+    $missionCards = $missions->map(function (Mission $m) use ($user, $progress) {
+        $p = $progress->get($m->id);
+        $status = $p->status ?? 'pending';
+        $done = $status === UserMissionProgress::STATUS_COMPLETED || $status === 'rewarded';
+
+        $scopeText = match ($m->scope_type) {
+            Mission::SCOPE_CLASSROOM => 'Kelas: '.($m->classroom->name ?? '#'.$m->scope_id),
+            Mission::SCOPE_PROGRAM   => 'Program: '.($m->program->title ?? '#'.$m->scope_id),
+            default => 'Berlaku Umum',
+        };
+
+        return (object)[
+            'id'         => $m->id,
+            'name'       => $m->name,
+            'desc'       => $m->description,
+            'level'      => $m->promotion_level,
+            'scope_text' => $scopeText,
+            'status'     => $status,
+            'completed'  => $done,
+            'rewards'    => $m->rewards->map(fn($r) => $r->displayText())->filter()->values(),
+        ];
+    })->values();
+
+    $criteriaProgress = app(MissionProgressService::class)->buildForMissions($user, $missions);
+
+    return view('student.classrooms.show', compact(
+        'classroom', 'programs', 'missions', 'progress', 'upcoming', 'pivotLevel', 'criteriaProgress', 'missionCards'
+    ));
+}
 }

@@ -1,257 +1,176 @@
 {{-- resources/views/teacher/assignments/create.blade.php --}}
 @extends('layouts.app')
 
-@section('title', 'Buat Tugas')
+@section('title', 'Buat Tugas Baru')
 
 @section('hero')
-<x-hero.conic
-    variant="cool"
-    density="soft"
-    position="top-left"
-    layout="split"
-    title="Buat Tugas"
-    subtitle="Definisikan tugas, atur tenggat, dan pilih program tujuan."
-    class="rounded-3xl"
->
-    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3 text-center">
-        <div class="p-2 sm:p-0">
-            <div class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">Form</div>
-            <div class="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300">Detail Tugas</div>
-        </div>
-        <div class="p-2 sm:p-0">
-            <div class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">Ringkas</div>
-            <div class="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300">Mudah Diisi</div>
-        </div>
-        <div class="col-span-2 sm:col-span-1">
-            @if (Route::has('teacher.assignments.index'))
-            <a href="{{ route('teacher.assignments.index') }}"
-               class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 rounded-full glass bg-white/70 dark:bg-slate-900/50 ring-1 ring-black/5 dark:ring-white/10 font-semibold text-slate-800 dark:text-slate-100 hover:bg-white/90 dark:hover:bg-slate-900 focus-ring transition">
-                Kembali
-            </a>
-            @endif
-        </div>
-    </div>
-</x-hero.conic>
+@php $ctx = request()->only(['classroom_id','student_id','program_id']); @endphp
+<div class="card-gamify overflow-hidden" variant="cool" density="soft" position="top-left" layout="split"
+ title="Buat Tugas Baru" subtitle="Lengkapi detail, tenggat, dan penugasan siswa." class="rounded-3xl">
+ @section('actions')
+ <div class="flex flex-wrap gap-2 justify-end">
+  @if(Route::has('teacher.assignments.index'))
+  <a href="{{ route('teacher.assignments.index', $ctx) }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white border-2 border-slate-200 text-slate-700 font-semibold hover:bg-slate-50 shadow-sm transition"><x-icon name="arrow-left" class="w-5 h-5"/> Kembali</a>
+  @endif
+ </div>
+ @endsection
+</div>
 @endsection
 
 @section('content')
-<div class="space-y-6">
+@php
+ $programOptions = $programOptions ?? $programs ?? [];
+ $queryProg = (string) request()->query('program_id', '');
+ $prefProgramId = old('program_id', $queryProg !== '' ? $queryProg : '');
+ $currentType = (string) old('type', 'multiple_choice');
+@endphp
 
-    {{-- Form --}}
-    <x-section.conic variant="default" density="soft" position="top-right" class="!p-0">
-        <form method="post" action="{{ route('teacher.assignments.store') }}" class="p-4 sm:p-6 space-y-6">
-            @csrf
+<div class="space-y-6 sm:space-y-8" x-data="createForm" x-init="initForm(window._createFormData)">
+<script>
+window._createFormData = {
+ programs: @json($programOptions),
+ prefProg: '{{ $prefProgramId }}',
+ initType: '{{ $currentType }}'
+};
+</script>
 
-            {{-- Grid 2 kolom di md+ --}}
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div class="card-soft rounded-3xl !p-0">
+ <div class="p-4 sm:p-6">
+  <form method="POST" action="{{ route('teacher.assignments.store') }}" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  @csrf
 
-                {{-- Judul --}}
-                <div class="space-y-1">
-                    <label for="title" class="text-[11px] sm:text-xs font-medium text-slate-700 dark:text-slate-200">
-                        Judul Tugas <span class="text-rose-600">*</span>
-                    </label>
-                    <input id="title" name="title" type="text" value="{{ old('title') }}"
-                           required
-                           class="w-full rounded-xl surface-soft ring-1 ring-slate-900/5 dark:ring-white/10 px-3 py-2.5
-                                  text-sm sm:text-base text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500
-                                  focus:outline-none focus:ring-2 focus:ring-brand-400">
-                    @error('title')
-                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
+  <div class="lg:col-span-2 space-y-4 sm:space-y-5">
+   <div>
+    <label class="block mb-1 text-sm font-semibold text-slate-700">Program <span class="text-rose-500">*</span></label>
+    <select name="program_id" required x-model="progId" @change="loadStudents()"
+     class="w-full rounded-2xl border-2 border-slate-200 px-3 py-2.5 text-sm text-slate-700 focus:border-violet-400 focus:ring-2 focus:ring-violet-100 transition">
+     <option value="">— Pilih Program —</option>
+     @foreach($programOptions as $id => $name)
+     <option value="{{ $id }}">{{ $name }}</option>
+     @endforeach
+    </select>
+    @error('program_id') <p class="mt-1 text-xs text-rose-500">{{ $message }}</p> @enderror
+   </div>
 
-                {{-- Program --}}
-                <div class="space-y-1">
-                    <label for="program_id" class="text-[11px] sm:text-xs font-medium text-slate-700 dark:text-slate-200">
-                        Program <span class="text-rose-600">*</span>
-                    </label>
-                    <select id="program_id" name="program_id" required
-                            class="w-full rounded-xl surface-soft ring-1 ring-slate-900/5 dark:ring-white/10 px-3 py-2.5
-                                   text-sm sm:text-base text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-400">
-                        <option value="">Pilih Program</option>
-                        @foreach(($programOptions ?? $programs ?? []) as $pid => $pname)
-                            <option value="{{ $pid }}" @selected(old('program_id') == $pid)>{{ $pname }}</option>
-                        @endforeach
-                    </select>
-                    @error('program_id')
-                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
+   <div>
+    <label class="block mb-1 text-sm font-semibold text-slate-700">Judul Tugas <span class="text-rose-500">*</span></label>
+    <input name="title" type="text" required autocomplete="off" value="{{ old('title') }}"
+     class="w-full rounded-2xl border-2 border-slate-200 px-3 py-2.5 text-sm text-slate-800 focus:border-violet-400 focus:ring-2 focus:ring-violet-100 transition"
+     placeholder="Cth: Ujian Tengah Semester Matematika">
+    @error('title') <p class="mt-1 text-xs text-rose-500">{{ $message }}</p> @enderror
+   </div>
 
-                {{-- Tipe Tugas --}}
-                <div class="space-y-1">
-                    <label for="type" class="text-[11px] sm:text-xs font-medium text-slate-700 dark:text-slate-200">
-                        Tipe Tugas <span class="text-rose-600">*</span>
-                    </label>
-                    @php
-                        $typeOptions = [
-                            'multiple_choice' => 'Pilihan Ganda',
-                            'true_false'      => 'Benar / Salah',
-                            'essay'           => 'Esai',
-                            'short_answer'    => 'Jawaban Singkat',
-                            'file_upload'     => 'Unggah Berkas',
-                        ];
-                    @endphp
-                    <select id="type" name="type" required
-                            class="w-full rounded-xl surface-soft ring-1 ring-slate-900/5 dark:ring-white/10 px-3 py-2.5
-                                   text-sm sm:text-base text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-400">
-                        @foreach($typeOptions as $val => $label)
-                            <option value="{{ $val }}" @selected(old('type') === $val)>{{ $label }}</option>
-                        @endforeach
-                    </select>
-                    @error('type')
-                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
+   <div>
+    <label class="block mb-1 text-sm font-semibold text-slate-700">Tipe Tugas <span class="text-rose-500">*</span></label>
+    <select name="type" required x-model="taskType"
+     class="w-full rounded-2xl border-2 border-slate-200 px-3 py-2.5 text-sm text-slate-700 focus:border-violet-400 focus:ring-2 focus:ring-violet-100 transition">
+     <option value="multiple_choice">Pilihan Ganda</option>
+     <option value="true_false">Benar / Salah</option>
+     <option value="short_answer">Jawaban Singkat</option>
+     <option value="essay">Esai</option>
+     <option value="file_upload">Unggah File</option>
+     <option value="matching">Menjodohkan</option>
+    </select>
+    @error('type') <p class="mt-1 text-xs text-rose-500">{{ $message }}</p> @enderror
+   </div>
 
-                {{-- Tenggat --}}
-                <div class="space-y-1">
-                    <label for="due_date" class="text-[11px] sm:text-xs font-medium text-slate-700 dark:text-slate-200">
-                        Tenggat <span class="text-rose-600">*</span>
-                    </label>
-                    <input
-                        id="due_date"
-                        name="due_date"
-                        type="text"                 {{-- <- was datetime-local --}}
-                        value="{{ old('due_date') }}"  {{-- JS akan normalisasi (support 'Y-m-d H:i' atau 'Y-m-d\TH:i') --}}
-                        required
-                        class="datetime-picker w-full rounded-xl surface-soft ring-1 ring-slate-900/5 dark:ring-white/10 px-3 py-2.5
-                            text-sm sm:text-base text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-400"
-                        placeholder="yyyy-mm-dd hh:mm"
-                    >
-                    @error('due_date')
-                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
-                    @enderror
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400">
-                        Format 24-jam (00:00–23:59), zona waktu: {{ config('app.timezone') }}.
-                    </p>
-                </div>
+   <div x-show="taskType==='essay'||taskType==='short_answer'" x-transition>
+    <div class="flex items-center gap-2 mb-2">
+     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold text-white bg-violet-500">🤖 Rubrik AI</span>
+     <span class="relative group cursor-help">
+      <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-100 text-amber-600 text-xs font-extrabold">!</span>
+      <span class="absolute bottom-full left-0 mb-2 w-72 p-3 bg-slate-800 text-white text-xs rounded-xl shadow-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 leading-relaxed">
+       ⚠️ <strong>AI hanya bisa menilai tipe <em>essay</em> & <em>short answer</em>.</strong><br><br>Tulis kriteria penilaian agar AI bisa memberi skor + feedback yang akurat. Guru tetap bisa mengubah nilai akhir.
+      </span>
+     </span>
+    </div>
+    <textarea name="rubric" rows="4"
+     placeholder="Cth: Nilai dari kelengkapan (40%), ketepatan konsep (30%), argumen (20%), tata bahasa (10%)."
+     class="w-full rounded-2xl border-2 border-slate-200 px-3 py-2.5 text-sm text-slate-800 focus:border-violet-400 focus:ring-2 focus:ring-violet-100 transition">{{ old('rubric') }}</textarea>
+    <p class="mt-1 text-[11px] text-slate-400">Rubrik ini dipakai AI saat menilai essay/short answer otomatis.</p>
+   </div>
 
-                {{-- Bobot --}}
-                <div class="space-y-1">
-                    <label for="points" class="text-[11px] sm:text-xs font-medium text-slate-700 dark:text-slate-200">
-                        Bobot Nilai (opsional)
-                    </label>
-                    <input id="points" name="points" type="number" min="0" step="1" value="{{ old('points') }}"
-                           class="w-full rounded-xl surface-soft ring-1 ring-slate-900/5 dark:ring-white/10 px-3 py-2.5
-                                  text-sm sm:text-base text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-400">
-                    @error('points')
-                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
+   <div>
+    <label class="block mb-1 text-sm font-semibold text-slate-700">Deskripsi / Instruksi</label>
+    <textarea name="description" rows="5"
+     class="w-full rounded-2xl border-2 border-slate-200 px-3 py-2.5 text-sm text-slate-800 focus:border-violet-400 focus:ring-2 focus:ring-violet-100 transition"
+     placeholder="Instruksi pengerjaan tugas...">{{ old('description') }}</textarea>
+    @error('description') <p class="mt-1 text-xs text-rose-500">{{ $message }}</p> @enderror
+   </div>
+  </div>
 
-                {{-- Status --}}
-                <div class="space-y-1">
-                    <label for="is_active" class="text-[11px] sm:text-xs font-medium text-slate-700 dark:text-slate-200">Status</label>
-                    <select id="is_active" name="is_active"
-                            class="w-full rounded-xl surface-soft ring-1 ring-slate-900/5 dark:ring-white/10 px-3 py-2.5
-                                   text-sm sm:text-base text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-400">
-                        <option value="1" @selected(old('is_active', '1') === '1')>Aktif</option>
-                        <option value="0" @selected(old('is_active') === '0')>Nonaktif</option>
-                    </select>
-                    @error('is_active')
-                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
+  <div class="space-y-4 sm:space-y-5">
+   <div>
+    <label class="block mb-1 text-sm font-semibold text-slate-700">Tenggat Waktu <span class="text-rose-500">*</span></label>
+    <input type="datetime-local" name="due_date" required value="{{ old('due_date') }}"
+     class="w-full rounded-2xl border-2 border-slate-200 px-3 py-2.5 text-sm text-slate-800 focus:border-violet-400 focus:ring-2 focus:ring-violet-100 transition">
+    @error('due_date') <p class="mt-1 text-xs text-rose-500">{{ $message }}</p> @enderror
+    <p class="mt-1 text-[11px] text-slate-400">Format 24-jam, zona: {{ config('app.timezone') }}.</p>
+   </div>
 
-            </div>{{-- /grid --}}
+   <div>
+    <div class="flex items-center justify-between mb-2">
+     <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold text-white bg-emerald-500">Tugaskan ke Siswa</span>
+     <span class="text-[11px] text-slate-400" x-text="'Terpilih: '+checkedCount"></span>
+    </div>
+    <div class="flex items-center justify-end gap-2 mb-2">
+     <button type="button" @click="selAll" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-emerald-700 bg-emerald-100 hover:bg-emerald-200 transition">Pilih Semua</button>
+     <button type="button" @click="selNone" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Hapus Semua</button>
+    </div>
+    <div class="rounded-2xl border-2 border-slate-100 bg-slate-50 p-2 max-h-60 overflow-y-auto">
+     <template x-if="loading"><div class="text-center text-xs text-slate-400 py-4">⏳ Memuat siswa...</div></template>
+     <template x-if="!loading && slist.length===0"><div class="text-center text-xs text-slate-400 py-4">👆 Pilih program terlebih dahulu.</div></template>
+     <div class="grid grid-cols-1 sm:grid-cols-2 gap-1">
+      <template x-for="s in slist" :key="s.id">
+       <label class="flex items-center gap-2 text-sm text-slate-700 hover:bg-white rounded-lg px-2 py-1 transition cursor-pointer">
+        <input type="checkbox" name="students[]" :value="s.id" x-model="s.checked" class="rounded border-slate-300 text-violet-600 focus:ring-violet-400">
+        <span class="truncate" x-text="s.name"></span>
+       </label>
+      </template>
+     </div>
+    </div>
+    <p class="text-[11px] text-slate-400 mt-1">Kosongkan centang = tugaskan ke <strong>semua siswa</strong>.</p>
+    @error('students') <p class="mt-1 text-xs text-rose-500">{{ $message }}</p> @enderror
+   </div>
 
-            {{-- Instruksi / Deskripsi (✅ tanpa bug teks) --}}
-            <div class="space-y-1">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs text-white bg-gradient-sunrise">
-                    <x-icon name="document-text" class="w-4 h-4 text-white" />
-                    Instruksi / Deskripsi
-                </div>
-                <textarea id="instructions" name="instructions" rows="6"
-                          class="w-full rounded-2xl surface-soft ring-1 ring-slate-900/5 dark:ring-white/10 px-3 py-2.5
-                                 text-sm sm:text-base text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-400"
-                          placeholder="Tulis instruksi atau deskripsi tugas di sini...">{{ old('instructions') }}</textarea>
-                @error('instructions')
-                    <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
-                @enderror
-            </div>
-
-            {{-- Tugaskan ke Siswa (Opsional) --}}
-            <div class="space-y-1">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs text-white bg-gradient-mint">
-                    <x-icon name="users" class="w-4 h-4 text-white" />
-                    Tugaskan ke Siswa (Opsional)
-                </div>
-
-                @php
-                    $map = ($studentsMap ?? ($students ?? collect()));
-                    $map = $map instanceof \Illuminate\Support\Collection ? $map : collect($map);
-                    $pre = collect(old('students', []))->map(fn($v) => (string) $v);
-                @endphp
-
-                @if($map->count())
-                <div class="flex justify-end gap-2 pb-2">
-                    <button type="button" id="select-all"
-                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-emerald-900 dark:text-emerald-100 bg-gradient-success-soft-26 shadow-sm focus-ring hover-lift">
-                        <x-icon name="check" class="w-3.5 h-3.5 text-black dark:text-black" />
-                        Pilih Semua
-                    </button>
-                    <button type="button" id="deselect-all"
-                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-900 dark:text-rose-100 bg-gradient-danger-soft-26 shadow-sm focus-ring hover-lift">
-                        <x-icon name="x" class="w-3.5 h-3.5" />
-                        Hapus Semua
-                    </button>
-                </div>
-                @endif
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-60 overflow-y-auto p-2 rounded-xl surface-soft ring-1 ring-slate-900/5 dark:ring-white/10">
-                    @forelse($map as $id => $name)
-                        <label class="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded-lg px-2 py-1 transition">
-                            <input type="checkbox"
-                                   name="students[]"
-                                   value="{{ $id }}"
-                                   @checked($pre->contains((string)$id))
-                                   class="rounded border-slate-300 text-brand-600 focus:ring-brand-500 dark:bg-slate-800 dark:border-slate-600">
-                            <span class="truncate">{{ $name }}</span>
-                        </label>
-                    @empty
-                        <div class="text-sm text-slate-500 dark:text-slate-400">(Belum ada siswa pada tenant ini)</div>
-                    @endforelse
-                </div>
-
-                <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1">
-                    Kosongkan semua untuk menugaskan ke <strong>semua siswa</strong> pada program ini.
-                </p>
-                @error('students')
-                    <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
-                @enderror
-            </div>
-
-            {{-- ACTIONS --}}
-            <div class="flex flex-col sm:flex-row gap-3 pt-2">
-                <button type="submit"
-                        class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-white font-semibold bg-gradient-brand hover-lift focus-ring transition">
-                    Simpan &amp; Lanjut ke Builder
-                </button>
-
-                @if (Route::has('teacher.assignments.index'))
-                <a href="{{ route('teacher.assignments.index') }}"
-                   class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl glass bg-white/70 dark:bg-slate-900/50 ring-1 ring-black/5 dark:ring-white/10
-                          text-slate-800 dark:text-slate-100 font-semibold hover:bg-white/90 dark:hover:bg-slate-900 focus-ring transition">
-                    Batal
-                </a>
-                @endif
-            </div>
-
-        </form>
-    </x-section.conic>
+   <button type="submit"
+    class="w-full inline-flex items-center justify-center px-5 py-3 rounded-2xl text-white font-bold shadow-md hover:shadow-lg transition"
+    style="background:linear-gradient(135deg,#A78BFA,#C3AED6)">✨ Buat Tugas</button>
+  </div>
+  </form>
+ </div>
+ </div>
 </div>
 @endsection
 
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', () => {
-    const allBtn  = document.getElementById('select-all');
-    const noneBtn = document.getElementById('deselect-all');
-    const getBoxes = () => document.querySelectorAll('input[name="students[]"]');
-
-    if (allBtn)  allBtn.addEventListener('click', () => getBoxes().forEach(cb => cb.checked = true));
-    if (noneBtn) noneBtn.addEventListener('click', () => getBoxes().forEach(cb => cb.checked = false));
+document.addEventListener('alpine:init',()=>{
+ Alpine.data('createForm',()=>({
+  initForm(d){
+   this.progId=d.prefProg||''; this.taskType=d.initType||'multiple_choice';
+   if(this.progId) this.loadStudents();
+  },
+  progId:'', taskType:'multiple_choice', slist:[], loading:false,
+  initForm(programs,prefProg,initType){
+   this.progId=prefProg||''; this.taskType=initType||'multiple_choice';
+   if(this.progId) this.loadStudents();
+  },
+  get checkedCount(){ return this.slist.filter(s=>s.checked).length; },
+  selAll(){ this.slist.forEach(s=>s.checked=true); },
+  selNone(){ this.slist.forEach(s=>s.checked=false); },
+  async loadStudents(){
+   if(!this.progId){ this.slist=[]; return; }
+   this.loading=true; this.slist=[];
+   try{
+    var url='{{ url("teacher/students/by-program") }}?program_id='+this.progId;
+    var r=await fetch(url,{headers:{'Accept':'application/json','X-Requested-With':'XMLHttpRequest'}});
+    if(r.ok){ var d=await r.json(); this.slist=Array.isArray(d.data)?d.data.map(function(s){return{id:String(s.id),name:s.name,checked:false}}):[]; }
+    else{ console.error('Student AJAX error: '+r.status); }
+   }catch(e){ console.error('Student fetch error:',e); }
+   finally{this.loading=false;}
+  }
+ }));
 });
 </script>
 @endpush
