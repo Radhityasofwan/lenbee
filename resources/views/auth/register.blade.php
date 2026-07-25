@@ -5,347 +5,805 @@
  <meta name="viewport" content="width=device-width, initial-scale=1">
  <title>Mulai Langganan — Lenbee LMS</title>
 
- {{-- Quicksand font --}}
  <link rel="preconnect" href="https://fonts.bunny.net">
- <link href="https://fonts.bunny.net/css?family=quicksand:500,600,700&display=swap" rel="stylesheet"/>
+ <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700,800&display=swap" rel="stylesheet"/>
 
  <style>
  /* ============================================================
-  LENBEE REGISTER — Zero-dependency, inline, system fonts
-  Tema Ceria Pendidikan Anak | Target: <1s load
+  LENBEE REGISTER — Redesigned Pricelist
   ============================================================ */
  *,::before,::after{box-sizing:border-box;margin:0;padding:0}
  html{scroll-behavior:smooth}
  body{
-  font-family:'Quicksand','Segoe UI',system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
-  color:#374151;background:#FFFBF5;line-height:1.7;
+  font-family:'Poppins','Segoe UI',system-ui,sans-serif;
+  color:#4A3728;background:#F5F0EA;line-height:1.6;
   -webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(circle,#e8ddd0 1px,transparent 1px);
+  background-size:32px 32px;
  }
  :root{
-  --coral:#FF6B6B;--coral-light:#FFE0E0;--sky:#4ECDC4;--sky-light:#D4F8F4;
-  --sun:#FFE66D;--sun-light:#FFF9D4;--mint:#A8E6CF;--mint-light:#E8F8F0;
-  --lavender:#C3AED6;--pink:#FF85A2;--white:#fff;
-  --text:#374151;--text-muted:#6B7280;
-  --radius:16px;--radius-lg:24px;--radius-xl:32px;
-  --shadow:0 4px 20px rgba(0,0,0,.06);
-  --shadow-lg:0 10px 40px rgba(0,0,0,.08);
+  --oak:#C4A882;--walnut:#A88B6A;
+  --grad-oak:linear-gradient(135deg,#C4A882,#A88B6A);
+  --text:#4A3728;--muted:#8B7355;
+  --white:#FEFCFA;
+  --shadow:0 4px 24px rgba(74,55,40,.07);
+  --shadow-lg:0 12px 48px rgba(74,55,40,.1);
+  --radius:20px;--radius-lg:28px;
  }
- .container{max-width:1100px;margin:0 auto;padding:0 20px}
- .text-center{text-align:center}
- .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
- /* ---------- NAV ---------- */
- .nav{position:sticky;top:0;z-index:50;background:rgba(254,249,240,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid rgba(0,0,0,.05)}
- .nav-inner{display:flex;align-items:center;justify-content:space-between;height:56px}
- .nav-brand{display:flex;align-items:center;gap:8px;text-decoration:none;font-weight:800;font-size:1.15rem;color:var(--text)}
- .nav-brand-icon{width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg,var(--coral),var(--pink));display:grid;place-items:center;font-size:1.1rem;color:#fff}
- .nav-links{display:flex;align-items:center;gap:16px}
- .nav-links a{text-decoration:none;font-size:.85rem;font-weight:600;color:var(--text-muted)}
- .nav-links a:hover{color:var(--coral)}
+ /* ─── NAV ─── */
+ .nav{position:sticky;top:0;z-index:50;background:rgba(248,243,236,.94);backdrop-filter:blur(10px);border-bottom:1px solid rgba(0,0,0,.05)}
+ .nav-inner{display:flex;align-items:center;justify-content:space-between;height:58px;max-width:1160px;margin:0 auto;padding:0 20px}
+ .nav-brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:1.15rem;color:var(--text)}
+ .nav-icon{width:36px;height:36px;border-radius:12px;background:var(--grad-oak);display:grid;place-items:center;font-size:1.1rem;color:#fff;flex-shrink:0}
+ .nav-links a{text-decoration:none;font-size:.85rem;font-weight:600;color:var(--muted);transition:color .2s}
+ .nav-links a:hover{color:var(--oak)}
 
- /* ---------- PRICING ---------- */
- .pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:28px 0 40px}
- .price-card{background:var(--white);border-radius:var(--radius-xl);padding:24px 20px;box-shadow:var(--shadow);text-align:center;transition:transform .2s,box-shadow .2s;position:relative;cursor:pointer;border:2px solid transparent}
- .price-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
- .price-card.selected{border-color:var(--coral);box-shadow:0 0 25px rgba(255,107,107,.15)}
- .price-card.popular{border-color:var(--coral);box-shadow:0 0 25px rgba(255,107,107,.15);transform:scale(1.03)}
- .price-card.popular:hover{transform:scale(1.03) translateY(-4px)}
- .price-badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);padding:3px 16px;border-radius:50px;font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px;background:linear-gradient(135deg,var(--coral),var(--pink));color:#fff;white-space:nowrap}
- .price-name{font-weight:800;font-size:1.1rem;margin-bottom:2px}
- .price-desc{font-size:.78rem;color:var(--text-muted);margin-bottom:14px}
- .price-amount{font-size:2rem;font-weight:900;margin-bottom:14px}
- .price-amount small{font-size:.75rem;font-weight:500;color:var(--text-muted)}
- .price-features{list-style:none;text-align:left;margin-bottom:16px}
- .price-features li{padding:4px 0;font-size:.82rem;color:var(--text-muted);display:flex;align-items:flex-start;gap:6px}
- .price-features li::before{content:'✓';color:var(--sky);font-weight:800;flex-shrink:0}
+ /* ─── LAYOUT WRAPPER ─── */
+ .wrap{max-width:1160px;margin:0 auto;padding:0 16px}
+ @media(min-width:640px){.wrap{padding:0 24px}}
 
- /* ---------- FORM ---------- */
- .form-section{padding-bottom:48px}
- .form-panel{background:var(--white);border-radius:var(--radius-xl);padding:28px 24px;box-shadow:var(--shadow-lg);position:relative;overflow:hidden;max-width:700px;margin:0 auto}
- .form-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--coral),var(--pink),var(--sky),var(--mint))}
- .form-panel h2{font-size:1.3rem;font-weight:900;margin-bottom:4px}
- .form-panel .sub{font-size:.88rem;color:var(--text-muted);margin-bottom:20px}
+ /* ─── SECTION HEADER ─── */
+ .sec-head{text-align:center;padding:40px 0 0}
+ .sec-head h1{font-size:clamp(1.5rem,4vw,2rem);font-weight:800;letter-spacing:-.5px;margin-bottom:8px;color:var(--text)}
+ .sec-head h1 span{background:linear-gradient(135deg,#C4A882,#A88B6A);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+ .sec-head p{color:var(--muted);font-size:.95rem;font-weight:500;max-width:500px;margin:0 auto 28px}
+
+ /* ─── DURATION SWITCHER ─── */
+ .dur-wrap{display:flex;justify-content:center;margin-bottom:36px}
+ .dur-tabs{display:inline-flex;background:#EDE6DC;border-radius:50px;padding:5px;gap:4px;flex-wrap:wrap;justify-content:center}
+ .dur-tab{padding:8px 14px;border-radius:50px;border:none;font-family:inherit;font-size:.78rem;font-weight:700;cursor:pointer;transition:all .22s ease;color:var(--muted);background:transparent;line-height:1.3;text-align:center;white-space:nowrap}
+ .dur-tab .save-hint{display:block;font-size:.65rem;font-weight:600;opacity:.75;margin-top:1px}
+ .dur-tab.active{background:var(--white);color:var(--text);box-shadow:0 2px 10px rgba(74,55,40,.12)}
+ .dur-tab.active .save-hint{color:#16A34A;opacity:1}
+ @media(max-width:480px){.dur-tab{padding:7px 10px;font-size:.72rem}.dur-tab .save-hint{display:none}}
+
+ /* ─── PRICING GRID ─── */
+ .pricing-grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:16px;
+  margin-bottom:20px;
+ }
+ @media(min-width:580px){.pricing-grid{grid-template-columns:1fr 1fr;gap:18px}}
+ @media(min-width:1024px){.pricing-grid{grid-template-columns:repeat(4,1fr);gap:20px;align-items:start}}
+
+ /* ─── PRICE CARD ─── */
+ .pc{
+  --clr:#F97316;--clr-bg:#FFF7ED;--clr-lite:#FED7AA;--clr-mid:#FB923C;
+  background:var(--white);
+  border-radius:var(--radius-lg);
+  border:2px solid #EDE6DC;
+  box-shadow:var(--shadow);
+  transition:transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+  cursor:pointer;
+  position:relative;
+  overflow:hidden;
+  display:flex;flex-direction:column;
+ }
+ .pc:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg);border-color:var(--clr-lite)}
+ .pc.selected{border-color:var(--clr);box-shadow:0 0 0 4px color-mix(in srgb,var(--clr) 12%,transparent),var(--shadow-lg)}
+ .pc.pc--popular{
+  border-color:var(--clr);
+  border-width:2.5px;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--clr) 15%,transparent),var(--shadow-lg);
+ }
+ @media(min-width:1024px){.pc.pc--popular{transform:scale(1.025)}.pc.pc--popular:hover{transform:scale(1.025) translateY(-5px)}}
+
+ /* Popular ribbon */
+ .pc-ribbon{
+  position:absolute;top:0;right:0;
+  background:var(--clr);color:#fff;
+  font-size:.62rem;font-weight:800;letter-spacing:.6px;text-transform:uppercase;
+  padding:5px 14px 5px 18px;
+  border-bottom-left-radius:14px;
+  line-height:1.2;text-align:center;
+ }
+
+ /* Card header */
+ .pc-head{
+  background:var(--clr-bg);
+  padding:20px 20px 16px;
+  border-bottom:1.5px solid var(--clr-lite);
+  display:flex;align-items:center;gap:14px;
+ }
+ .pc-emoji{
+  width:48px;height:48px;flex-shrink:0;
+  background:var(--white);border-radius:14px;
+  display:grid;place-items:center;
+  font-size:1.5rem;
+  box-shadow:0 2px 8px rgba(0,0,0,.06);
+ }
+ .pc-tag{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.7px;color:var(--clr);margin-bottom:1px}
+ .pc-name{font-size:1.1rem;font-weight:800;color:var(--text);letter-spacing:-.2px}
+ .pc-desc{font-size:.75rem;color:var(--muted);font-weight:500;margin-top:1px}
+
+ /* Target user strip */
+ .pc-target{
+  padding:9px 20px;
+  background:var(--clr-bg);
+  font-size:.75rem;font-weight:600;color:var(--muted);
+  border-bottom:1.5px dashed var(--clr-lite);
+  display:flex;align-items:center;gap:6px;
+ }
+ .pc-target-dot{width:6px;height:6px;border-radius:50%;background:var(--clr);flex-shrink:0}
+
+ /* Pricing block */
+ .pc-price-block{padding:20px 20px 14px;flex:1}
+
+ /* Strikethrough original price */
+ .pc-orig{
+  font-size:.82rem;font-weight:600;
+  color:#B0A090;text-decoration:line-through;
+  min-height:1.4em;margin-bottom:4px;
+  display:flex;align-items:center;gap:6px;
+ }
+ .pc-orig-label{font-size:.68rem;font-weight:500;text-decoration:none;color:#B0A090;font-style:italic}
+
+ /* Main price */
+ .pc-main{display:flex;align-items:flex-end;gap:4px;margin-bottom:4px;line-height:1}
+ .pc-amount{font-size:clamp(1.6rem,4vw,2rem);font-weight:900;color:var(--text);letter-spacing:-1px}
+ .pc-unit{font-size:.8rem;font-weight:600;color:var(--muted);padding-bottom:4px}
+
+ /* Period note */
+ .pc-period{font-size:.73rem;color:var(--muted);font-weight:500;margin-bottom:12px}
+ .pc-period strong{color:var(--text);font-weight:700}
+
+ /* Savings pill */
+ .pc-savings{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--clr-bg);
+  border:1.5px solid var(--clr-lite);
+  border-radius:50px;
+  padding:5px 12px;
+  font-size:.73rem;font-weight:800;color:var(--clr);
+  margin-bottom:16px;
+  transition:all .2s;
+ }
+ .pc-savings-pct{
+  background:var(--clr);color:#fff;
+  border-radius:50px;padding:1px 8px;
+  font-size:.65rem;font-weight:800;
+ }
+ .pc-no-savings{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:.72rem;color:var(--muted);font-weight:500;margin-bottom:16px;
+ }
+
+ /* Feature list */
+ .pc-feats{list-style:none;margin-bottom:18px;display:flex;flex-direction:column;gap:7px}
+ .pc-feats li{
+  display:flex;align-items:flex-start;gap:9px;
+  font-size:.82rem;color:#5A4535;font-weight:500;line-height:1.45;
+ }
+ .pc-check{
+  width:18px;height:18px;flex-shrink:0;margin-top:1px;
+  border-radius:50%;background:var(--clr);
+  display:grid;place-items:center;
+ }
+ .pc-check svg{width:10px;height:10px;stroke:#fff;stroke-width:2.5;fill:none}
+
+ /* CTA button */
+ .pc-cta{
+  display:block;width:100%;
+  padding:12px 16px;
+  border:none;border-radius:14px;
+  background:var(--clr);color:#fff;
+  font-family:inherit;font-size:.88rem;font-weight:700;
+  cursor:pointer;transition:all .2s ease;
+  letter-spacing:-.1px;
+  margin-top:auto;
+ }
+ .pc-cta:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 4px 16px rgba(0,0,0,.15)}
+ .pc-cta:active{transform:translateY(0)}
+
+ /* ─── TRUST BAR ─── */
+ .trust-bar{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:8px 24px;
+  padding:20px 0 36px;
+  border-top:1.5px dashed #E0D5C8;
+  margin-top:8px;
+ }
+ .trust-item{display:flex;align-items:center;gap:7px;font-size:.78rem;font-weight:600;color:var(--muted)}
+ .trust-item-icon{font-size:1rem}
+
+ /* ─── FORM SECTION ─── */
+ .form-section{padding:0 0 56px}
+ .form-panel{
+  background:var(--white);border-radius:var(--radius-lg);
+  padding:28px 20px;box-shadow:var(--shadow-lg);
+  position:relative;overflow:hidden;
+  max-width:700px;margin:0 auto;
+ }
+ .form-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:var(--grad-oak)}
+ .form-panel h2{font-size:1.25rem;font-weight:800;margin-bottom:4px;color:var(--text)}
+ .form-panel .sub{font-size:.85rem;color:var(--muted);margin-bottom:22px;font-weight:500}
  .form-row{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:14px}
- .form-group label{display:block;font-size:.82rem;font-weight:700;margin-bottom:4px;color:var(--text)}
- .form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 14px;border:1.5px solid #e5e7eb;border-radius:12px;font-size:.9rem;font-family:inherit;color:var(--text);background:#f9fafb;outline:none;transition:border-color .2s,box-shadow .2s}
- .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--coral);box-shadow:0 0 0 3px rgba(255,107,107,.1);background:var(--white)}
- .form-group textarea{resize:vertical;min-height:80px}
- .form-group .hint{font-size:.75rem;color:var(--text-muted);margin-top:3px}
- .highlight-box{display:grid;grid-template-columns:1fr;gap:12px;padding:16px;border-radius:var(--radius);background:#fef9f0;border:1px dashed #e5d5c0;margin-bottom:14px}
- .price-preview{background:linear-gradient(135deg,#f0fdf4,#fefce8);border:2px solid #d1fae5;border-radius:14px;padding:12px 16px;font-weight:800;text-align:center;font-size:1.2rem;color:#374151;transition:all .2s}
- .btn-submit{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--coral),var(--pink));color:#fff;font-weight:700;font-size:1rem;cursor:pointer;transition:transform .2s,box-shadow .2s;font-family:inherit}
- .btn-submit:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(255,107,107,.35)}
- .form-footer{text-align:center;margin-top:16px;font-size:.85rem;color:var(--text-muted)}
- .form-footer a{color:var(--coral);text-decoration:none;font-weight:700}
- .form-footer a:hover{text-decoration:underline}
+ .fg label{display:block;font-size:.8rem;font-weight:700;margin-bottom:5px;color:var(--text)}
+ .fg input,.fg select,.fg textarea{
+  width:100%;padding:11px 14px;
+  border:1.5px solid #E8DFD0;border-radius:13px;
+  font-size:.9rem;font-family:inherit;color:var(--text);
+  background:#F8F3EC;outline:none;
+  transition:border-color .2s,box-shadow .2s;
+ }
+ .fg input:focus,.fg select:focus,.fg textarea:focus{
+  border-color:var(--oak);box-shadow:0 0 0 3px rgba(196,168,130,.12);background:var(--white);
+ }
+ .fg textarea{resize:vertical;min-height:80px}
+ .fg .hint{font-size:.73rem;color:var(--muted);margin-top:3px}
+ .pkg-dur-box{
+  display:grid;grid-template-columns:1fr;gap:12px;
+  padding:16px;border-radius:16px;
+  background:#F5F0EA;border:1.5px dashed #D4C4B0;margin-bottom:14px;
+ }
 
- /* ---------- BG SHAPES ---------- */
- .bg-shapes{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
- .bg-shape{position:absolute;border-radius:50%;opacity:.1}
- .bs-1{width:300px;height:300px;background:var(--coral);top:-80px;right:-60px}
- .bs-2{width:250px;height:250px;background:var(--sky);bottom:-70px;left:-60px}
- .bs-3{width:180px;height:180px;background:var(--sun);top:60%;left:50%}
+ /* Estimasi preview */
+ .price-preview{
+  background:#F0EAE0;border:2px solid #D4C4B0;border-radius:13px;
+  padding:12px 14px;font-weight:800;text-align:center;
+  font-size:1.15rem;color:var(--text);transition:all .2s;
+  min-height:50px;display:grid;place-items:center;
+ }
 
- @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
- .reveal{opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s ease}
+ /* Breakdown card */
+ .pbd{border-radius:16px;overflow:hidden;border:2px solid #BBF7D0;background:#FAFFFE;box-shadow:0 2px 12px rgba(22,163,74,.07);margin-bottom:16px}
+ .pbd-head{background:linear-gradient(135deg,#4A3728,#6B5548);color:#fff;padding:11px 16px;font-size:.78rem;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}
+ .pbd-head span{opacity:.75;font-weight:500}
+ .pbd-rows{padding:12px 16px 10px;display:flex;flex-direction:column;gap:0}
+ .pbd-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:.82rem;color:#6B5B4A;font-weight:500;border-bottom:1px dashed #EDE6DC}
+ .pbd-row:last-child{border-bottom:none;font-weight:800;font-size:.88rem;color:var(--text);padding-top:8px}
+ .pbd-strike{text-decoration:line-through;color:#B0A090}
+ .pbd-save{
+  background:linear-gradient(135deg,#DCFCE7,#F0FFF4);
+  border-top:2px solid #BBF7D0;padding:12px 16px;
+  display:flex;align-items:center;gap:10px;
+ }
+ .pbd-save-icon{font-size:1.5rem;flex-shrink:0}
+ .pbd-save-lbl{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#16A34A;opacity:.8}
+ .pbd-save-amt{font-size:1.15rem;font-weight:900;color:#16A34A;letter-spacing:-.5px;line-height:1.2}
+ .pbd-save-pill{background:#16A34A;color:#fff;border-radius:50px;padding:4px 14px;font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;flex-shrink:0;margin-left:auto}
+ .pbd-nodiscount{padding:10px 16px;background:#FFF8F0;border-top:1px solid #F0E0CC;font-size:.78rem;color:#8B7355;font-weight:500;text-align:center}
+
+ /* Submit */
+ .btn-submit{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;padding:14px 20px;border:none;border-radius:14px;
+  background:var(--grad-oak);color:#fff;
+  font-family:inherit;font-size:.95rem;font-weight:700;
+  cursor:pointer;transition:transform .2s,box-shadow .2s;
+ }
+ .btn-submit:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(196,168,130,.35)}
+ .form-footer{text-align:center;margin-top:16px;font-size:.84rem;color:var(--muted)}
+ .form-footer a{color:var(--oak);text-decoration:none;font-weight:700}
+
+ /* ─── BG DECO ─── */
+ .bg-deco{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+ .bg-blob{position:absolute;border-radius:50%;opacity:.06}
+ .bb1{width:360px;height:360px;background:#C4A882;top:-100px;right:-80px}
+ .bb2{width:280px;height:280px;background:#D4B89A;bottom:-80px;left:-70px}
+
+ /* ─── REVEAL ANIMATION ─── */
+ .reveal{opacity:0;transform:translateY(18px);transition:opacity .5s ease,transform .5s ease}
  .reveal.visible{opacity:1;transform:translateY(0)}
 
  @media(min-width:500px){
   .form-row{grid-template-columns:1fr 1fr}
-  .highlight-box{grid-template-columns:1fr 1fr 1fr}
+  .pkg-dur-box{grid-template-columns:1fr 1fr}
   .form-panel{padding:32px 28px}
  }
- @media(min-width:768px){
-  .form-panel{padding:36px 32px}
- }
- @media(prefers-reduced-motion:reduce){
-  *{animation-duration:.01ms!important;transition-duration:.01ms!important}
- }
+ @media(min-width:768px){.form-panel{padding:36px 32px}}
  </style>
 </head>
 <body>
 
-{{-- BG --}}
-<div class="bg-shapes">
- <div class="bg-shape bs-1"></div>
- <div class="bg-shape bs-2"></div>
- <div class="bg-shape bs-3"></div>
-</div>
+<div class="bg-deco"><div class="bg-blob bb1"></div><div class="bg-blob bb2"></div></div>
 
 {{-- NAV --}}
 <nav class="nav">
- <div class="container nav-inner">
- <a href="/" class="nav-brand">
-  <span class="nav-brand-icon">🐝</span>Lenbee
- </a>
- <div class="nav-links">
-  <a href="/">← Beranda</a>
- </div>
+ <div class="nav-inner">
+  <a href="/" class="nav-brand">
+   <span class="nav-icon">🐝</span>Lenbee
+  </a>
+  <div class="nav-links"><a href="/">← Beranda</a></div>
  </div>
 </nav>
 
-{{-- PRICING — Clean, Trusted, Direct --}}
-<section class="container text-center" style="padding-top:24px">
- <h2 style="font-size:1.6rem;font-weight:800;margin-bottom:4px;letter-spacing:-.3px">Pilih Paket Langganan</h2>
- <p style="color:var(--text-muted);margin-bottom:24px;font-size:.92rem;font-weight:500">Mulai dari <strong style="color:var(--coral)">Rp 35rb/bulan</strong>. Klik paket, isi form, dan tim kami siapkan LMS Anda.</p>
+{{-- DATA --}}
+@php
+$pricing = [
+ 'D' => [
+  'name'    => 'Paket D',
+  'tag'     => 'Basic',
+  'desc'    => 'Perorangan & Individual',
+  'target'  => 'Guru privat & tutor mandiri',
+  'emoji'   => '📚',
+  'clr'     => '#F97316',
+  'clr_bg'  => '#FFF7ED',
+  'clr_lite'=> '#FED7AA',
+  'popular' => false,
+  'badge'   => null,
+  'm1' => 35000, 'm3' => 90000, 'm6' => 162000, 'm12' => 250000,
+  'features'=> ['1 Akun Teacher','Student Tak Terbatas','Materi & Tugas Dasar','Penilaian Otomatis'],
+ ],
+ 'C' => [
+  'name'    => 'Paket C',
+  'tag'     => 'Privat',
+  'desc'    => 'Les Privat & Tutor Aktif',
+  'target'  => 'Tutor dengan banyak murid',
+  'emoji'   => '⭐',
+  'clr'     => '#7C3AED',
+  'clr_bg'  => '#F5F3FF',
+  'clr_lite'=> '#DDD6FE',
+  'popular' => true,
+  'badge'   => 'Paling Populer',
+  'm1' => 50000, 'm3' => 135000, 'm6' => 240000, 'm12' => 350000,
+  'features'=> ['Semua Paket D','Akun Parent (Ortu)','Sertifikat Otomatis','Gamifikasi Misi'],
+ ],
+ 'B' => [
+  'name'    => 'Paket B',
+  'tag'     => 'Lembaga',
+  'desc'    => 'Kursus & Bimbel',
+  'target'  => 'Lembaga kursus & bimbel',
+  'emoji'   => '🏫',
+  'clr'     => '#1D4ED8',
+  'clr_bg'  => '#EFF6FF',
+  'clr_lite'=> '#BFDBFE',
+  'popular' => false,
+  'badge'   => null,
+  'm1' => 90000, 'm3' => 243000, 'm6' => 432000, 'm12' => 699000,
+  'features'=> ['Semua Paket C','Akun Owner/Admin','Multi Guru','Sistem Invoice'],
+ ],
+ 'A' => [
+  'name'    => 'Paket A',
+  'tag'     => 'Sekolah',
+  'desc'    => 'Yayasan & Sekolah Formal',
+  'target'  => 'Sekolah & yayasan besar',
+  'emoji'   => '🏛️',
+  'clr'     => '#059669',
+  'clr_bg'  => '#ECFDF5',
+  'clr_lite'=> '#A7F3D0',
+  'popular' => false,
+  'badge'   => null,
+  'm1' => 140000, 'm3' => 378000, 'm6' => 672000, 'm12' => 1199999,
+  'features'=> ['Semua Paket B','Multi-Tenant','Dashboard Super Admin','Laporan Lintas Cabang'],
+ ],
+];
+@endphp
 
- @php
- $pricing = [
-  'D'=>['name'=>'Paket D','desc'=>'Basic Individual','m1'=>35000,'m3'=>90000,'m6'=>162000,'m12'=>250000,'badge'=>'HEMAT','popular'=>false,'features'=>['1 Akun Teacher','Student Tak Terbatas','Materi & Tugas Dasar','Penilaian Otomatis']],
-  'C'=>['name'=>'Paket C','desc'=>'Perorangan / Les Privat','m1'=>50000,'m3'=>135000,'m6'=>240000,'m12'=>350000,'badge'=>'FAVORIT','popular'=>true,'features'=>['Semua Paket D','Akun Parent (Ortu)','Sertifikat Otomatis','Gamifikasi Misi']],
-  'B'=>['name'=>'Paket B','desc'=>'Lembaga / Kursus','m1'=>90000,'m3'=>243000,'m6'=>432000,'m12'=>699000,'badge'=>'POPULER','popular'=>false,'features'=>['Semua Paket C','Akun Owner/Admin','Multi Guru','Sistem Invoice']],
-  'A'=>['name'=>'Paket A','desc'=>'Sekolah / Yayasan','m1'=>140000,'m3'=>378000,'m6'=>672000,'m12'=>1199999,'badge'=>'TERLENGKAP','popular'=>false,'features'=>['Semua Paket B','Multi-Tenant','Dashboard Super Admin','Laporan Lintas Cabang']],
- ];
- @endphp
+{{-- ===== PRICING SECTION ===== --}}
+<section class="wrap">
 
+ {{-- Header --}}
+ <div class="sec-head">
+  <h1>Pilih Paket <span>yang Tepat</span> untuk Anda</h1>
+  <p>Semakin panjang langganan, semakin besar hemat yang Anda dapatkan. Klik paket untuk lanjut ke formulir.</p>
+ </div>
+
+ {{-- Duration Switcher --}}
+ <div class="dur-wrap">
+  <div class="dur-tabs" role="tablist" aria-label="Pilih Durasi">
+   <button class="dur-tab" role="tab" data-dur="m1" onclick="switchDur('m1')">
+    1 Bulan
+    <span class="save-hint">Harga normal</span>
+   </button>
+   <button class="dur-tab" role="tab" data-dur="m3" onclick="switchDur('m3')">
+    3 Bulan
+    <span class="save-hint">Hemat s/d 14%</span>
+   </button>
+   <button class="dur-tab" role="tab" data-dur="m6" onclick="switchDur('m6')">
+    6 Bulan
+    <span class="save-hint">Hemat s/d 23%</span>
+   </button>
+   <button class="dur-tab active" role="tab" data-dur="m12" onclick="switchDur('m12')">
+    12 Bulan 🔥
+    <span class="save-hint">Hemat s/d 42%</span>
+   </button>
+  </div>
+ </div>
+
+ {{-- Cards --}}
  <div class="pricing-grid">
- @foreach($pricing as $key => $p)
- <div class="price-card reveal {{ $p['popular'] ? 'popular' : '' }}" id="pcard-{{ $key }}" onclick="selectPkg('{{ $key }}')">
-  @if($p['popular'])<span class="price-badge">{{ $p['badge'] }}</span>@endif
-  <div class="price-name">{{ $p['name'] }}</div>
-  <div class="price-desc">{{ $p['desc'] }}</div>
-  <div class="price-amount">Rp {{ number_format(round($p['m12']/12),0,',','.') }}<small>/bln</small></div>
-  <ul class="price-features">@foreach($p['features'] as $f)<li>{{ $f }}</li>@endforeach</ul>
-  <div style="font-size:.7rem;color:#cbd5e1;font-weight:700;margin-top:4px">👆 Klik untuk pilih</div>
+  @foreach($pricing as $key => $p)
+  @php
+   $perMo12  = round($p['m12'] / 12);
+   $origPerMo= $p['m1'];
+   $orig12   = $p['m1'] * 12;
+   $saved12  = $orig12 - $p['m12'];
+   $pct12    = round($saved12 / $orig12 * 100);
+  @endphp
+  <div class="pc {{ $p['popular'] ? 'pc--popular' : '' }} reveal"
+       id="pcard-{{ $key }}"
+       role="button" tabindex="0"
+       aria-label="Pilih {{ $p['name'] }}"
+       style="--clr:{{ $p['clr'] }};--clr-bg:{{ $p['clr_bg'] }};--clr-lite:{{ $p['clr_lite'] }}"
+       onclick="selectPkg('{{ $key }}')"
+       onkeydown="if(event.key==='Enter'||event.key===' ')selectPkg('{{ $key }}')">
+
+   {{-- Popular ribbon --}}
+   @if($p['popular'])
+   <div class="pc-ribbon">⭐ {{ $p['badge'] }}</div>
+   @endif
+
+   {{-- Header --}}
+   <div class="pc-head">
+    <div class="pc-emoji">{{ $p['emoji'] }}</div>
+    <div>
+     <div class="pc-tag">{{ $p['tag'] }}</div>
+     <div class="pc-name">{{ $p['name'] }}</div>
+     <div class="pc-desc">{{ $p['desc'] }}</div>
+    </div>
+   </div>
+
+   {{-- Target user --}}
+   <div class="pc-target">
+    <span class="pc-target-dot"></span>
+    {{ $p['target'] }}
+   </div>
+
+   {{-- Pricing block --}}
+   <div class="pc-price-block">
+
+    {{-- Strikethrough --}}
+    <div class="pc-orig" id="pc-orig-{{ $key }}">
+     Rp {{ number_format($origPerMo, 0, ',', '.') }}/bln
+     <span class="pc-orig-label">(harga normal)</span>
+    </div>
+
+    {{-- Main price --}}
+    <div class="pc-main">
+     <span class="pc-amount" id="pc-amount-{{ $key }}">
+      Rp {{ number_format($perMo12, 0, ',', '.') }}
+     </span>
+     <span class="pc-unit">/bln</span>
+    </div>
+
+    {{-- Period note --}}
+    <div class="pc-period" id="pc-period-{{ $key }}">
+     Total tahunan <strong>Rp {{ number_format($p['m12'], 0, ',', '.') }}</strong>
+    </div>
+
+    {{-- Savings pill --}}
+    <div id="pc-savings-wrap-{{ $key }}">
+     <div class="pc-savings">
+      🎉 Hemat Rp {{ number_format($saved12, 0, ',', '.') }}
+      <span class="pc-savings-pct">{{ $pct12 }}% OFF</span>
+     </div>
+    </div>
+
+    {{-- Features --}}
+    <ul class="pc-feats">
+     @foreach($p['features'] as $f)
+     <li>
+      <span class="pc-check">
+       <svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg>
+      </span>
+      {{ $f }}
+     </li>
+     @endforeach
+    </ul>
+
+    {{-- CTA --}}
+    <button class="pc-cta" type="button">
+     Pilih {{ $p['name'] }} →
+    </button>
+
+   </div>{{-- /pc-price-block --}}
+  </div>{{-- /pc --}}
+  @endforeach
+ </div>{{-- /pricing-grid --}}
+
+ {{-- Trust signals --}}
+ <div class="trust-bar">
+  <div class="trust-item"><span class="trust-item-icon">⚡</span> Setup dalam 1 hari kerja</div>
+  <div class="trust-item"><span class="trust-item-icon">💬</span> Support via WhatsApp</div>
+  <div class="trust-item"><span class="trust-item-icon">🔓</span> Tanpa kontrak jangka panjang</div>
+  <div class="trust-item"><span class="trust-item-icon">🛡️</span> Data siswa aman & terisolasi</div>
+  <div class="trust-item"><span class="trust-item-icon">🎓</span> Migrasi data dibantu tim kami</div>
  </div>
- @endforeach
- </div>
+
 </section>
 
-{{-- FORM --}}
-<section class="form-section container" id="form-section">
+{{-- ===== FORM ===== --}}
+<section class="form-section wrap" id="form-section">
  <div class="form-panel reveal">
- <h2>📋 Formulir Pendaftaran</h2>
- <p class="sub">Isi data Anda. Tim kami akan menghubungi via WhatsApp untuk konfirmasi dan aktivasi akun.</p>
+  <h2>📋 Formulir Pendaftaran</h2>
+  <p class="sub">Isi data Anda — tim kami akan menghubungi via WhatsApp untuk konfirmasi &amp; aktivasi akun.</p>
 
- <form id="reg-form" onsubmit="return handleSubmit(event)">
-  <div class="form-row">
-  <div class="form-group">
-   <label for="name">Nama Lengkap (Owner/PIC)</label>
-   <input type="text" id="name" name="name" required placeholder="Nama Anda">
-  </div>
-  <div class="form-group">
-   <label for="org">Nama Instansi / E-Course</label>
-   <input type="text" id="org" name="org" required placeholder="Merek atau lembaga Anda">
-  </div>
-  </div>
+  <form id="reg-form" onsubmit="return handleSubmit(event)">
 
-  <div class="form-row">
-  <div class="form-group">
-   <label for="email">Email Aktif</label>
-   <input type="email" id="email" name="email" required placeholder="email@contoh.com">
-  </div>
-  <div class="form-group">
-   <label for="whatsapp">No. WhatsApp</label>
-   <input type="tel" id="whatsapp" name="whatsapp" required placeholder="62812xxxx">
-   <p class="hint">Awali dengan 62 (tanpa 0 atau +).</p>
-  </div>
-  </div>
+   <div class="form-row">
+    <div class="fg">
+     <label for="name">Nama Lengkap (Owner/PIC)</label>
+     <input type="text" id="name" name="name" required placeholder="Nama Anda">
+    </div>
+    <div class="fg">
+     <label for="org">Nama Instansi / E-Course</label>
+     <input type="text" id="org" name="org" required placeholder="Merek atau lembaga Anda">
+    </div>
+   </div>
 
-  <div class="highlight-box">
-  <div class="form-group">
-   <label for="package">Pilih Paket</label>
-   <select id="package" name="package" required onchange="updatePrice()">
-   <option value="" disabled selected>-- Pilih --</option>
-   <option value="D">Paket D (Basic)</option>
-   <option value="C">Paket C (Privat)</option>
-   <option value="B">Paket B (Lembaga)</option>
-   <option value="A">Paket A (Sekolah)</option>
-   </select>
-  </div>
-  <div class="form-group">
-   <label for="duration">Durasi</label>
-   <select id="duration" name="duration" required onchange="updatePrice()">
-   <option value="" disabled selected>-- Pilih --</option>
-   <option value="m1">1 Bulan</option>
-   <option value="m3">3 Bulan (Lebih Hemat)</option>
-   <option value="m6">6 Bulan</option>
-   <option value="m12">12 Bulan (Paling Murah)</option>
-   </select>
-  </div>
-  <div class="form-group">
-   <label for="price_preview">Estimasi Tagihan</label>
-   <div class="price-preview" id="price_preview">Pilih paket & durasi</div>
-   <div id="price-breakdown" style="display:none;margin-top:8px;padding:10px 14px;background:#f8fafc;border-radius:12px;font-size:.8rem;color:#64748b;line-height:1.8;font-weight:500"></div>
-  </div>
-  </div>
+   <div class="form-row">
+    <div class="fg">
+     <label for="email">Email Aktif</label>
+     <input type="email" id="email" name="email" required placeholder="email@contoh.com">
+    </div>
+    <div class="fg">
+     <label for="whatsapp">No. WhatsApp</label>
+     <input type="tel" id="whatsapp" name="whatsapp" required placeholder="62812xxxx">
+     <p class="hint">Awali dengan 62 (tanpa 0 atau +).</p>
+    </div>
+   </div>
 
-  <div class="form-group" style="margin-bottom:16px">
-  <label for="notes">Pesan Tambahan (Opsional)</label>
-  <textarea id="notes" name="notes" placeholder="Punya request domain khusus atau bantuan migrasi data?"></textarea>
-  </div>
+   <div class="pkg-dur-box">
+    <div class="fg">
+     <label for="package">Paket</label>
+     <select id="package" name="package" required onchange="updateFormPrice()">
+      <option value="" disabled selected>-- Pilih --</option>
+      <option value="D">Paket D — Basic</option>
+      <option value="C">Paket C — Privat</option>
+      <option value="B">Paket B — Lembaga</option>
+      <option value="A">Paket A — Sekolah</option>
+     </select>
+    </div>
+    <div class="fg">
+     <label for="duration">Durasi</label>
+     <select id="duration" name="duration" required onchange="updateFormPrice()">
+      <option value="" disabled selected>-- Pilih --</option>
+      <option value="m1">1 Bulan</option>
+      <option value="m3">3 Bulan</option>
+      <option value="m6">6 Bulan</option>
+      <option value="m12">12 Bulan (Tahunan)</option>
+     </select>
+    </div>
+   </div>
 
-  <button type="submit" class="btn-submit">
-  <span>💬</span> Kirim via WhatsApp
-  </button>
- </form>
+   {{-- Estimasi + Breakdown --}}
+   <div style="margin-bottom:16px">
+    <label class="fg" style="display:block;font-size:.8rem;font-weight:700;margin-bottom:6px;color:var(--text)">Estimasi Tagihan</label>
+    <div class="price-preview" id="price_preview">Pilih paket &amp; durasi</div>
+    <div id="pbd-wrap" style="margin-top:10px;display:none"></div>
+   </div>
 
- <p class="form-footer">
-  Sudah punya LMS? <a href="{{ route('login') }}">Masuk di sini →</a>
- </p>
+   <div class="fg" style="margin-bottom:18px">
+    <label for="notes">Pesan Tambahan (Opsional)</label>
+    <textarea id="notes" name="notes" placeholder="Punya request domain khusus atau bantuan migrasi data?"></textarea>
+   </div>
+
+   <button type="submit" class="btn-submit">
+    <span>💬</span> Kirim via WhatsApp
+   </button>
+  </form>
+
+  <p class="form-footer">
+   Sudah punya akun? <a href="{{ route('login') }}">Masuk di sini →</a>
+  </p>
  </div>
 </section>
 
-{{-- JS: Pricing sync + WhatsApp submit --}}
 <script>
- var PRICING=@json($pricing);
- var formatter=new Intl.NumberFormat('id-ID');
+var PRICING = @json($pricing);
+var fmt     = new Intl.NumberFormat('id-ID');
+var curDur  = 'm12';
 
- function selectPkg(key){
-   var pkgEl=document.getElementById('package');
-   var durEl=document.getElementById('duration');
-   pkgEl.value=key;
-   durEl.value='m12'; // Always set to annual — matches the price shown on cards
-   updatePrice();
-   // Visual: highlight selected card, dim others
-   document.querySelectorAll('.price-card').forEach(function(c){
-     c.classList.remove('selected');
-     c.style.opacity=c.id==='pcard-'+key?'1':'0.65';
-   });
-   document.getElementById('form-section').scrollIntoView({behavior:'smooth'});
- }
+var DUR_MONTHS = { m1:1, m3:3, m6:6, m12:12 };
+var DUR_LABEL  = { m1:'1 Bulan', m3:'3 Bulan', m6:'6 Bulan', m12:'12 Bulan (Tahunan)' };
+var DUR_SHORT  = { m1:'1 bln', m3:'3 bln', m6:'6 bln', m12:'per tahun' };
 
- function updatePrice(){
-   var pkg=document.getElementById('package').value;
-   var dur=document.getElementById('duration').value;
-   var out=document.getElementById('price_preview');
-   var bd=document.getElementById('price-breakdown');
-   if(PRICING[pkg]&&PRICING[pkg][dur]){
-     var total=PRICING[pkg][dur];
-     var months={m1:1,m3:3,m6:6,m12:12}[dur];
-     var perMonth=Math.round(total/months);
-     var pkgName=PRICING[pkg].name+' ('+PRICING[pkg].desc+')';
-     var durLabel={m1:'1 Bulan',m3:'3 Bulan',m6:'6 Bulan',m12:'12 Bulan (Tahunan)'}[dur];
+/* ── Duration switcher ── */
+function switchDur(dur) {
+  curDur = dur;
+  document.querySelectorAll('.dur-tab').forEach(function(b) {
+    b.classList.toggle('active', b.dataset.dur === dur);
+    b.setAttribute('aria-selected', b.dataset.dur === dur ? 'true' : 'false');
+  });
+  refreshAllCards();
+  // Sync form select
+  var durSel = document.getElementById('duration');
+  if (durSel) { durSel.value = dur; updateFormPrice(); }
+}
 
-     out.textContent='Rp '+formatter.format(total);
-     out.style.color='#374151';
+/* ── Refresh all card prices ── */
+function refreshAllCards() {
+  var months = DUR_MONTHS[curDur];
+  Object.keys(PRICING).forEach(function(key) {
+    var p      = PRICING[key];
+    var total  = p[curDur];
+    var perMo  = Math.round(total / months);
+    var origTot = p['m1'] * months;
+    var saved   = origTot - total;
+    var pct     = saved > 0 ? Math.round(saved / origTot * 100) : 0;
 
-     // Build detailed breakdown
-     var lines=[];
-     lines.push('📦 <b>'+pkgName+'</b>');
-     lines.push('⏳ Durasi: <b>'+durLabel+'</b>');
-     if(months>1){
-       lines.push('💵 Harga per bulan: <b>Rp '+formatter.format(perMonth)+'</b>');
-     }
-     lines.push('🧾 <b style="color:#374151">Total: Rp '+formatter.format(total)+'</b>');
+    // Strikethrough — only show when there's a real discount
+    var origEl = document.getElementById('pc-orig-' + key);
+    if (origEl) {
+      if (saved > 0) {
+        origEl.style.visibility = 'visible';
+        origEl.style.height = '';
+      } else {
+        origEl.style.visibility = 'hidden';
+        origEl.style.height = '0';
+      }
+    }
 
-     // Savings info for longer durations
-     if(months>1&&PRICING[pkg]['m1']){
-       var m1Total=PRICING[pkg]['m1']*months;
-       var saved=m1Total-total;
-       if(saved>0){
-         var pct=Math.round((saved/m1Total)*100);
-         lines.push('💰 <b style="color:#10b981">Hemat Rp '+formatter.format(saved)+' ('+pct+'%)</b>');
-       }
-     }
+    // Main price (per month)
+    var amountEl = document.getElementById('pc-amount-' + key);
+    if (amountEl) amountEl.textContent = 'Rp ' + fmt.format(perMo);
 
-     bd.innerHTML=lines.join('<br>');
-     bd.style.display='block';
-   } else {
-     out.textContent='Pilih paket & durasi';
-     out.style.color='#94a3b8';
-     bd.style.display='none';
-   }
- }
- // Listen to manual select changes too
- document.addEventListener('DOMContentLoaded',function(){
-   document.getElementById('package').addEventListener('change',updatePrice);
-   document.getElementById('duration').addEventListener('change',updatePrice);
- });
+    // Period note
+    var periodEl = document.getElementById('pc-period-' + key);
+    if (periodEl) {
+      var totalLabel = curDur === 'm1'
+        ? 'Rp ' + fmt.format(total) + ' / bulan'
+        : 'Total ' + (DUR_SHORT[curDur]) + ' <strong>Rp ' + fmt.format(total) + '</strong>';
+      periodEl.innerHTML = totalLabel;
+    }
 
- function handleSubmit(e){
-   e.preventDefault();
-   var name=document.getElementById('name').value.trim();
-   var email=document.getElementById('email').value.trim();
-   var wa=document.getElementById('whatsapp').value.trim();
-   var org=document.getElementById('org').value.trim();
-   var pkg=document.getElementById('package').value;
-   var dur=document.getElementById('duration').value;
-   var notes=document.getElementById('notes').value.trim();
-   if(!PRICING[pkg]||!PRICING[pkg][dur]){alert('Mohon pilih paket dan durasi.');return false}
-   var price=PRICING[pkg][dur];
-   var durLabel={m1:'1 Bulan',m3:'3 Bulan',m6:'6 Bulan',m12:'12 Bulan (Tahunan)'}[dur];
-   var lines=[
-     '*Halo Tim Lenbee! 🚀*',
-     'Saya tertarik berlangganan LMS Lenbee:',
-     '',
-     '👤 *Nama:* '+name,
-     '🏢 *Instansi:* '+org,
-     '📧 *Email:* '+email,
-     '📱 *WA:* '+wa,
-     '📦 *Paket:* Paket '+pkg,
-     '⏳ *Durasi:* '+durLabel,
-     '💵 *Estimasi:* Rp '+formatter.format(price),
-     '',
-     notes?'📝 *Catatan:* '+notes:'Mohon panduan setup & pembayaran. Terima kasih! 🙏'
-   ];
-   window.open('https://wa.me/62895383392364?text='+encodeURIComponent(lines.join('\n')),'_blank');
-   return false;
- }
+    // Savings pill
+    var swEl = document.getElementById('pc-savings-wrap-' + key);
+    if (swEl) {
+      if (saved > 0) {
+        swEl.innerHTML =
+          '<div class="pc-savings">'
+          + '🎉 Hemat Rp ' + fmt.format(saved)
+          + '<span class="pc-savings-pct">' + pct + '% OFF</span>'
+          + '</div>';
+      } else {
+        swEl.innerHTML =
+          '<div class="pc-no-savings">💡 Pilih durasi lebih panjang untuk diskon</div>';
+      }
+    }
+  });
+}
 
- // Prefill from URL params (from welcome page pricing links)
- (function(){
-   var q=new URLSearchParams(window.location.search);
-   var pkg=q.get('package'), dur=q.get('duration');
-   if(pkg&&PRICING[pkg]){
-     document.getElementById('package').value=pkg;
-     if(dur&&PRICING[pkg][dur]) document.getElementById('duration').value=dur;
-     else document.getElementById('duration').value='m12';
-     updatePrice();
-     // Highlight the card
-     var card=document.getElementById('pcard-'+pkg);
-     if(card){card.classList.add('selected');card.style.opacity='1'}
-   }
- })();
+/* ── Card click: select package ── */
+function selectPkg(key) {
+  document.querySelectorAll('.pc').forEach(function(c) {
+    c.classList.remove('selected');
+    if (c.id !== 'pcard-' + key) c.style.opacity = '0.6';
+    else { c.style.opacity = '1'; c.classList.add('selected'); }
+  });
+  document.getElementById('package').value = key;
+  document.getElementById('duration').value = curDur;
+  updateFormPrice();
+  setTimeout(function() {
+    document.getElementById('form-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 60);
+}
 
- // Scroll reveal
- (function(){
-   var els=document.querySelectorAll('.reveal');
-   if('IntersectionObserver' in window){
-     var o=new IntersectionObserver(function(e){e.forEach(function(e){if(e.isIntersecting){e.target.classList.add('visible');o.unobserve(e.target)}})},{threshold:.15});
-     els.forEach(function(e){o.observe(e)})
-   }else{for(var i=0;i<els.length;i++)els[i].classList.add('visible')}
- })();
+/* ── Form price breakdown ── */
+function updateFormPrice() {
+  var pkg  = document.getElementById('package').value;
+  var dur  = document.getElementById('duration').value;
+  var out  = document.getElementById('price_preview');
+  var wrap = document.getElementById('pbd-wrap');
+
+  if (!pkg || !dur || !PRICING[pkg] || !PRICING[pkg][dur]) {
+    out.innerHTML = 'Pilih paket &amp; durasi';
+    out.style.color = '#C4B8A8';
+    wrap.style.display = 'none';
+    return;
+  }
+
+  var p      = PRICING[pkg];
+  var total  = p[dur];
+  var months = DUR_MONTHS[dur];
+  var perMo  = Math.round(total / months);
+  var origTot= p['m1'] * months;
+  var saved  = origTot - total;
+  var pct    = origTot > 0 ? Math.round(saved / origTot * 100) : 0;
+
+  out.innerHTML = '<span style="font-size:.72rem;font-weight:500;color:#8B7355;display:block;margin-bottom:2px">Total yang dibayar</span>'
+    + 'Rp ' + fmt.format(total);
+  out.style.color = '#4A3728';
+
+  /* Breakdown */
+  var h = '<div class="pbd">';
+
+  h += '<div class="pbd-head">'
+     + '<div>📦 ' + p.name + ' — ' + p.desc + '</div>'
+     + '<span>' + DUR_LABEL[dur] + '</span>'
+     + '</div>';
+
+  h += '<div class="pbd-rows">';
+
+  if (months > 1) {
+    h += '<div class="pbd-row"><span>Harga normal /bulan</span><span class="pbd-strike">Rp ' + fmt.format(p['m1']) + '</span></div>';
+    h += '<div class="pbd-row"><span>Harga hemat /bulan</span><span style="font-weight:700;color:#4A3728">Rp ' + fmt.format(perMo) + '</span></div>';
+    h += '<div class="pbd-row"><span>Harga normal ' + months + ' bulan</span><span class="pbd-strike">Rp ' + fmt.format(origTot) + '</span></div>';
+  } else {
+    h += '<div class="pbd-row"><span>Harga per bulan</span><span style="font-weight:700;color:#4A3728">Rp ' + fmt.format(perMo) + '</span></div>';
+  }
+
+  h += '<div class="pbd-row"><span>Total Tagihan</span><span>Rp ' + fmt.format(total) + '</span></div>';
+  h += '</div>';
+
+  if (saved > 0) {
+    h += '<div class="pbd-save">'
+       + '<div class="pbd-save-icon">🎉</div>'
+       + '<div><div class="pbd-save-lbl">Kamu hemat</div>'
+       + '<div class="pbd-save-amt">Rp ' + fmt.format(saved) + '</div></div>'
+       + '<div class="pbd-save-pill">Hemat ' + pct + '%</div>'
+       + '</div>';
+  } else {
+    h += '<div class="pbd-nodiscount">💡 Pilih 3, 6, atau 12 bulan untuk mendapat diskon menarik.</div>';
+  }
+
+  h += '</div>';
+  wrap.innerHTML = h;
+  wrap.style.display = 'block';
+}
+
+/* ── WhatsApp submit ── */
+function handleSubmit(e) {
+  e.preventDefault();
+  var name  = document.getElementById('name').value.trim();
+  var email = document.getElementById('email').value.trim();
+  var wa    = document.getElementById('whatsapp').value.trim();
+  var org   = document.getElementById('org').value.trim();
+  var pkg   = document.getElementById('package').value;
+  var dur   = document.getElementById('duration').value;
+  var notes = document.getElementById('notes').value.trim();
+
+  if (!PRICING[pkg] || !PRICING[pkg][dur]) { alert('Mohon pilih paket dan durasi.'); return false; }
+
+  var p       = PRICING[pkg];
+  var total   = p[dur];
+  var months  = DUR_MONTHS[dur];
+  var origTot = p['m1'] * months;
+  var saved   = origTot - total;
+  var pct     = origTot > 0 ? Math.round(saved / origTot * 100) : 0;
+
+  var lines = [
+    '*Halo Tim Lenbee! 🚀*',
+    'Saya tertarik berlangganan LMS Lenbee:',
+    '',
+    '👤 *Nama:* ' + name,
+    '🏢 *Instansi:* ' + org,
+    '📧 *Email:* ' + email,
+    '📱 *WA:* ' + wa,
+    '📦 *Paket:* ' + p.name + ' (' + p.desc + ')',
+    '⏳ *Durasi:* ' + DUR_LABEL[dur],
+    '💵 *Total:* Rp ' + fmt.format(total),
+  ];
+  if (saved > 0) lines.push('💰 *Hemat:* Rp ' + fmt.format(saved) + ' (' + pct + '% vs harga normal)');
+  lines.push('');
+  lines.push(notes ? '📝 *Catatan:* ' + notes : 'Mohon panduan setup & pembayaran. Terima kasih! 🙏');
+
+  window.open('https://wa.me/62895383392364?text=' + encodeURIComponent(lines.join('\n')), '_blank');
+  return false;
+}
+
+/* ── URL param pre-select ── */
+(function() {
+  var q   = new URLSearchParams(window.location.search);
+  var pkg = q.get('package');
+  var dur = q.get('duration');
+  if (pkg && PRICING[pkg]) {
+    var d = (dur && PRICING[pkg][dur]) ? dur : 'm12';
+    switchDur(d);
+    document.getElementById('package').value = pkg;
+    document.getElementById('duration').value = d;
+    updateFormPrice();
+    var card = document.getElementById('pcard-' + pkg);
+    if (card) { card.classList.add('selected'); card.style.opacity = '1'; }
+  }
+})();
+
+/* ── Scroll reveal ── */
+(function() {
+  var els = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    var o = new IntersectionObserver(function(entries) {
+      entries.forEach(function(en) {
+        if (en.isIntersecting) { en.target.classList.add('visible'); o.unobserve(en.target); }
+      });
+    }, { threshold: .1 });
+    els.forEach(function(el) { o.observe(el); });
+  } else {
+    els.forEach(function(el) { el.classList.add('visible'); });
+  }
+})();
 </script>
 
 </body>

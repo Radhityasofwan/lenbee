@@ -5,29 +5,29 @@
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>Verifikasi Email — Lenbee LMS</title>
   <link rel="preconnect" href="https://fonts.bunny.net">
-  <link href="https://fonts.bunny.net/css?family=quicksand:500,600,700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700,800&display=swap" rel="stylesheet"/>
   <style>
     *,::before,::after{box-sizing:border-box;margin:0;padding:0}
     body{
-      font-family:'Quicksand',system-ui,sans-serif;
-      background:linear-gradient(135deg,#FFFBF5,#F5FDFC,#FFFBF5);
-      color:#374151;min-height:100vh;display:grid;place-items:center;padding:24px;
-      background-image:radial-gradient(circle,#f0e8e0 1px,transparent 1px);background-size:28px 28px;
+      font-family:'Poppins',system-ui,sans-serif;
+      background:linear-gradient(135deg,#F5F0EA,#F8F3EC,#F0EAE4);
+      color:#4A3728;min-height:100vh;display:grid;place-items:center;padding:24px;
+      background-image:radial-gradient(circle,#e8ddd0 1px,transparent 1px);background-size:28px 28px;
     }
     .panel{
-      background:#fff;border-radius:36px;
+      background:#FEFCFA;border-radius:36px;
       max-width:560px;width:100%;
-      box-shadow:0 8px 40px rgba(0,0,0,.05),0 2px 12px rgba(0,0,0,.03);
-      border:2px solid #e8f4f2;overflow:hidden;
+      box-shadow:0 8px 40px rgba(139,115,85,.08),0 2px 12px rgba(139,115,85,.04);
+      border:2px solid #EDE6DC;overflow:hidden;
     }
     .panel-top{
-      background:linear-gradient(135deg,#4ECDC4,#A8E6CF);
+      background:var(--grad-oak-walnut);
       padding:40px 32px 56px;text-align:center;color:#fff;position:relative;
     }
     .panel-top::after{
       content:'';position:absolute;bottom:-28px;left:50%;transform:translateX(-50%);
-      width:56px;height:56px;background:#fff;border-radius:50%;
-      box-shadow:0 4px 16px rgba(0,0,0,.06);
+      width:56px;height:56px;background:#FEFCFA;border-radius:50%;
+      box-shadow:0 4px 16px rgba(139,115,85,.06);
     }
     .mail-icon{
       display:inline-flex;align-items:center;justify-content:center;
@@ -40,8 +40,8 @@
     .panel-body{padding:48px 32px 32px}
     .email-pill{
       display:inline-flex;align-items:center;gap:8px;
-      background:#f0fdfa;border:2px solid #ccfbf1;border-radius:50px;
-      padding:10px 20px;font-weight:700;color:#0d7377;font-size:.9rem;
+      background:#F5F0EA;border:2px solid #EDE6DC;border-radius:50px;
+      padding:10px 20px;font-weight:700;color:#6B5B4A;font-size:.9rem;
       margin-bottom:24px;word-break:break-all;
     }
     .email-pill svg{width:18px;height:18px;flex-shrink:0}
@@ -50,30 +50,30 @@
     .step{display:flex;gap:14px;padding:12px 0;align-items:flex-start}
     .step-num{
       width:32px;height:32px;border-radius:50%;
-      background:#f0fdfa;color:#0d7377;font-weight:800;font-size:.85rem;
-      display:grid;place-items:center;flex-shrink:0;border:2px solid #ccfbf1;
+      background:#F5F0EA;color:#6B5B4A;font-weight:800;font-size:.85rem;
+      display:grid;place-items:center;flex-shrink:0;border:2px solid #EDE6DC;
     }
-    .step-text{font-size:.85rem;color:#64748b;font-weight:500;line-height:1.6}
-    .step-text strong{color:#374151}
+    .step-text{font-size:.85rem;color:#8B7355;font-weight:500;line-height:1.6}
+    .step-text strong{color:#4A3728}
 
-    .alert{background:#f0fdfa;color:#0d7377;border-radius:18px;padding:14px 18px;font-size:.82rem;font-weight:700;margin-bottom:20px;border:2px solid #ccfbf1;display:flex;align-items:center;gap:10px}
+    .alert{background:#F5F0EA;color:#6B5B4A;border-radius:18px;padding:14px 18px;font-size:.82rem;font-weight:700;margin-bottom:20px;border:2px solid #EDE6DC;display:flex;align-items:center;gap:10px}
     .btn{
       display:inline-flex;align-items:center;justify-content:center;gap:8px;
       padding:14px 28px;border-radius:50px;font-weight:700;font-size:.9rem;
       transition:all .2s;cursor:pointer;border:none;font-family:inherit;width:100%;
     }
     .btn-primary{
-      background:linear-gradient(135deg,#4ECDC4,#A8E6CF);color:#fff;
-      box-shadow:0 4px 18px rgba(78,205,196,.25);
+      background:var(--grad-oak-walnut);color:#fff;
+      box-shadow:0 4px 18px rgba(196,168,130,.25);
     }
-    .btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(78,205,196,.35)}
+    .btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(196,168,130,.35)}
     .btn-ghost{
-      background:#fff;color:#64748b;border:2px solid #e2e8f0;margin-top:10px;
+      background:#FEFCFA;color:#8B7355;border:2px solid #E8DFD0;margin-top:10px;
     }
-    .btn-ghost:hover{background:#f8fafc;border-color:#cbd5e1}
+    .btn-ghost:hover{background:#F8F3EC;border-color:#D4C4B0}
 
     .trust-row{display:flex;gap:16px;justify-content:center;margin-top:20px}
-    .trust-badge{display:flex;align-items:center;gap:6px;font-size:.72rem;color:#94a3b8;font-weight:600}
+    .trust-badge{display:flex;align-items:center;gap:6px;font-size:.72rem;color:#B8A58A;font-weight:600}
     .trust-badge svg{width:14px;height:14px}
   </style>
 </head>

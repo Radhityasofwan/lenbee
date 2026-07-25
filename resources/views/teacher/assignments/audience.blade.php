@@ -49,7 +49,7 @@
 
 <div class="space-y-6">
  @if (session('success'))
- <div class="bg-white rounded-3xl border-2 border-[#f0ece6] shadow-[0_2px_12px_rgba(0,0,0,.04)] ring-1 ring-emerald-600/20400/20 rounded-2xl px-4 py-3 text-sm text-emerald-700 ">
+ <div class="bg-white rounded-3xl border-2 border-[#f0ece6] shadow-[0_2px_12px_rgba(0,0,0,.04)] ring-1 ring-[#D4C4B0] rounded-2xl px-4 py-3 text-sm text-[#6B8A6B] ">
   {{ session('success') }}
  </div>
  @endif
@@ -65,11 +65,11 @@
   </div>
   <div class="flex items-center gap-2">
    <button type="button" id="sel-all"
-   class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-xs font-semibold text-emerald-900 bg-emerald-100500/20">
+   class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-xs font-semibold text-[#6B8A6B] bg-[#EDE6DC]500/20">
    Pilih Semua
    </button>
    <button type="button" id="sel-none"
-   class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-xs font-semibold text-rose-900100 bg-rose-100500/20">
+   class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-xs font-semibold text-[#C49A72] bg-[#F5EEE5]500/20">
    Hapus Semua
    </button>
   </div>

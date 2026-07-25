@@ -8,12 +8,19 @@
 
 <div class="max-w-2xl mx-auto space-y-6">
 
- <div class="flex items-center justify-between">
+ <div class="flex flex-wrap items-start justify-between gap-3">
   <div>
    <h1 class="text-2xl font-extrabold text-slate-800">🧾 {{ $inv->invoice_number }}</h1>
-   <p class="text-sm text-slate-500">{{ $inv->student->name ?? '—' }} · {{ $inv->created_at->format('d M Y') }}</p>
+   <p class="text-sm text-slate-500">{{ $inv->student->name ?? '—' }} · {{ $inv->issue_date?->format('d M Y') ?? $inv->created_at->format('d M Y') }}</p>
   </div>
-  <a href="{{ route('teacher.invoices.index') }}" class="px-4 py-2.5 rounded-2xl bg-white border-2 border-[#f0ece6] text-sm font-bold hover:bg-slate-50">← Kembali</a>
+  <div class="flex items-center gap-2">
+   <a href="{{ route('teacher.invoices.pdf', $inv) }}"
+    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-white text-sm font-bold shadow-sm transition-colors" style="background:var(--grad-oak-walnut)">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    Download PDF
+   </a>
+   <a href="{{ route('teacher.invoices.index') }}" class="px-4 py-2.5 rounded-2xl bg-[#FEFCFA] border-2 border-[var(--wood-border)] text-sm font-bold text-[#4A3728] hover:bg-[#F7F2EC]">← Kembali</a>
+  </div>
  </div>
 
  {{-- Status --}}
@@ -21,7 +28,7 @@
   <div class="flex items-center justify-between mb-4">
    <h3 class="text-base font-extrabold text-slate-800">Status</h3>
    <span class="inline-flex px-3 py-1 rounded-full text-xs font-bold
-    {{ $inv->isPaid() ? 'bg-emerald-100 text-emerald-700' : ($inv->isOverdue() ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700') }}">
+    {{ $inv->isPaid() ? 'bg-[#EDE6DC] text-[#6B8A6B]' : ($inv->isOverdue() ? 'bg-[#F5EEE5] text-[#C49A72]' : 'bg-[#F5EEE5] text-[#B8A080]') }}">
     {{ $inv->status_display_name }}
    </span>
   </div>

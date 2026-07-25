@@ -46,7 +46,7 @@
   @if (Route::has('teacher.materials.create'))
   <a href="{{ route('teacher.materials.create', $ctx) }}"
    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl text-white font-bold shadow-md hover:shadow-lg transition-all text-sm"
-   style="background:linear-gradient(135deg,#4ECDC4,#0D9488)">
+   style="background:var(--grad-oak-walnut)">
    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M11 11V5h2v6h6v2h-6v6h-2v-6H5v-2h6Z"/></svg>
    Materi Baru
   </a>
@@ -143,7 +143,7 @@
        Program: <span class="font-semibold text-slate-700 ">{{ $m->program->title ?? '—' }}</span>
        @php $qCount = (int)($m->questions_count ?? 0); @endphp
        @if($qCount > 0)
-       <span class="inline-flex items-center gap-1 ml-2 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-violet-50 text-violet-600">
+       <span class="inline-flex items-center gap-1 ml-2 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#F0EAE4] text-[#C4A882]">
         🎯 {{ $qCount }} soal kuis
        </span>
        @else
@@ -156,7 +156,7 @@
       <div class="shrink-0 flex items-center gap-1.5">
       @if (Route::has('teacher.materials.show'))
        <a href="{{ route('teacher.materials.show', $m->id) }}"
-       class="px-2.5 py-1.5 rounded-lg bg-sky-50 text-sky-700 text-[12px] font-semibold hover:bg-sky-100 transition-colors">
+       class="px-2.5 py-1.5 rounded-lg bg-[#EDE6DC] text-[#6B5B4A] text-[12px] font-semibold hover:bg-[#EDE6DC] transition-colors">
        💬 Lihat
        </a>
       @endif
@@ -170,7 +170,7 @@
        <form method="post" action="{{ route('teacher.materials.destroy', $m->id) }}"
         onsubmit="return confirm('Anda yakin ingin menghapus materi ini?')">
        @csrf @method('DELETE')
-       <button class="px-2.5 py-1.5 rounded-lg bg-rose-500/90 text-white text-[12px] font-semibold hover:bg-rose-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rose-400">
+       <button class="px-2.5 py-1.5 rounded-lg bg-[#C49A72] text-white text-[12px] font-semibold hover:bg-[#B08050] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#C49A72]">
         Hapus
        </button>
        </form>

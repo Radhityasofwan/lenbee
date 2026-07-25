@@ -41,7 +41,7 @@
    @click="open = !open"
    :aria-expanded="open"
    aria-haspopup="menu"
-   class="inline-flex items-center gap-2 px-3 py-2 rounded-full bg-gradient-to-r from-blue-500 to-sky-400 text-white text-sm font-semibold
+   class="inline-flex items-center gap-2 px-3 py-2 rounded-full bg-gradient-to-r from-[#C4A882] to-[#A88B6A] text-white text-sm font-semibold
      shadow-sm shadow-brand-soft hover:brightness-105 focus:outline-none focus:ring-2 focus:ring-brand-400">
   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 11V5h2v6h6v2h-6v6h-2v-6H5v-2h6Z"/></svg>
   <span class="hidden sm:inline">New</span>

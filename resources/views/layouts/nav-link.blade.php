@@ -11,7 +11,7 @@ $baseClasses = 'flex items-center justify-start gap-4 rounded-lg px-3 py-2.5 tra
 
 // Kelas dinamis berdasarkan state aktif/tidak aktif
 $activeClasses = ($active ?? false)
- ? 'bg-blue-100 text-white ring-1 ring-brand-200/60 font-semibold' // State Aktif
+ ? 'bg-[#EDE6DC] text-white ring-1 ring-brand-200/60 font-semibold' // State Aktif
  : 'text-slate-100';      // State Default
 
 $classes = $baseClasses . ' ' . $activeClasses;

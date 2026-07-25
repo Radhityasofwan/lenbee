@@ -10,7 +10,7 @@
 <body class="min-h-screen bg-gradient-ocean-mesh-soft-26">
  <div class="max-w-5xl mx-auto px-6 py-10">
  {{-- Banner promo (opsional) --}}
- <div class="rounded-2xl bg-blue-100 text-white px-6 py-4 mb-8 flex items-center justify-between">
+ <div class="rounded-2xl bg-[#EDE6DC] text-white px-6 py-4 mb-8 flex items-center justify-between">
   <div class="font-semibold">Jangan lewatkan!</div>
   <div class="text-sm md:text-base font-semibold">+ 2 bulan akses GRATIS di paket tahunan</div>
  </div>
@@ -26,7 +26,7 @@
    <p class="text-neutral-600">{{ $package['desc'] }}</p>
    </div>
    <span class="px-3 py-1 text-xs font-bold rounded-full
-      {{ $package['highlight'] ? 'bg-primary-600 text-white' : 'bg-gradient-to-r from-blue-500 to-sky-400 text-white' }}">
+      {{ $package['highlight'] ? 'bg-primary-600 text-white' : 'bg-gradient-to-r from-[#C4A882] to-[#A88B6A] text-white' }}">
    {{ $package['badge'] }}
    </span>
   </div>

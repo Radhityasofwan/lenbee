@@ -75,7 +75,11 @@ class InvoiceController extends Controller
             abort(404);
         }
 
-        $invoice->load(['recipient:id,name,email', 'transactions' => fn ($q) => $q->latest('id')]);
+        $invoice->load([
+            'recipient:id,name,email',
+            'transactions' => fn ($q) => $q->latest('id'),
+            'schedules' => fn ($q) => $q->with('teacher:id,name')->orderBy('start_time'),
+        ]);
 
         return view('student.invoices.show', compact('invoice'));
     }

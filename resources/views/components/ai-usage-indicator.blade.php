@@ -18,7 +18,7 @@ $maxPerMin = (int)($featureCfg['per_minute'] ?? ($isStudent ? 5 : 10));
 $todayUsed = (int) \Illuminate\Support\Facades\Cache::get('ai_usage:' . date('Y-m-d') . ':user:' . $userId, 0);
 $remaining = max(0, $maxPerDay - $todayUsed);
 $pct = $maxPerDay > 0 ? round(($todayUsed / $maxPerDay) * 100) : 0;
-$usageColor = $pct > 80 ? 'bg-red-500' : ($pct > 50 ? 'bg-amber-500' : 'bg-emerald-500');
+$usageColor = $pct > 80 ? 'bg-[#C49A72]' : ($pct > 50 ? 'bg-[#C49A72]' : 'bg-[#D4C4B0]');
 @endphp
 
 <div class="flex items-center gap-3 text-xs" title="AI Usage: {{ $todayUsed }}/{{ $maxPerDay }} hari ini, max {{ $maxPerMin }}/menit">
@@ -28,7 +28,7 @@ $usageColor = $pct > 80 ? 'bg-red-500' : ($pct > 50 ? 'bg-amber-500' : 'bg-emera
   <div class="w-16 h-2 rounded-full bg-slate-200 overflow-hidden">
    <div class="h-full rounded-full transition-all duration-500 {{ $usageColor }}" style="width:{{ $pct }}%"></div>
   </div>
-  <span class="font-bold {{ $pct > 80 ? 'text-red-500' : 'text-slate-500' }}">
+  <span class="font-bold {{ $pct > 80 ? 'text-[#C49A72]' : 'text-slate-500' }}">
    {{ $remaining }}
   </span>
  </div>

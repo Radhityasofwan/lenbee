@@ -52,7 +52,7 @@
    </option>
    @endforeach
   </select>
-  @error('student_id') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+  @error('student_id') <p class="text-sm text-[#C49A72] mt-1">{{ $message }}</p> @enderror
   </div>
 
   <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -67,14 +67,14 @@
     <option value="{{ $cat }}"></option>
    @endforeach
    </datalist>
-   @error('category') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+   @error('category') <p class="text-sm text-[#C49A72] mt-1">{{ $message }}</p> @enderror
   </div>
 
   <div>
    <label class="block text-sm text-gray-600 mb-1">Tanggal Terbit</label>
    <input type="date" name="issue_date" value="{{ $issueDefault }}"
     class="w-full rounded-lg border-gray-300 focus:ring-0">
-   @error('issue_date') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+   @error('issue_date') <p class="text-sm text-[#C49A72] mt-1">{{ $message }}</p> @enderror
   </div>
   </div>
 
@@ -83,7 +83,7 @@
    <label class="block text-sm text-gray-600 mb-1">Jatuh Tempo</label>
    <input type="date" id="due_date" name="due_date" value="{{ $dueDefault }}" required
     class="w-full rounded-lg border-gray-300 focus:ring-0">
-   @error('due_date') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+   @error('due_date') <p class="text-sm text-[#C49A72] mt-1">{{ $message }}</p> @enderror
   </div>
   <div>
    <label class="block text-sm text-gray-600 mb-1">Nominal</label>
@@ -91,7 +91,7 @@
     value="{{ old('amount') }}"
     class="w-full rounded-lg border-gray-300 focus:ring-0"
     placeholder="Masukkan nominal utama">
-   @error('amount') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+   @error('amount') <p class="text-sm text-[#C49A72] mt-1">{{ $message }}</p> @enderror
   </div>
   </div>
 
@@ -102,14 +102,14 @@
     value="{{ old('tax_amount', 0) }}"
     class="w-full rounded-lg border-gray-300 focus:ring-0"
     placeholder="Opsional">
-   @error('tax_amount') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+   @error('tax_amount') <p class="text-sm text-[#C49A72] mt-1">{{ $message }}</p> @enderror
   </div>
   <div>
    <label class="block text-sm text-gray-600 mb-1">Deskripsi Singkat</label>
    <input type="text" name="description" value="{{ old('description') }}"
     class="w-full rounded-lg border-gray-300 focus:ring-0"
     placeholder="Contoh: Tagihan SPP April">
-   @error('description') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+   @error('description') <p class="text-sm text-[#C49A72] mt-1">{{ $message }}</p> @enderror
   </div>
   </div>
 
@@ -117,7 +117,7 @@
   <label class="block text-sm text-gray-600 mb-1">Catatan Internal (opsional)</label>
   <textarea name="notes" rows="4" class="w-full rounded-lg border-gray-300 focus:ring-0"
     placeholder="Catatan untuk admin/owner, tidak terlihat oleh siswa">{{ old('notes') }}</textarea>
-  @error('notes') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+  @error('notes') <p class="text-sm text-[#C49A72] mt-1">{{ $message }}</p> @enderror
   </div>
 
   <div class="pt-2 flex items-center gap-2">

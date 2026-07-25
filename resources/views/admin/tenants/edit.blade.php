@@ -43,7 +43,7 @@
   {{-- Nama --}}
   <div>
    <label for="name" class="block text-sm font-semibold text-slate-700">
-    Nama Tenant <span class="text-rose-500">*</span>
+    Nama Tenant <span class="text-[#C49A72]">*</span>
    </label>
    <input
     id="name" name="name" type="text"
@@ -52,13 +52,13 @@
     aria-required="true" aria-invalid="{{ $errors->has('name') ? 'true' : 'false' }}"
     aria-describedby="{{ $errors->has('name') ? 'name-error' : '' }}"
    >
-   @error('name') <p id="name-error" class="mt-1 text-xs text-rose-500">{{ $message }}</p> @enderror
+   @error('name') <p id="name-error" class="mt-1 text-xs text-[#C49A72]">{{ $message }}</p> @enderror
   </div>
 
   {{-- Domain --}}
   <div>
    <label for="domain" class="block text-sm font-semibold text-slate-700">
-    Domain <span class="text-rose-500">*</span>
+    Domain <span class="text-[#C49A72]">*</span>
    </label>
    <div class="mt-1">
     <input
@@ -72,7 +72,7 @@
     >
    </div>
    @error('domain')
-    <p id="domain-error" class="mt-1 text-xs text-rose-500">{{ $message }}</p>
+    <p id="domain-error" class="mt-1 text-xs text-[#C49A72]">{{ $message }}</p>
    @else
     <p id="domain-help" class="mt-1 text-xs text-slate-500">
      Tulis tanpa <em>http://</em> atau <em>https://</em>. Contoh: <strong>lenbee.sekolah.id</strong>
@@ -87,7 +87,7 @@
   {{-- Database --}}
   <div>
    <label for="database_name" class="block text-sm font-semibold text-slate-700">
-    Nama Database <span class="text-rose-500">*</span>
+    Nama Database <span class="text-[#C49A72]">*</span>
    </label>
    <input
     id="database_name" name="database_name" type="text"
@@ -96,7 +96,7 @@
     aria-required="true" aria-invalid="{{ $errors->has('database_name') ? 'true' : 'false' }}"
     aria-describedby="{{ $errors->has('database_name') ? 'db-error' : '' }}"
    >
-   @error('database_name') <p id="db-error" class="mt-1 text-xs text-rose-500">{{ $message }}</p> @enderror
+   @error('database_name') <p id="db-error" class="mt-1 text-xs text-[#C49A72]">{{ $message }}</p> @enderror
   </div>
 
   {{-- Status Aktif --}}

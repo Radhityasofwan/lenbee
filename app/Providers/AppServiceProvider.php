@@ -6,6 +6,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
+use App\Models\AppSetting;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -22,6 +23,36 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Share app meta (PWA + branding) to all views
+        try {
+            $logoPath    = AppSetting::get('app_logo_path');
+            $faviconPath = AppSetting::get('app_favicon_path');
+            $icon192Path = AppSetting::get('app_icon_192_path');
+            $icon512Path = AppSetting::get('app_icon_512_path');
+
+            View::share('appMeta', [
+                'name'        => AppSetting::get('app_name', 'LMS Lenbee'),
+                'short_name'  => AppSetting::get('app_short_name', 'Lenbee'),
+                'description' => AppSetting::get('app_description', 'Platform Belajar Digital'),
+                'theme_color' => AppSetting::get('app_theme_color', '#D4A870'),
+                'bg_color'    => AppSetting::get('app_bg_color', '#F7F2EC'),
+                'logo_url'    => $logoPath    ? asset('storage/' . $logoPath)    : null,
+                'favicon_url' => $faviconPath ? asset('storage/' . $faviconPath) : null,
+                'icon_192_url'=> $icon192Path ? asset('storage/' . $icon192Path) : url('/icons/icon-192.png'),
+                'icon_512_url'=> $icon512Path ? asset('storage/' . $icon512Path) : url('/icons/icon-512.png'),
+            ]);
+        } catch (\Throwable $e) {
+            // DB not ready (e.g. during migrations) — use safe defaults
+            View::share('appMeta', [
+                'name' => 'LMS Lenbee', 'short_name' => 'Lenbee',
+                'description' => 'Platform Belajar Digital',
+                'theme_color' => '#D4A870', 'bg_color' => '#F7F2EC',
+                'logo_url' => null, 'favicon_url' => null,
+                'icon_192_url' => url('/icons/icon-192.png'),
+                'icon_512_url' => url('/icons/icon-512.png'),
+            ]);
+        }
+
         /**
          * View composer untuk menginjeksi Quick Actions berbasis role.
          * Berlaku otomatis pada komponen: resources/views/components/quick-actions.blade.php

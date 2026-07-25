@@ -59,7 +59,7 @@
 @endphp
 
 @if (session('success'))
- <div class="bg-white rounded-3xl border-2 border-[#f0ece6] shadow-[0_2px_12px_rgba(0,0,0,.04)] rounded-2xl px-4 py-3 text-sm text-emerald-700 mb-4">
+ <div class="bg-white rounded-3xl border-2 border-[#f0ece6] shadow-[0_2px_12px_rgba(0,0,0,.04)] rounded-2xl px-4 py-3 text-sm text-[#6B8A6B] mb-4">
  {{ session('success') }}
  </div>
 @endif

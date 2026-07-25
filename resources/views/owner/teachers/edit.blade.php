@@ -15,21 +15,21 @@
   <label class="block text-sm text-gray-600 mb-1">Nama</label>
   <input type="text" name="name" value="{{ old('name', $teacher->name) }}" required
    class="w-full rounded-lg border-gray-300 focus:ring-0">
-  @error('name') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+  @error('name') <p class="text-sm text-[#C49A72] mt-1">{{ $message }}</p> @enderror
  </div>
 
  <div>
   <label class="block text-sm text-gray-600 mb-1">Email</label>
   <input type="email" name="email" value="{{ old('email', $teacher->email) }}" required
    class="w-full rounded-lg border-gray-300 focus:ring-0">
-  @error('email') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+  @error('email') <p class="text-sm text-[#C49A72] mt-1">{{ $message }}</p> @enderror
  </div>
 
  <div>
   <label class="block text-sm text-gray-600 mb-1">Password (opsional)</label>
   <input type="password" name="password" placeholder="Biarkan kosong jika tidak diubah"
    class="w-full rounded-lg border-gray-300 focus:ring-0" minlength="8">
-  @error('password') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+  @error('password') <p class="text-sm text-[#C49A72] mt-1">{{ $message }}</p> @enderror
  </div>
 
  <div>
@@ -38,7 +38,7 @@
   <option value="1" {{ old('is_active', (int)$teacher->is_active) === 1 ? 'selected' : '' }}>Aktif</option>
   <option value="0" {{ old('is_active', (int)$teacher->is_active) === 0 ? 'selected' : '' }}>Nonaktif</option>
   </select>
-  @error('is_active') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+  @error('is_active') <p class="text-sm text-[#C49A72] mt-1">{{ $message }}</p> @enderror
  </div>
 
  <div class="pt-2 flex items-center gap-2">

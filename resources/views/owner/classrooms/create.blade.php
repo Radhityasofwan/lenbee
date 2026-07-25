@@ -35,16 +35,16 @@
   <div class="lg:col-span-1 space-y-6">
    {{-- Nama kelas --}}
    <div>
-   <label class="block text-sm font-semibold mb-1">Nama Kelas <span class="text-rose-500">*</span></label>
+   <label class="block text-sm font-semibold mb-1">Nama Kelas <span class="text-[#C49A72]">*</span></label>
    <input type="text" name="name" required
     value="{{ old('name') }}"
     class="w-full rounded-2xl border-slate-300700 bg-white/80 focus:ring-brand-400 focus:border-brand-400">
-   @error('name') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
+   @error('name') <p class="text-xs text-[#C49A72] mt-1">{{ $message }}</p> @enderror
    </div>
 
    {{-- Dropdown fallback sederhana --}}
    <div x-data="{ t: '{{ old('homeroom_teacher_id') }}' }">
-   <label class="block text-sm font-semibold mb-1">Wali Kelas <span class="text-rose-500">*</span></label>
+   <label class="block text-sm font-semibold mb-1">Wali Kelas <span class="text-[#C49A72]">*</span></label>
    <select name="homeroom_teacher_id" x-model="t"
     class="w-full rounded-2xl border-slate-300700 bg-white/80 focus:ring-brand-400 focus:border-brand-400">
     <option value="">— Pilih Guru —</option>
@@ -52,7 +52,7 @@
     <option value="{{ $u->id }}">{{ $u->name ?? ('User #'.$u->id) }}</option>
     @endforeach
    </select>
-   @error('homeroom_teacher_id') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
+   @error('homeroom_teacher_id') <p class="text-xs text-[#C49A72] mt-1">{{ $message }}</p> @enderror
    <p class="text-xs text-slate-500 mt-1">Anda juga bisa memilih lewat kartu di samping (otomatis mengisi dropdown ini).</p>
    </div>
 

@@ -13,10 +13,10 @@
  $statusBadge = function ($s) {
  $s = \Illuminate\Support\Str::of((string) $s)->lower()->value();
  return match ($s) {
-  'paid', 'lunas' => 'bg-emerald-100 text-emerald-700',
-  'pending', 'menunggu' => 'bg-amber-100 text-amber-700',
+  'paid', 'lunas' => 'bg-[#EDE6DC] text-[#6B8A6B]',
+  'pending', 'menunggu' => 'bg-[#F5EEE5] text-[#B8A080]',
   'defaulted', 'overdue','gagal bayar','terlambat'
-     => 'bg-rose-100 text-rose-700',
+     => 'bg-[#F5EEE5] text-[#C49A72]',
   'void', 'dibatalkan' => 'bg-slate-100 text-slate-700',
   default  => 'bg-slate-100 text-slate-700',
  };
@@ -68,11 +68,11 @@
   </div>
   <div class="rounded-2xl border border-gray-200 p-3">
    <div class="text-xs text-gray-500">Terbayar</div>
-   <div class="text-lg font-semibold text-emerald-600">{{ $fmt($paid) }}</div>
+   <div class="text-lg font-semibold text-[#6B8A6B]">{{ $fmt($paid) }}</div>
   </div>
   <div class="rounded-2xl border border-gray-200 p-3">
    <div class="text-xs text-gray-500">Sisa</div>
-   <div class="text-lg font-semibold {{ $balance > 0 ? 'text-rose-600' : 'text-gray-900' }}">
+   <div class="text-lg font-semibold {{ $balance > 0 ? 'text-[#C49A72]' : 'text-gray-900' }}">
    {{ $fmt($balance) }}
    </div>
   </div>
@@ -117,7 +117,7 @@
    <div class="text-gray-600 uppercase">
    {{ $t->method ?? ($t->channel ?? '-') }}
    </div>
-   <div class="font-semibold text-emerald-600 sm:text-right">
+   <div class="font-semibold text-[#6B8A6B] sm:text-right">
    {{ $fmt($t->amount ?? 0) }}
    </div>
   </div>
@@ -149,7 +149,7 @@
   @if ($hasWa($student?->whatsapp))
    <a href="{{ route('owner.invoices.remind', ['invoice' => $invoice->id, 'to' => 'student']) }}"
    target="_blank" rel="noopener"
-   class="px-4 py-2.5 text-xs rounded-lg border border-emerald-300 text-emerald-700 hover:bg-emerald-50">
+   class="px-4 py-2.5 text-xs rounded-lg border border-[#D4C4B0] text-[#6B8A6B] hover:bg-[#EDE6DC]">
    WA Siswa
    </a>
   @else
@@ -159,7 +159,7 @@
   @if ($hasWa($parent?->whatsapp))
    <a href="{{ route('owner.invoices.remind', ['invoice' => $invoice->id, 'to' => 'parent']) }}"
    target="_blank" rel="noopener"
-   class="px-4 py-2.5 text-xs rounded-lg border border-sky-300 text-sky-700 hover:bg-sky-50">
+   class="px-4 py-2.5 text-xs rounded-lg border border-[#D4C4B0] text-[#6B5B4A] hover:bg-[#EDE6DC]">
    WA Ortu
    </a>
   @else
@@ -181,7 +181,7 @@
    @csrf
    @method('PATCH')
    <button type="submit"
-    class="px-4 py-2.5 text-xs rounded-lg border border-rose-300 text-rose-600 hover:bg-rose-50">
+    class="px-4 py-2.5 text-xs rounded-lg border border-[#D4C4B0] text-[#C49A72] hover:bg-[#F5EEE5]">
     Batalkan
    </button>
    </form>

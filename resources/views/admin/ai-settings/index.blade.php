@@ -13,15 +13,15 @@
 <div class="space-y-6 max-w-3xl mx-auto">
 
  @if($noTenant)
- <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-5 text-center">
+ <div class="bg-[#F5EEE5] border-2 border-[#E8DFD0] rounded-2xl p-5 text-center">
   <div class="text-3xl mb-2">⚠️</div>
-  <h3 class="text-lg font-bold text-rose-700">Tidak Ada Tenant</h3>
-  <p class="text-sm text-rose-600 mt-1">
+  <h3 class="text-lg font-bold text-[#C49A72]">Tidak Ada Tenant</h3>
+  <p class="text-sm text-[#C49A72] mt-1">
    Belum ada tenant/lembaga terdaftar di sistem. Silakan buat tenant terlebih dahulu.
   </p>
   <a href="{{ route('admin.tenants.create') }}"
    class="inline-flex items-center gap-2 mt-3 px-5 py-2.5 rounded-full text-sm font-bold text-white shadow-md"
-   style="background:linear-gradient(135deg, #FF6B6B, #FF85A2)">
+   style="background:var(--grad-oak-walnut)">
    ➕ Buat Tenant Baru
   </a>
  </div>
@@ -48,23 +48,23 @@
 
  {{-- Status --}}
  @if(count($apiKeys) > 0)
- <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 flex items-center gap-3">
-  <div class="w-8 h-8 rounded-full bg-emerald-400 grid place-items-center shrink-0">
+ <div class="bg-[#EDE6DC] border-2 border-[#D4C4B0] rounded-2xl p-4 flex items-center gap-3">
+  <div class="w-8 h-8 rounded-full bg-[#8BAA8B] grid place-items-center shrink-0">
    <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5L20 6"/></svg>
   </div>
   <div>
-   <div class="text-sm font-bold text-emerald-800">{{ count($apiKeys) }} API Key Terkonfigurasi</div>
-   <div class="text-xs text-emerald-600">Auto-failover aktif. Rate-limit → pindah model → pindah key.</div>
+   <div class="text-sm font-bold text-[#5A7A5A]">{{ count($apiKeys) }} API Key Terkonfigurasi</div>
+   <div class="text-xs text-[#6B8A6B]">Auto-failover aktif. Rate-limit → pindah model → pindah key.</div>
   </div>
  </div>
  @else
- <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 flex items-center gap-3">
-  <div class="w-8 h-8 rounded-full bg-amber-400 grid place-items-center shrink-0">
+ <div class="bg-[#F5EEE5] border-2 border-[#D4C4B0] rounded-2xl p-4 flex items-center gap-3">
+  <div class="w-8 h-8 rounded-full bg-[#D4B89A] grid place-items-center shrink-0">
    <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
   </div>
   <div>
-   <div class="text-sm font-bold text-amber-800">Belum Ada API Key</div>
-   <div class="text-xs text-amber-600">Tambahkan minimal 1 API key dari Google AI Studio.</div>
+   <div class="text-sm font-bold text-[#6B5B4A]">Belum Ada API Key</div>
+   <div class="text-xs text-[#B8A080]">Tambahkan minimal 1 API key dari Google AI Studio.</div>
   </div>
  </div>
  @endif
@@ -86,7 +86,7 @@
      🔑 API Keys <span class="text-xs font-normal text-slate-400">(tambah banyak untuk unlimited quota)</span>
     </label>
     <button type="button" @click="addKey()"
-     class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-violet-100 text-violet-700 hover:bg-violet-200 transition-colors">
+     class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#F0EAE4] text-[#7A6548] hover:bg-[#E8DFD0] transition-colors">
      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
      Tambah Key
     </button>
@@ -102,7 +102,7 @@
         placeholder="Label (contoh: Key Pribadi)"
         class="flex-1 rounded-xl border-2 border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 placeholder-slate-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100 transition">
        <button type="button" @click="removeKey(idx)"
-        class="shrink-0 w-8 h-8 rounded-xl grid place-items-center text-rose-400 hover:bg-rose-50 hover:text-rose-600 transition-colors"
+        class="shrink-0 w-8 h-8 rounded-xl grid place-items-center text-[#C49A72] hover:bg-[#F5EEE5] hover:text-[#C49A72] transition-colors"
         x-show="keys.length > 1">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M3 6h18M9 6V4h6v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
        </button>
@@ -124,7 +124,7 @@
           x-show="k.show"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
         </button>
         <button type="button" @click="testSingleKey(k.key, idx)"
-         class="w-7 h-7 rounded-lg grid place-items-center text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition-colors"
+         class="w-7 h-7 rounded-lg grid place-items-center text-slate-400 hover:text-[#6B8A6B] hover:bg-[#EDE6DC] transition-colors"
          title="Test key ini">
          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5L20 6"/></svg>
         </button>
@@ -132,7 +132,7 @@
       </div>
       <div x-show="k.testResult" x-text="k.testResult"
        class="text-xs font-semibold"
-       :class="k.testOk ? 'text-emerald-600' : 'text-rose-500'"></div>
+       :class="k.testOk ? 'text-[#6B8A6B]' : 'text-[#C49A72]'"></div>
      </div>
     </div>
    </template>
@@ -142,7 +142,7 @@
    </div>
 
    <p class="mt-2 text-xs text-slate-400">
-    API key gratis: <a href="https://aistudio.google.com/apikey" target="_blank" class="text-violet-600 font-semibold hover:underline">Google AI Studio</a>.
+    API key gratis: <a href="https://aistudio.google.com/apikey" target="_blank" class="text-[#C4A882] font-semibold hover:underline">Google AI Studio</a>.
     Key disimpan <strong>terenkripsi</strong> (AES-256-CBC). Auto-failover: rate-limit → ganti model → ganti key.
    </p>
   </div>
@@ -184,12 +184,12 @@
     @endphp
     @foreach($featureList as $fKey => [$emoji, $label, $desc])
     @php $fl = $featureLimits[$fKey] ?? []; @endphp
-    <div class="p-4 rounded-2xl border-2 {{ in_array($fKey, $enabledFeatures) ? 'border-violet-200 bg-violet-50/30' : 'border-slate-100' }}">
+    <div class="p-4 rounded-2xl border-2 {{ in_array($fKey, $enabledFeatures) ? 'border-[#D4C4B0] bg-[#F0EAE4]/30' : 'border-slate-100' }}">
      <div class="flex flex-wrap items-start justify-between gap-3">
       <label class="flex items-start gap-3 cursor-pointer">
        <input type="checkbox" name="ai_features_enabled[]" value="{{ $fKey }}"
         {{ in_array($fKey, $enabledFeatures) ? 'checked' : '' }}
-        class="mt-0.5 rounded-lg border-slate-300 text-violet-600 focus:ring-violet-400 shrink-0">
+        class="mt-0.5 rounded-lg border-slate-300 text-[#C4A882] focus:ring-violet-400 shrink-0">
        <div>
         <div class="text-sm font-bold text-slate-700">{{ $emoji }} {{ $label }}</div>
         <div class="text-xs text-slate-400 mt-0.5">{{ $desc }}</div>
@@ -201,19 +201,19 @@
         <label class="block text-slate-400">Teacher/hr</label>
         <input type="number" name="ai_feature_limits[{{ $fKey }}][teacher_daily]" value="{{ $fl['teacher_daily'] ?? '' }}"
          min="1" max="9999" placeholder="50" style="width:45px"
-         class="rounded-lg border border-slate-200 px-1.5 py-1 text-center text-xs font-bold focus:border-violet-300 outline-none">
+         class="rounded-lg border border-slate-200 px-1.5 py-1 text-center text-xs font-bold focus:border-[#C4A882] outline-none">
        </div>
        <div class="text-center">
         <label class="block text-slate-400">Student/hr</label>
         <input type="number" name="ai_feature_limits[{{ $fKey }}][student_daily]" value="{{ $fl['student_daily'] ?? '' }}"
          min="1" max="9999" placeholder="30" style="width:45px"
-         class="rounded-lg border border-slate-200 px-1.5 py-1 text-center text-xs font-bold focus:border-violet-300 outline-none">
+         class="rounded-lg border border-slate-200 px-1.5 py-1 text-center text-xs font-bold focus:border-[#C4A882] outline-none">
        </div>
        <div class="text-center">
         <label class="block text-slate-400">/min</label>
         <input type="number" name="ai_feature_limits[{{ $fKey }}][per_minute]" value="{{ $fl['per_minute'] ?? '' }}"
          min="1" max="999" placeholder="10" style="width:40px"
-         class="rounded-lg border border-slate-200 px-1.5 py-1 text-center text-xs font-bold focus:border-violet-300 outline-none">
+         class="rounded-lg border border-slate-200 px-1.5 py-1 text-center text-xs font-bold focus:border-[#C4A882] outline-none">
        </div>
       </div>
      </div>
@@ -226,7 +226,7 @@
   <div class="flex items-center gap-3 pt-2">
    <button type="submit"
     class="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-bold text-white shadow-md hover:shadow-lg transition-all"
-    style="background:linear-gradient(135deg, #A78BFA, #C3AED6)">
+    style="background:var(--grad-maple-cherry)">
     💾 Simpan Konfigurasi
    </button>
   </div>
@@ -241,8 +241,8 @@
   </p>
   <div class="flex flex-wrap items-center gap-2">
    @foreach($fallbackChain as $i => $model)
-    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono font-bold {{ $i === 0 ? 'bg-violet-100 text-violet-700' : 'bg-slate-100 text-slate-600' }}">
-     <span class="w-5 h-5 rounded-full grid place-items-center text-[10px] text-white {{ $i === 0 ? 'bg-violet-500' : 'bg-slate-400' }}">{{ $i + 1 }}</span>
+    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono font-bold {{ $i === 0 ? 'bg-[#F0EAE4] text-[#7A6548]' : 'bg-slate-100 text-slate-600' }}">
+     <span class="w-5 h-5 rounded-full grid place-items-center text-[10px] text-white {{ $i === 0 ? 'bg-[#C4A882]' : 'bg-slate-400' }}">{{ $i + 1 }}</span>
      {{ $model }}
     </span>
     @if($i < count($fallbackChain) - 1)
@@ -262,19 +262,19 @@
   {{-- Active Session Indicator --}}
   @php $active = \App\Services\GeminiService::getActiveSession(); @endphp
   @if($active)
-  <div class="mb-4 p-3 rounded-xl bg-gradient-to-r from-violet-50 to-purple-50 border-2 border-violet-200 flex items-center gap-4">
+  <div class="mb-4 p-3 rounded-xl bg-gradient-to-r from-[#F0EAE4] to-[#F0EAE4] border-2 border-[#D4C4B0] flex items-center gap-4">
    <div class="flex items-center gap-2">
-    <span class="relative flex h-3 w-3"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-violet-400 opacity-75"></span><span class="relative inline-flex rounded-full h-3 w-3 bg-violet-500"></span></span>
-    <span class="text-xs font-bold text-violet-700">Live</span>
+    <span class="relative flex h-3 w-3"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#BEA58A] opacity-75"></span><span class="relative inline-flex rounded-full h-3 w-3 bg-[#C4A882]"></span></span>
+    <span class="text-xs font-bold text-[#7A6548]">Live</span>
    </div>
-   <div class="text-xs text-violet-700">
+   <div class="text-xs text-[#7A6548]">
     <span class="font-bold">Model:</span> <code class="bg-white/50 px-1.5 py-0.5 rounded text-[11px]">{{ $active['model'] }}</code>
     <span class="mx-2">|</span>
     <span class="font-bold">Key:</span> <code class="bg-white/50 px-1.5 py-0.5 rounded text-[11px]">{{ $active['key_label'] }}</code>
     <span class="mx-2">|</span>
     <span class="font-bold">Use Case:</span> <code class="bg-white/50 px-1.5 py-0.5 rounded text-[11px]">{{ $active['use_case'] }}</code>
    </div>
-   <span class="ml-auto text-[10px] text-violet-400">{{ $active['timestamp'] }}</span>
+   <span class="ml-auto text-[10px] text-[#BEA58A]">{{ $active['timestamp'] }}</span>
   </div>
   @endif
 
@@ -285,14 +285,14 @@
    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
     @foreach($apiKeys as $i => $k)
     <div class="flex items-center gap-2 p-2 rounded-xl bg-slate-50 text-xs">
-     <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+     <span class="w-2 h-2 rounded-full bg-[#D4C4B0] shrink-0"></span>
      <span class="font-bold text-slate-700 truncate">{{ $k['label'] }}</span>
      <code class="text-slate-400 text-[10px] ml-auto">{{ $k['masked'] }}</code>
     </div>
     @endforeach
    </div>
    @else
-   <p class="text-xs text-amber-600">⚠️ Belum ada API key. Tambahkan di form atas.</p>
+   <p class="text-xs text-[#B8A080]">⚠️ Belum ada API key. Tambahkan di form atas.</p>
    @endif
   </div>
 
@@ -320,7 +320,7 @@
      $used = $modelUsage[$useCase] ?? 0;
      $quota = $freeQuota[$model] ?? 100;
      $pct = $quota > 0 ? min(100, round(($used / $quota) * 100)) : 0;
-     $barColor = $pct > 80 ? 'bg-red-500' : ($pct > 50 ? 'bg-amber-500' : 'bg-emerald-500');
+     $barColor = $pct > 80 ? 'bg-[#C49A72]' : ($pct > 50 ? 'bg-[#C49A72]' : 'bg-[#D4C4B0]');
      $isDefault = $useCase === $defaultModel;
     @endphp
     <div class="flex items-center gap-3 text-xs">
@@ -331,7 +331,7 @@
      <div class="flex-1 h-2 rounded-full bg-slate-200 overflow-hidden">
       <div class="h-full rounded-full transition-all {{ $barColor }}" style="width:{{ $pct }}%"></div>
      </div>
-     <span class="w-16 text-right font-bold {{ $pct > 80 ? 'text-red-500' : 'text-slate-500' }}">{{ $used }}/{{ $quota }}</span>
+     <span class="w-16 text-right font-bold {{ $pct > 80 ? 'text-[#C49A72]' : 'text-slate-500' }}">{{ $used }}/{{ $quota }}</span>
     </div>
     @endforeach
    </div>

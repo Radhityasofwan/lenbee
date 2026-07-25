@@ -42,23 +42,23 @@
   <div class="divide-y divide-slate-100">
   @foreach($materials as $m)
    <a href="{{ route('student.materials.show', $m->id) }}"
-    class="flex items-center gap-4 p-4 hover:bg-sky-50/50 transition-colors group">
+    class="flex items-center gap-4 p-4 hover:bg-[#EDE6DC]/50 transition-colors group">
     {{-- Icon --}}
     <div class="w-10 h-10 rounded-xl grid place-items-center shrink-0" style="background:#D4F8F4">
      <span class="text-lg">📄</span>
     </div>
     {{-- Info --}}
     <div class="flex-1 min-w-0">
-     <p class="font-bold text-slate-800 text-sm truncate group-hover:text-sky-700 transition-colors">
+     <p class="font-bold text-slate-800 text-sm truncate group-hover:text-[#6B5B4A] transition-colors">
       {{ $m->title ?? 'Materi' }}
      </p>
      <p class="text-xs text-slate-400">
       {{ $m->program->title ?? '—' }}
-      @if($m->level)<span class="ml-2 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-600">{{ ucfirst($m->level) }}</span>@endif
+      @if($m->level)<span class="ml-2 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#EDE6DC] text-[#6B5B4A]">{{ ucfirst($m->level) }}</span>@endif
      </p>
     </div>
     {{-- Arrow --}}
-    <span class="text-slate-300 group-hover:text-sky-500 transition-colors">→</span>
+    <span class="text-slate-300 group-hover:text-[#C4A882] transition-colors">→</span>
    </a>
   @endforeach
   </div>

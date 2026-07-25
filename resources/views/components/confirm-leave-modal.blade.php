@@ -18,7 +18,7 @@
    <button @click="showConfirmModal = false" class="px-4 py-2 border border-slate-300 text-slate-700 font-semibold rounded-lg hover:bg-slate-50 transition">
     Batal
    </button>
-   <button @click="isDirty = false; window.softVisit(destinationUrl, { action: 'advance' })" class="px-4 py-2 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-500 transition">
+   <button @click="isDirty = false; window.softVisit(destinationUrl, { action: 'advance' })" class="px-4 py-2 bg-[#B08050] text-white font-semibold rounded-lg hover:bg-[#C49A72] transition">
     Ya, Lanjutkan
    </button>
   </div>

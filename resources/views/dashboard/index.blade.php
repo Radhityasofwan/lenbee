@@ -6,13 +6,13 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
  <!-- Welcome Section -->
  <div class="mb-8">
-  <div class="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-2xl p-8 text-white">
+  <div class="rounded-2xl p-8 text-white" style="background:var(--grad-oak-walnut)">
    <div class="flex items-center justify-between">
     <div>
      <h1 class="text-3xl font-bold mb-2">
       Selamat datang, {{ auth()->user()->name }}!
      </h1>
-     <p class="text-indigo-100 text-lg">
+     <p class="text-[#EDE6DC] text-lg">
       @if(auth()->user()->isSystemAdmin())
        Kelola seluruh sistem LMS-Mini
       @elseif(auth()->user()->isOwner())

@@ -49,7 +49,10 @@ use App\Http\Controllers\Teacher\AiGradeController as TeacherAiGradeController;
 use App\Http\Controllers\Teacher\AiAssistantController as TeacherAiAssistantController;
 use App\Http\Controllers\Teacher\AiQuestionController as TeacherAiQuestionController;
 use App\Http\Controllers\Teacher\AiFeedbackController as TeacherAiFeedbackController;
+use App\Http\Controllers\Teacher\StudentColorController as TeacherStudentColorController;
 use App\Http\Controllers\Admin\AiSettingsController as AdminAiSettingsController;
+use App\Http\Controllers\Admin\AppIdentityController as AdminAppIdentityController;
+use App\Http\Controllers\PwaController;
 
 // Student
 use App\Http\Controllers\Student\DashboardController as StudentDashboard;
@@ -74,6 +77,11 @@ use App\Http\Controllers\Parent\InvoiceController as ParentInvoiceController;
 
 Route::view('/', 'welcome')->name('welcome');
 Route::redirect('/home', '/dashboard', 301);
+
+// PWA public routes
+Route::get('/manifest.json', [PwaController::class, 'manifest'])->name('pwa.manifest');
+Route::get('/icons/icon-{size}.png', [PwaController::class, 'icon'])->where('size', '192|512')->name('pwa.icon');
+Route::get('/offline', [PwaController::class, 'offlinePage'])->name('pwa.offline');
 
 // Public media (storage/app/public) without symlink dependency
 Route::get('media/{path}', [MediaController::class, 'show'])
@@ -143,6 +151,11 @@ Route::middleware(['auth', 'verified', 'role:system_admin'])
             Route::post('/{section}/toggle', [App\Http\Controllers\Admin\WelcomeEditorController::class, 'toggle'])->name('toggle');
             Route::post('/seed', [App\Http\Controllers\Admin\WelcomeEditorController::class, 'seed'])->name('seed');
         });
+
+        // App Identity (PWA branding)
+        Route::get('app-identity', [AdminAppIdentityController::class, 'index'])->name('app-identity.index');
+        Route::put('app-identity', [AdminAppIdentityController::class, 'update'])->name('app-identity.update');
+        Route::delete('app-identity/{type}', [AdminAppIdentityController::class, 'deleteLogo'])->name('app-identity.delete');
     });
 
 // ===== Admin AI Settings =====
@@ -252,6 +265,7 @@ Route::middleware(['auth','verified','role:teacher','tenant.scope'])
                 Route::get('/submissions/{submission}', [TeacherAssignmentController::class, 'showSubmission'])
                     ->whereNumber('submission')->name('submissions.show');
                 Route::post('/grade', [TeacherAssignmentController::class,'grade'])->name('grade');
+                Route::post('/allow-reupload', [TeacherAssignmentController::class,'allowReupload'])->name('allow-reupload');
 
                 // Builder & Bank Soal
                 Route::get('/builder', [AssignmentBuilderController::class,'edit'])->name('builder');
@@ -262,6 +276,11 @@ Route::middleware(['auth','verified','role:teacher','tenant.scope'])
                     ->whereNumber('question')->name('questions.destroy');
                 Route::post('/questions/reorder', [AssignmentBuilderController::class,'reorder'])->name('questions.reorder');
                 Route::post('/autograde', [AssignmentBuilderController::class,'autoGradeAll'])->name('autograde');
+
+                // Soal kertas — upload/hapus file soal
+                Route::get('/paper', fn($assignment) => redirect()->route('teacher.assignments.builder', $assignment));
+                Route::post('/paper', [AssignmentBuilderController::class,'uploadPaper'])->name('paper.upload');
+                Route::delete('/paper', [AssignmentBuilderController::class,'deletePaper'])->name('paper.delete');
 
                 // Export/Import
                 Route::get('/export/excel', [AssignmentImportExportController::class,'exportExcel'])->name('export.excel');
@@ -305,12 +324,16 @@ Route::middleware(['auth','verified','role:teacher','tenant.scope'])
             ->whereNumber('schedule')->name('schedules.invoice');
         Route::post('schedules/{schedule}/reset', [TeacherScheduleController::class,'reset'])
             ->whereNumber('schedule')->name('schedules.reset');
+        Route::post('schedules/{schedule}/copy', [TeacherScheduleController::class,'copy'])
+            ->whereNumber('schedule')->name('schedules.copy');
         // Resource harus TERAKHIR agar tidak menangkap custom URL
         Route::resource('schedules', TeacherScheduleController::class)->scoped();
 
         // Teacher Invoices
         Route::get('invoices', [TeacherInvoiceController::class, 'index'])->name('invoices.index');
         Route::post('invoices', [TeacherInvoiceController::class, 'store'])->name('invoices.store');
+        Route::post('invoices/merge', [TeacherInvoiceController::class, 'merge'])->name('invoices.merge');
+        Route::get('invoices/{invoice}/pdf', [TeacherInvoiceController::class, 'pdf'])->whereNumber('invoice')->name('invoices.pdf');
         Route::get('invoices/{invoice}', [TeacherInvoiceController::class, 'show'])->name('invoices.show');
         Route::patch('invoices/{invoice}', [TeacherInvoiceController::class, 'update'])->name('invoices.update');
         Route::delete('invoices/{invoice}', [TeacherInvoiceController::class, 'destroy'])->name('invoices.destroy');
@@ -331,6 +354,10 @@ Route::middleware(['auth','verified','role:teacher','tenant.scope'])
 
         Route::get('reports', [TeacherReportController::class,'index'])->name('reports.index');
         Route::get('reports/export', [TeacherReportController::class,'export'])->name('reports.export');
+
+        // Settings
+        Route::get('settings/student-colors', [TeacherStudentColorController::class,'index'])->name('settings.student-colors.index');
+        Route::put('settings/student-colors', [TeacherStudentColorController::class,'update'])->name('settings.student-colors.update');
 
         // === AI Features (rate-limited: teacher 50/hr 10/min, student 30/hr 5/min) ===
         Route::prefix('ai')->name('ai.')->group(function () {
@@ -378,6 +405,9 @@ Route::middleware(['auth','verified','role:student','tenant.scope'])
 
         Route::get('/dashboard', [StudentDashboard::class,'index'])->name('dashboard');
 
+        // ===== Panduan =====
+        Route::view('panduan', 'student.guide')->name('guide');
+
         // ===== Classrooms (NEW) =====
         Route::get('classrooms', [\App\Http\Controllers\Student\ClassroomController::class, 'index'])
             ->name('classrooms.index');
@@ -404,6 +434,7 @@ Route::middleware(['auth','verified','role:student','tenant.scope'])
         Route::get('assignments', [StudentAssignmentController::class,'index'])->name('assignments.index');
         Route::get('assignments/{assignment}', [StudentAssignmentController::class,'show'])->name('assignments.show');
         Route::post('assignments/{assignment}/submit', [StudentAssignmentController::class,'submit'])->name('assignments.submit');
+        Route::post('assignments/{assignment}/answer-file', [StudentAssignmentController::class,'uploadAnswerFile'])->name('assignments.answer-file');
         Route::get('assignments/{assignment}/result', [StudentAssignmentController::class,'result'])->name('assignments.result');
 
         Route::get('schedules/calendar', [StudentScheduleController::class,'calendar'])->name('schedules.calendar');

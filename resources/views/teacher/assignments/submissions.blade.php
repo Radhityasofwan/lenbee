@@ -49,7 +49,7 @@
   {{-- Kelola Audiens --}}
   @if (Route::has('teacher.assignments.audience.edit'))
   <a href="{{ route('teacher.assignments.audience.edit', array_merge(['assignment'=>$assignment->id], $ctx)) }}"
-  class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-indigo-600 text-white font-semibold hover:bg-indigo-500 focus-ring">
+  class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl text-white font-semibold shadow-sm transition" style="background:var(--grad-oak-walnut)">
   Kelola Audiens
   </a>
   @endif
@@ -57,7 +57,7 @@
   {{-- Builder Soal --}}
   @if (Route::has('teacher.assignments.builder'))
   <a href="{{ route('teacher.assignments.builder', array_merge(['assignment'=>$assignment->id], $ctx)) }}"
-  class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-900 text-white font-semibold hover:bg-slate-800 :bg-white focus-ring">
+  class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl text-white font-semibold shadow-sm transition" style="background:var(--grad-walnut-maple)">
   Builder Soal
   </a>
   @endif
@@ -95,12 +95,12 @@
 
  {{-- ==================== NOTIFIKASI ==================== --}}
  @if (session('success'))
- <div class="bg-white rounded-3xl border-2 border-[#f0ece6] shadow-[0_2px_12px_rgba(0,0,0,.04)] rounded-2xl px-4 py-3 text-sm text-emerald-700 " role="status" aria-live="polite">
+ <div class="bg-white rounded-3xl border-2 border-[#f0ece6] shadow-[0_2px_12px_rgba(0,0,0,.04)] rounded-2xl px-4 py-3 text-sm text-[#6B8A6B] " role="status" aria-live="polite">
   {{ session('success') }}
  </div>
  @endif
  @if ($errors->any())
- <div class="bg-white rounded-3xl border-2 border-[#f0ece6] shadow-[0_2px_12px_rgba(0,0,0,.04)] rounded-2xl px-4 py-3 text-sm text-rose-700">
+ <div class="bg-white rounded-3xl border-2 border-[#f0ece6] shadow-[0_2px_12px_rgba(0,0,0,.04)] rounded-2xl px-4 py-3 text-sm text-[#C49A72]">
   <ul class="list-disc pl-5 space-y-1">
   @foreach ($errors->all() as $e)
    <li>{{ $e }}</li>
@@ -154,8 +154,7 @@
   {{-- Tombol --}}
   <div class="flex items-center gap-2">
    <button
-   class="inline-flex items-center justify-center px-4 py-2.5 rounded-2xl bg-brand-500 text-white font-semibold
-    hover:bg-brand-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-400 transition">
+   class="inline-flex items-center justify-center px-4 py-2.5 rounded-2xl text-white font-semibold shadow-sm transition" style="background:var(--grad-oak-walnut)">
    Filter
    </button>
    @if(request()->hasAny(['student_name','status']))
@@ -177,6 +176,7 @@
    <tr class="text-left text-slate-600 ">
    <th class="py-2.5 px-3">Siswa</th>
    <th class="py-2.5 px-3">Dikumpulkan Pada</th>
+   <th class="py-2.5 px-3">Tipe</th>
    <th class="py-2.5 px-3">Nilai</th>
    <th class="py-2.5 px-3 w-[360px] text-right">Aksi</th>
    </tr>
@@ -187,9 +187,10 @@
     $submittedAt = $s->submitted_at ? \Illuminate\Support\Carbon::parse($s->submitted_at) : null;
     $isGraded = filled($s->grade);
     $badgeClass = $isGraded
-    ? 'bg-emerald-100 text-emerald-700500/20 '
-    : 'bg-amber-100 text-amber-700500/20 ';
+    ? 'bg-[#EDE6DC] text-[#6B8A6B]500/20 '
+    : 'bg-[#F5EEE5] text-[#B8A080]500/20 ';
    @endphp
+   @php $hasPaperAnswer = !empty($s->answer_file_path); @endphp
    <tr class="hover:bg-slate-100 transition-colors transition">
     <td class="py-2.5 px-3">
     <a href="{{ route('teacher.assignments.submissions.show', array_merge(['assignment' => $assignment->id, 'submission' => $s->id], $ctx)) }}"
@@ -199,6 +200,17 @@
     </td>
     <td class="py-2.5 px-3">
     {{ $submittedAt ? $submittedAt->format('d M Y, H:i') : '—' }}
+    </td>
+    <td class="py-2.5 px-3">
+    @if($hasPaperAnswer)
+     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-[#F5EEE5] text-[#B8A080] font-semibold">
+      📄 Kertas
+     </span>
+    @else
+     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-[#EDE6DC] text-[#8B7355] font-semibold">
+      💻 Digital
+     </span>
+    @endif
     </td>
     <td class="py-2.5 px-3">
     @if($isGraded)
@@ -214,7 +226,7 @@
     <td class="py-2.5 px-3">
     <div class="flex items-center justify-end gap-2">
      <a href="{{ route('teacher.assignments.submissions.show', array_merge(['assignment' => $assignment->id, 'submission' => $s->id], $ctx)) }}"
-      class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-violet-50 text-violet-700 hover:bg-violet-100 transition-colors">
+      class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F0EAE4] text-[#7A6548] hover:bg-[#EDE6DC] transition-colors">
       📋 Review
      </a>
      <form method="post" action="{{ route('teacher.assignments.grade', array_merge(['assignment'=>$assignment->id], $ctx)) }}"
@@ -225,7 +237,7 @@
        value="{{ old('grade', $s->grade) }}"
        class="w-20 rounded-lg border border-slate-200 bg-white text-sm text-slate-800 focus:border-violet-400 focus:ring-1 focus:ring-violet-200 px-2 py-1"
        placeholder="Nilai">
-      <button class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors">
+      <button class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#EDE6DC] text-[#6B8A6B] hover:bg-[#EDE6DC] transition-colors">
       Simpan
       </button>
      </form>
@@ -253,19 +265,19 @@
 </div>
 
 {{-- AI Bulk Grade Essay --}}
-<div class="mt-6 p-4 sm:p-5 bg-gradient-to-r from-violet-50 to-purple-50 rounded-2xl border-2 border-violet-200">
+<div class="mt-6 p-4 sm:p-5 bg-gradient-to-r from-[#F0EAE4] to-[#F0EAE4] rounded-2xl border-2 border-[#D4C4B0]">
  <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
   <div>
-   <h3 class="text-sm font-bold text-violet-800 flex items-center gap-3">🤖 AI Nilai Massal <x-ai-usage-indicator role="teacher" /></h3>
-   <p class="text-xs text-violet-600">AI akan menilai SEMUA submission — semua tipe soal (PG, essay, benar/salah, menjodohkan). Termasuk yang sudah dinilai. Objektif & menyeluruh.</p>
+   <h3 class="text-sm font-bold text-[#7A6548] flex items-center gap-3">🤖 AI Nilai Massal <x-ai-usage-indicator role="teacher" /></h3>
+   <p class="text-xs text-[#C4A882]">AI akan menilai SEMUA submission — semua tipe soal (PG, essay, benar/salah, menjodohkan). Termasuk yang sudah dinilai. Objektif & menyeluruh.</p>
   </div>
   <button type="button" id="aiBulkGradeBtn" onclick="aiBulkGrade()"
    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold text-white shadow-md hover:shadow-lg transition-all disabled:opacity-50"
-   style="background:linear-gradient(135deg,#A78BFA,#C3AED6)">
+   style="background:var(--grad-maple-cherry)">
    <span id="aiBulkGradeIcon">🚀</span> Nilai Semua Essay dengan AI
   </button>
  </div>
- <div id="aiBulkGradeResult" class="hidden mt-3 p-3 bg-white rounded-xl border border-violet-100 text-sm max-h-80 overflow-y-auto"></div>
+ <div id="aiBulkGradeResult" class="hidden mt-3 p-3 bg-white rounded-xl border border-[#D4C4B0] text-sm max-h-80 overflow-y-auto"></div>
 </div>
 
 <script>
@@ -273,7 +285,7 @@ async function aiBulkGrade(){
  var b=document.getElementById('aiBulkGradeBtn'),i=document.getElementById('aiBulkGradeIcon'),r=document.getElementById('aiBulkGradeResult');
  if(!confirm('AI akan menilai SEMUA submission (semua tipe soal). Termasuk yang sudah dinilai. Lanjutkan?')) return;
  b.disabled=true;i.textContent='⏳';
- r.className='mt-3 p-3 bg-blue-50 rounded-xl border border-blue-200 text-sm max-h-80 overflow-y-auto';
+ r.className='mt-3 p-3 bg-[#EDE6DC] rounded-xl border border-[#D4C4B0] text-sm max-h-80 overflow-y-auto';
  r.innerHTML='<div class="text-center py-2">AI sedang menilai submission... Mohon tunggu (beberapa detik per siswa).</div>';
  r.classList.remove('hidden');
  try{
@@ -281,34 +293,34 @@ async function aiBulkGrade(){
   var d=await resp.json();
   if(d.success){
    i.textContent='✅';
-   r.className='mt-3 p-4 bg-emerald-50 rounded-xl border border-emerald-200 text-sm max-h-80 overflow-y-auto space-y-2';
-   var html='<div class="font-bold text-emerald-700">✅ Selesai! '+d.message+'</div>';
-   if(d.data&&d.data.length){d.data.forEach(function(f){html+='<div class="p-2 bg-white rounded-lg"><span class="font-bold text-xs">'+f.student+'</span> — Skor: <span class="font-bold text-emerald-600">'+f.score+'</span><br><span class="text-xs text-slate-500">💬 '+(f.feedback||'')+'</span></div>';})}
+   r.className='mt-3 p-4 bg-[#EDE6DC] rounded-xl border border-[#D4C4B0] text-sm max-h-80 overflow-y-auto space-y-2';
+   var html='<div class="font-bold text-[#6B8A6B]">✅ Selesai! '+d.message+'</div>';
+   if(d.data&&d.data.length){d.data.forEach(function(f){html+='<div class="p-2 bg-white rounded-lg"><span class="font-bold text-xs">'+f.student+'</span> — Skor: <span class="font-bold text-[#6B8A6B]">'+f.score+'</span><br><span class="text-xs text-slate-500">💬 '+(f.feedback||'')+'</span></div>';})}
    r.innerHTML=html;
    setTimeout(function(){location.reload()},2000);
   }else{
-   i.textContent='❌';r.className='mt-3 p-3 bg-rose-50 rounded-xl border border-rose-200 text-sm';
+   i.textContent='❌';r.className='mt-3 p-3 bg-[#F5EEE5] rounded-xl border border-[#E8DFD0] text-sm';
    r.textContent='Gagal: '+(d.error||d.message||'Unknown error');
   }
- }catch(e){i.textContent='❌';r.className='mt-3 p-3 bg-rose-50 rounded-xl border border-rose-200 text-sm';r.textContent='Error: '+e.message;}
+ }catch(e){i.textContent='❌';r.className='mt-3 p-3 bg-[#F5EEE5] rounded-xl border border-[#E8DFD0] text-sm';r.textContent='Error: '+e.message;}
  finally{b.disabled=false;r.classList.remove('hidden');}
 }
 </script>
 
 {{-- AI Feedback Massal --}}
-<div class="mt-6 p-4 sm:p-5 bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl border-2 border-amber-200">
+<div class="mt-6 p-4 sm:p-5 bg-gradient-to-r from-[#F5EEE5] to-[#F5EEE5] rounded-2xl border-2 border-[#D4C4B0]">
  <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
   <div>
-   <h3 class="text-sm font-bold text-amber-800 flex items-center gap-2">📢 AI Feedback Massal</h3>
-   <p class="text-xs text-amber-600">Generate feedback personal untuk SEMUA siswa dalam satu klik.</p>
+   <h3 class="text-sm font-bold text-[#6B5B4A] flex items-center gap-2">📢 AI Feedback Massal</h3>
+   <p class="text-xs text-[#B8A080]">Generate feedback personal untuk SEMUA siswa dalam satu klik.</p>
   </div>
   <button type="button" id="aiFeedbackBtn" onclick="aiMassFeedback()"
    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold text-white shadow-md hover:shadow-lg transition-all disabled:opacity-50"
-   style="background:linear-gradient(135deg,#FFB347,#FFD89B)">
+   style="background:var(--grad-teak-elm)">
    <span id="aiFeedbackIcon">⚡</span> Generate Feedback
   </button>
  </div>
- <div id="aiFeedbackResult" class="hidden mt-3 p-3 bg-white rounded-xl border border-amber-100 text-sm max-h-80 overflow-y-auto"></div>
+ <div id="aiFeedbackResult" class="hidden mt-3 p-3 bg-white rounded-xl border border-[#D4C4B0] text-sm max-h-80 overflow-y-auto"></div>
 </div>
 
 <script>
@@ -316,7 +328,7 @@ async function aiMassFeedback(){
  var b=document.getElementById('aiFeedbackBtn'),i=document.getElementById('aiFeedbackIcon'),r=document.getElementById('aiFeedbackResult');
  if(!confirm('Generate feedback personal untuk semua submission? Ini akan memanggil AI untuk setiap siswa.')) return;
  b.disabled=true;i.textContent='⏳';
- r.className='mt-3 p-3 bg-blue-50 rounded-xl border border-blue-200 text-sm max-h-80 overflow-y-auto';
+ r.className='mt-3 p-3 bg-[#EDE6DC] rounded-xl border border-[#D4C4B0] text-sm max-h-80 overflow-y-auto';
  r.innerHTML='<div class="text-center py-2">AI sedang membuat feedback untuk setiap siswa... Mohon tunggu.</div>';
  r.classList.remove('hidden');
 
@@ -327,18 +339,18 @@ async function aiMassFeedback(){
   var d=await resp.json();
   if(d.success&&d.data){
    i.textContent='✅';
-   r.className='mt-3 p-4 bg-emerald-50 rounded-xl border border-emerald-200 text-sm max-h-80 overflow-y-auto space-y-2';
-   var html='<div class="font-bold text-emerald-700">✅ Feedback untuk '+d.data.length+' siswa:</div>';
+   r.className='mt-3 p-4 bg-[#EDE6DC] rounded-xl border border-[#D4C4B0] text-sm max-h-80 overflow-y-auto space-y-2';
+   var html='<div class="font-bold text-[#6B8A6B]">✅ Feedback untuk '+d.data.length+' siswa:</div>';
    d.data.forEach(function(f){
     html+='<div class="p-2 bg-white rounded-lg"><span class="font-bold text-xs">'+f.name+'</span><br><span class="text-xs text-slate-600">💬 '+f.feedback+'</span></div>';
    });
    r.innerHTML=html;
   }else{
-   i.textContent='❌';r.className='mt-3 p-3 bg-rose-50 rounded-xl border border-rose-200 text-sm';
+   i.textContent='❌';r.className='mt-3 p-3 bg-[#F5EEE5] rounded-xl border border-[#E8DFD0] text-sm';
    r.textContent='Gagal: '+(d.error||'Unknown');
   }
  }catch(e){
-  i.textContent='❌';r.className='mt-3 p-3 bg-rose-50 rounded-xl border border-rose-200 text-sm';
+  i.textContent='❌';r.className='mt-3 p-3 bg-[#F5EEE5] rounded-xl border border-[#E8DFD0] text-sm';
   r.textContent='Error: '+e.message;
  }finally{b.disabled=false;r.classList.remove('hidden');}
 }

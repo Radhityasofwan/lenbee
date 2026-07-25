@@ -35,7 +35,7 @@
   {{-- BRAND HEADER DI POJOK KIRI ATAS --}}
   <div class="absolute top-6 flex items-center gap-2">
    <a href="{{ url('/') }}" class="inline-flex items-center gap-2">
-    <span class="h-10 w-10 rounded-2xl bg-gradient-to-tr from-brand-500 to-sky-400 grid place-items-center text-white shadow">
+    <span class="h-10 w-10 rounded-2xl bg-gradient-to-tr from-brand-500 to-[#88A8B8] grid place-items-center text-white shadow">
      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <path d="M12 3 1 8l11 5 9-4.09V16h2V8L12 3Zm0 13L5 12v4l7 3 7-3v-4l-7 4Z"/>
      </svg>
@@ -86,7 +86,7 @@
     transform: translate(-50%, 0);"
   >
    <div
-   class="relative avatar-glow bg-gradient-to-tr from-brand-500 to-sky-400
+   class="relative avatar-glow bg-gradient-to-tr from-brand-500 to-[#88A8B8]
      rounded-full p-4 sm:p-5 shadow-2xl ring-4 ring-white/60
      
      transition-transform duration-300

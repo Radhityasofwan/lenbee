@@ -31,20 +31,20 @@
   <div>
   <label class="block text-xs font-semibold text-gray-600 mb-1">Dari Tanggal</label>
   <input type="date" name="date_from" value="{{ $dateFrom }}"
-   class="w-full rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500">
+   class="w-full rounded-lg border-gray-300 focus:border-[#C4A882] focus:ring-[#C4A882]">
   </div>
 
   {{-- Date to --}}
   <div>
   <label class="block text-xs font-semibold text-gray-600 mb-1">Sampai Tanggal</label>
   <input type="date" name="date_to" value="{{ $dateTo }}"
-   class="w-full rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500">
+   class="w-full rounded-lg border-gray-300 focus:border-[#C4A882] focus:ring-[#C4A882]">
   </div>
 
   {{-- Status --}}
   <div>
   <label class="block text-xs font-semibold text-gray-600 mb-1">Status</label>
-  <select name="status" class="w-full rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500">
+  <select name="status" class="w-full rounded-lg border-gray-300 focus:border-[#C4A882] focus:ring-[#C4A882]">
    <option value="all" {{ $status==='all'?'selected':'' }}>Semua</option>
    <option value="completed" {{ $status==='completed'?'selected':'' }}>Completed</option>
    <option value="pending" {{ $status==='pending'?'selected':'' }}>Pending</option>
@@ -55,7 +55,7 @@
   {{-- Sort --}}
   <div>
   <label class="block text-xs font-semibold text-gray-600 mb-1">Urutkan</label>
-  <select name="sort" class="w-full rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500">
+  <select name="sort" class="w-full rounded-lg border-gray-300 focus:border-[#C4A882] focus:ring-[#C4A882]">
    <option value="latest" {{ $sort==='latest'?'selected':'' }}>Terbaru → Terlama</option>
    <option value="oldest" {{ $sort==='oldest'?'selected':'' }}>Terlama → Terbaru</option>
   </select>
@@ -104,11 +104,11 @@
     <td class="py-3 px-4">
      @php $s = strtolower($tx->status ?? ''); @endphp
      @if($s === 'completed')
-     <span class="inline-flex items-center px-2 py-0.5 text-xs rounded-full bg-green-100 text-green-700">Completed</span>
+     <span class="inline-flex items-center px-2 py-0.5 text-xs rounded-full bg-[#EDE6DC] text-[#6B8A6B]">Completed</span>
      @elseif($s === 'pending')
      <span class="inline-flex items-center px-2 py-0.5 text-xs rounded-full bg-yellow-100 text-yellow-700">Pending</span>
      @elseif($s === 'failed')
-     <span class="inline-flex items-center px-2 py-0.5 text-xs rounded-full bg-red-100 text-red-700">Failed</span>
+     <span class="inline-flex items-center px-2 py-0.5 text-xs rounded-full bg-[#F5EEE5] text-[#7A6548]">Failed</span>
      @else
      <span class="inline-flex items-center px-2 py-0.5 text-xs rounded-full bg-gray-100 text-gray-600">{{ $tx->status ?? '-' }}</span>
      @endif

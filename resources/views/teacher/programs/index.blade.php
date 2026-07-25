@@ -33,9 +33,9 @@
  };
  $levelBadge = function ($level) {
  return match((string) $level) {
-  'basic' => 'bg-sky-100 text-sky-700500/20300',
-  'intermediate' => 'bg-amber-100 text-amber-700500/20 ',
-  'advance' => 'bg-violet-100 text-violet-700500/20300',
+  'basic' => 'bg-[#EDE6DC] text-[#6B5B4A]500/20300',
+  'intermediate' => 'bg-[#F5EEE5] text-[#B8A080]500/20 ',
+  'advance' => 'bg-[#F0EAE4] text-[#7A6548]500/20300',
   default => 'bg-slate-100 text-slate-700 ',
  };
  };
@@ -49,7 +49,7 @@
   @if (Route::has('teacher.programs.create'))
   <a href="{{ route('teacher.programs.create', $ctx) }}"
    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl text-white font-bold shadow-md hover:shadow-lg transition-all text-sm"
-   style="background:linear-gradient(135deg,#60A5FA,#3B82F6)">
+   style="background:var(--grad-teak-elm)">
    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M11 11V5h2v6h6v2h-6v6h-2v-6H5v-2h6Z"/></svg>
    Program Baru
   </a>
@@ -116,7 +116,7 @@
   @php
    $isActive = !empty($p->is_active);
    $badgeCls = $isActive
-   ? 'bg-emerald-100 text-emerald-700500/20 '
+   ? 'bg-[#EDE6DC] text-[#6B8A6B]500/20 '
    : 'bg-slate-100 text-slate-700 ';
    $badgeTxt = $isActive ? 'Aktif' : 'Tidak Aktif';
 
@@ -151,7 +151,7 @@
      @csrf
      @method('DELETE')
      <button type="submit"
-      class="px-4 py-2.5 rounded-lg bg-rose-500/90 text-white text-xs font-semibold hover:bg-rose-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rose-400">
+      class="px-4 py-2.5 rounded-lg bg-[#C49A72] text-white text-xs font-semibold hover:bg-[#B08050] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#C49A72]">
      Hapus
      </button>
     </form>
@@ -183,7 +183,7 @@
    @php
     $isActive = !empty($p->is_active);
     $badgeCls = $isActive
-    ? 'bg-emerald-100 text-emerald-700500/20 '
+    ? 'bg-[#EDE6DC] text-[#6B8A6B]500/20 '
     : 'bg-slate-100 text-slate-700 ';
     $badgeTxt = $isActive ? 'Aktif' : 'Tidak Aktif';
 
@@ -216,7 +216,7 @@
       @method('DELETE')
       <button
       type="submit"
-      class="inline-flex items-center px-4 py-2.5 rounded-lg bg-rose-500/90 text-white text-xs font-semibold hover:bg-rose-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rose-400 transition">
+      class="inline-flex items-center px-4 py-2.5 rounded-lg bg-[#C49A72] text-white text-xs font-semibold hover:bg-[#B08050] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#C49A72] transition">
       Hapus
       </button>
      </form>

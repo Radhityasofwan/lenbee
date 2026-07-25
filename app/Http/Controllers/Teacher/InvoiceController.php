@@ -22,7 +22,7 @@ class InvoiceController extends Controller
             ->whereNotNull('hourly_rate')
             ->where('hourly_rate', '>', 0)
             ->whereDoesntHave('invoices')
-            ->with('student:id,name')
+            ->with('student:id,name,billing_start_day')
             ->orderBy('start_time', 'desc')
             ->get();
 
@@ -40,6 +40,43 @@ class InvoiceController extends Controller
         return view('teacher.invoices.index', compact('readyToInvoice', 'invoices', 'students'));
     }
 
+    /** Download PDF untuk satu invoice */
+    public function pdf(Invoice $invoice)
+    {
+        $user = Auth::user();
+        abort_unless(
+            $invoice->schedules()->where('teacher_id', $user->id)->exists() || $invoice->tenant_id === $user->tenant_id,
+            403
+        );
+
+        $invoice->load(['schedules.student:id,name', 'student:id,name']);
+
+        $from = $invoice->issue_date?->format('Y-m-d') ?? now()->format('Y-m-d');
+        $to   = $invoice->issue_date?->format('Y-m-d') ?? now()->format('Y-m-d');
+
+        $html = view('teacher.invoices.pdf-bulk', [
+            'invoices' => collect([$invoice]),
+            'from'     => $from,
+            'to'       => $to,
+            'teacher'  => $user,
+        ])->render();
+
+        $dompdf = new \Dompdf\Dompdf([
+            'isHtml5ParserEnabled' => true,
+            'isRemoteEnabled'      => false,
+            'defaultFont'          => 'DejaVu Sans',
+        ]);
+        $dompdf->loadHtml($html, 'UTF-8');
+        $dompdf->setPaper('A4', 'portrait');
+        $dompdf->render();
+
+        $filename = 'invoice-' . $invoice->invoice_number . '.pdf';
+
+        return response($dompdf->output(), 200)
+            ->header('Content-Type', 'application/pdf')
+            ->header('Content-Disposition', 'attachment; filename="' . $filename . '"');
+    }
+
     /** Detail invoice */
     public function show(Invoice $invoice)
     {
@@ -52,6 +89,66 @@ class InvoiceController extends Controller
         $invoice->load(['schedules.student:id,name', 'student:id,name']);
 
         return view('teacher.invoices.show', compact('invoice'));
+    }
+
+    /**
+     * Gabung jadwal-jadwal terpilih menjadi satu invoice baru.
+     * POST /teacher/invoices/merge
+     */
+    public function merge(Request $request)
+    {
+        $user = Auth::user();
+
+        $validated = $request->validate([
+            'schedule_ids'   => ['required', 'array', 'min:1'],
+            'schedule_ids.*' => ['integer', 'exists:schedules,id'],
+        ]);
+
+        $schedules = \App\Models\Schedule::whereIn('id', $validated['schedule_ids'])
+            ->where('tenant_id', $user->tenant_id)
+            ->where('teacher_id', $user->id)
+            ->where('status', \App\Models\Schedule::STATUS_COMPLETED)
+            ->whereDoesntHave('invoices')
+            ->with('student:id,name')
+            ->orderBy('start_time')
+            ->get();
+
+        if ($schedules->isEmpty()) {
+            return back()->with('error', 'Tidak ada jadwal valid untuk digabung.');
+        }
+
+        // Pastikan semua jadwal milik siswa yang sama
+        $studentIds = $schedules->pluck('student_id')->unique();
+        if ($studentIds->count() > 1) {
+            return back()->with('error', 'Jadwal yang digabung harus milik siswa yang sama.');
+        }
+
+        $totalAmount = $schedules->sum(fn($s) => $s->total_fee);
+        if ($totalAmount <= 0) {
+            return back()->with('error', 'Total biaya Rp 0. Pastikan tarif per jam sudah diisi.');
+        }
+
+        $firstDate  = $schedules->first()->start_time->translatedFormat('d M Y');
+        $lastDate   = $schedules->last()->start_time->translatedFormat('d M Y');
+        $periodDesc = $firstDate === $lastDate ? $firstDate : "{$firstDate} – {$lastDate}";
+
+        $invoice = \App\Models\Invoice::create([
+            'tenant_id'      => $user->tenant_id,
+            'student_id'     => $studentIds->first(),
+            'invoice_number' => \App\Models\Invoice::generateInvoiceNumber($user->tenant),
+            'issue_date'     => now(),
+            'due_date'       => now()->addDays(7),
+            'amount'         => $totalAmount,
+            'total_amount'   => $totalAmount,
+            'status'         => 'pending',
+            'description'    => "Biaya les {$periodDesc} — {$schedules->count()} sesi",
+            'category'       => 'les',
+        ]);
+
+        $invoice->schedules()->sync($schedules->pluck('id'));
+
+        return redirect()->route('teacher.invoices.show', $invoice)
+            ->with('success', "Invoice untuk {$schedules->count()} sesi berhasil digabung.");
     }
 
     /** Simpan invoice manual */

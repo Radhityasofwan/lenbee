@@ -44,7 +44,7 @@
   {{-- Nama --}}
   <div>
    <label for="name" class="block text-sm font-semibold text-slate-700">
-    Nama <span class="text-rose-500">*</span>
+    Nama <span class="text-[#C49A72]">*</span>
    </label>
    <input
     id="name" name="name" type="text"
@@ -57,20 +57,20 @@
      'px-3 py-2 text-sm text-slate-800',
      'placeholder-slate-400',
      'focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent',
-     'aria-invalid:ring-2 aria-invalid:ring-rose-400' => $errors->has('name'),
+     'aria-invalid:ring-2 aria-invalid:ring-[#C49A72]' => $errors->has('name'),
     ])
     aria-invalid="{{ $errors->has('name') ? 'true' : 'false' }}"
     aria-describedby="{{ $errors->has('name') ? 'name-error' : '' }}"
    >
    @error('name')
-    <p id="name-error" class="mt-1 text-xs text-rose-500">{{ $message }}</p>
+    <p id="name-error" class="mt-1 text-xs text-[#C49A72]">{{ $message }}</p>
    @enderror
   </div>
 
   {{-- Email --}}
   <div>
    <label for="email" class="block text-sm font-semibold text-slate-700">
-    Email <span class="text-rose-500">*</span>
+    Email <span class="text-[#C49A72]">*</span>
    </label>
    <input
     id="email" name="email" type="email"
@@ -88,7 +88,7 @@
     aria-describedby="{{ $errors->has('email') ? 'email-error' : '' }}"
    >
    @error('email')
-    <p id="email-error" class="mt-1 text-xs text-rose-500">{{ $message }}</p>
+    <p id="email-error" class="mt-1 text-xs text-[#C49A72]">{{ $message }}</p>
    @enderror
   </div>
 
@@ -112,7 +112,7 @@
      </button>
     </div>
     @error('password')
-     <p id="password-error" class="mt-1 text-xs text-rose-500">{{ $message }}</p>
+     <p id="password-error" class="mt-1 text-xs text-[#C49A72]">{{ $message }}</p>
     @else
      <p id="password-help" class="mt-1 text-xs text-slate-500">Biarkan kosong jika tidak ingin mengubah password.</p>
     @enderror
@@ -140,7 +140,7 @@
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
    <div>
     <label for="role" class="block text-sm font-semibold text-slate-700">
-     Role <span class="text-rose-500">*</span>
+     Role <span class="text-[#C49A72]">*</span>
     </label>
     <select id="role" name="role" x-model="role" required
      class="mt-1 block w-full rounded-2xl bg-white/70 border border-slate-200/70 px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent">
@@ -150,7 +150,7 @@
       </option>
      @endforeach
     </select>
-    @error('role') <p class="mt-1 text-xs text-rose-500">{{ $message }}</p> @enderror
+    @error('role') <p class="mt-1 text-xs text-[#C49A72]">{{ $message }}</p> @enderror
    </div>
 
    <div>
@@ -165,7 +165,7 @@
       <option value="{{ $t->id }}" @selected(old('tenant_id', $user->tenant_id) == $t->id)>{{ $t->name }}</option>
      @endforeach
     </select>
-    @error('tenant_id') <p class="mt-1 text-xs text-rose-500">{{ $message }}</p> @enderror
+    @error('tenant_id') <p class="mt-1 text-xs text-[#C49A72]">{{ $message }}</p> @enderror
    </div>
   </div>
 

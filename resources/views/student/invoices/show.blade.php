@@ -11,10 +11,10 @@
  $statusBadge = function ($s) {
  $s = \Illuminate\Support\Str::of((string)$s)->lower()->value();
  return match ($s) {
-  'paid', 'lunas' => 'bg-emerald-100 text-emerald-700500/15 ',
-  'pending', 'menunggu' => 'bg-amber-100 text-amber-700500/15 ',
+  'paid', 'lunas' => 'bg-[#EDE6DC] text-[#6B8A6B] ',
+  'pending', 'menunggu' => 'bg-[#F5EEE5] text-[#B8A080] ',
   'defaulted', 'overdue','gagal bayar','terlambat'
-     => 'bg-rose-100 text-rose-700500/15300',
+     => 'bg-[#F5EEE5] text-[#C49A72]',
   'void', 'dibatalkan' => 'bg-slate-100 text-slate-700 ',
   default  => 'bg-slate-100 text-slate-700 ',
  };
@@ -75,11 +75,11 @@
   </div>
   <div class="rounded-2xl bg-white shadow-[0_3px_16px_rgba(0,0,0,.03)] rounded-3xl border-2 border-[#f0ece6] shadow-[0_3px_16px_rgba(0,0,0,.03)] hover:shadow-[0_10px_30px_rgba(0,0,0,.05)] transition-all duration-250 shadow-[0_2px_12px_rgba(0,0,0,.04)] p-3 text-center">
    <div class="text-xs text-slate-500 ">Terbayar</div>
-   <div class="text-lg font-bold text-emerald-600 ">{{ $fmt($paid) }}</div>
+   <div class="text-lg font-bold text-[#6B8A6B] ">{{ $fmt($paid) }}</div>
   </div>
   <div class="rounded-2xl bg-white shadow-[0_3px_16px_rgba(0,0,0,.03)] rounded-3xl border-2 border-[#f0ece6] shadow-[0_3px_16px_rgba(0,0,0,.03)] hover:shadow-[0_10px_30px_rgba(0,0,0,.05)] transition-all duration-250 shadow-[0_2px_12px_rgba(0,0,0,.04)] p-3 text-center">
    <div class="text-xs text-slate-500 ">Sisa</div>
-   <div class="text-lg font-bold {{ $balance>0 ? 'text-rose-600300' : '' }}">{{ $fmt($balance) }}</div>
+   <div class="text-lg font-bold {{ $balance>0 ? 'text-[#C49A72]' : '' }}">{{ $fmt($balance) }}</div>
   </div>
   <div class="rounded-2xl bg-white shadow-[0_3px_16px_rgba(0,0,0,.03)] rounded-3xl border-2 border-[#f0ece6] shadow-[0_3px_16px_rgba(0,0,0,.03)] hover:shadow-[0_10px_30px_rgba(0,0,0,.05)] transition-all duration-250 shadow-[0_2px_12px_rgba(0,0,0,.04)] p-3 text-center">
    <div class="text-xs text-slate-500 ">Kategori</div>
@@ -89,44 +89,84 @@
  </x-slot:actions>
  </div>
 
- {{-- ===== DESKRIPSI / ITEM ===== --}}
- <div class="bg-white shadow-[0_3px_16px_rgba(0,0,0,.03)] rounded-3xl border-2 border-[#f0ece6] shadow-[0_3px_16px_rgba(0,0,0,.03)] hover:shadow-[0_10px_30px_rgba(0,0,0,.05)] transition-all duration-250 shadow-[0_2px_12px_rgba(0,0,0,.04)] rounded-2xl ring-1 ring-slate-900/5 shadow-[0_2px_12px_rgba(0,0,0,.04)] p-4 sm:p-6">
+ {{-- ===== JADWAL TERKAIT ===== --}}
+ @if($invoice->relationLoaded('schedules') && $invoice->schedules->isNotEmpty())
  @php
-  $hasLines = method_exists($invoice, 'lines') && ($invoice->lines?->count() ?? 0) > 0;
+  $schedules = $invoice->schedules->sortBy('start_time');
+  $totalDuration = $schedules->sum(fn($s) => $s->duration ?? 0);
+  $earliestDate  = $schedules->first()?->start_time?->format('d M Y');
+  $latestDate    = $schedules->last()?->start_time?->format('d M Y');
  @endphp
- @if($hasLines)
-  <h3 class="font-semibold text-slate-800 mb-3">Item</h3>
-  <div class="overflow-x-auto">
-  <table class="table-clean bg-white shadow-[0_3px_16px_rgba(0,0,0,.03)] rounded-3xl border-2 border-[#f0ece6] shadow-[0_3px_16px_rgba(0,0,0,.03)] hover:shadow-[0_10px_30px_rgba(0,0,0,.05)] transition-all duration-250 shadow-[0_3px_16px_rgba(0,0,0,.03)] overflow-hidden w-full text-sm">
-   <thead class="text-left border-b border-slate-200/70700/60">
-   <tr>
-    <th class="py-2.5 pr-4 text-slate-600 ">Produk / Deskripsi</th>
-    <th class="px-4 text-slate-600 ">Qty</th>
-    <th class="px-4 text-slate-600 ">Harga</th>
-    <th class="pl-4 text-slate-600 ">Subtotal</th>
-   </tr>
-   </thead>
-   <tbody class="divide-y divide-slate-200/70 ">
-   @foreach($invoice->lines as $ln)
-    <tr class="hover:bg-slate-100 transition-colors transition-colors">
-    <td class="py-2.5 pr-4 text-slate-800 ">
-     {{ $ln->product->name ?? $ln->description ?? '—' }}
-    </td>
-    <td class="px-4 text-slate-600 whitespace-nowrap">{{ $ln->qty ?? 0 }}</td>
-    <td class="px-4 text-slate-800 whitespace-nowrap">{{ $fmt($ln->price ?? 0) }}</td>
-    <td class="pl-4 text-slate-800 font-semibold whitespace-nowrap">{{ $fmt($ln->subtotal ?? 0) }}</td>
-    </tr>
-   @endforeach
-   </tbody>
-  </table>
+ <div class="bg-white rounded-3xl border-2 border-[#f0ece6] shadow-[0_2px_12px_rgba(0,0,0,.04)] p-4 sm:p-6">
+  <div class="flex items-center justify-between mb-4">
+   <h3 class="font-semibold text-slate-800">
+    Rincian Jadwal Les
+    <span class="ml-2 text-xs font-normal text-slate-400">({{ $schedules->count() }} sesi · {{ $totalDuration }} jam)</span>
+   </h3>
+   @if($earliestDate && $latestDate && $earliestDate !== $latestDate)
+   <span class="text-xs text-slate-400">{{ $earliestDate }} – {{ $latestDate }}</span>
+   @endif
   </div>
- @else
-  <h3 class="font-semibold text-slate-800 mb-1">Deskripsi</h3>
-  <p class="text-sm text-slate-600 ">
-  {{ $invoice->description ?: '—' }}
-  </p>
- @endif
+  <div class="space-y-2">
+   @foreach($schedules as $s)
+   @php
+    $fee = $s->total_fee ?? 0;
+    $rate = (float)($s->hourly_rate ?? 0);
+    $dur  = $s->duration ?? 0;
+   @endphp
+   <div class="flex items-start justify-between gap-4 p-3 rounded-2xl bg-slate-50">
+    <div class="flex items-start gap-3 min-w-0">
+     <div class="shrink-0 w-10 text-center pt-0.5">
+      <div class="text-sm font-extrabold text-slate-700">{{ $s->start_time?->format('d') ?? '—' }}</div>
+      <div class="text-[10px] text-slate-400 uppercase">{{ $s->start_time?->format('M') ?? '' }}</div>
+     </div>
+     <div class="min-w-0">
+      <p class="text-sm font-semibold text-slate-800 truncate">{{ $s->title }}</p>
+      <p class="text-xs text-slate-500 mt-0.5">
+       {{ $s->start_time?->format('H:i') ?? '—' }}
+       @if($s->end_time) – {{ $s->end_time->format('H:i') }} @endif
+       @if($dur > 0) · {{ $dur }} jam @endif
+       @if($s->teacher) · {{ $s->teacher->name }} @endif
+      </p>
+      @if($rate > 0)
+      <p class="text-xs text-slate-400 mt-0.5">{{ $fmt($rate) }}/jam</p>
+      @endif
+     </div>
+    </div>
+    <div class="shrink-0 text-right">
+     @if($fee > 0)
+      <p class="text-sm font-bold text-slate-800">{{ $fmt($fee) }}</p>
+     @else
+      <p class="text-xs text-slate-400">—</p>
+     @endif
+     @php $attStatus = $s->attendances?->first()?->status ?? null; @endphp
+     @if($attStatus)
+      <span class="text-[10px] px-1.5 py-0.5 rounded-full font-semibold
+       {{ $attStatus === 'present' ? 'bg-[#EDE6DC] text-[#6B8A6B]' : ($attStatus === 'late' ? 'bg-[#F5EEE5] text-[#B8A080]' : 'bg-[#F5EEE5] text-[#C49A72]') }}">
+       {{ match($attStatus) { 'present' => 'Hadir', 'late' => 'Terlambat', 'absent' => 'Tidak Hadir', default => $attStatus } }}
+      </span>
+     @endif
+    </div>
+   </div>
+   @endforeach
+  </div>
+
+  {{-- Subtotal rincian --}}
+  @php $subTotal = $schedules->sum(fn($s) => $s->total_fee ?? 0); @endphp
+  @if($subTotal > 0)
+  <div class="mt-3 pt-3 border-t border-slate-100 flex justify-between items-center">
+   <span class="text-xs text-slate-500">Total {{ $schedules->count() }} sesi</span>
+   <span class="text-sm font-extrabold text-slate-800">{{ $fmt($subTotal) }}</span>
+  </div>
+  @endif
  </div>
+ @else
+ {{-- Fallback: tampilkan deskripsi saja --}}
+ <div class="bg-white rounded-3xl border-2 border-[#f0ece6] shadow-[0_2px_12px_rgba(0,0,0,.04)] p-4 sm:p-6">
+  <h3 class="font-semibold text-slate-800 mb-1">Deskripsi</h3>
+  <p class="text-sm text-slate-600">{{ $invoice->description ?: '—' }}</p>
+ </div>
+ @endif
 
  {{-- ===== PEMBAYARAN ===== --}}
  <div class="bg-white shadow-[0_3px_16px_rgba(0,0,0,.03)] rounded-3xl border-2 border-[#f0ece6] shadow-[0_3px_16px_rgba(0,0,0,.03)] hover:shadow-[0_10px_30px_rgba(0,0,0,.05)] transition-all duration-250 shadow-[0_2px_12px_rgba(0,0,0,.04)] rounded-2xl ring-1 ring-slate-900/5 shadow-[0_2px_12px_rgba(0,0,0,.04)] p-4 sm:p-6">
@@ -139,7 +179,7 @@
   <div class="text-slate-600 uppercase">
    {{ $t->method ?? ($t->channel ?? '-') }}
   </div>
-  <div class="font-semibold text-emerald-600 sm:text-right">
+  <div class="font-semibold text-[#6B8A6B] sm:text-right">
    {{ $fmt($t->amount ?? 0) }}
   </div>
   </div>

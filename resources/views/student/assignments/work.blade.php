@@ -34,14 +34,207 @@
  ])->values());
 
  $answersJson = json_encode($savedAnswers);
+ $hasPaper = !empty($assignment->paper_file_path);
+ $paperAlreadySubmitted = !empty($submission->answer_file_path);
+ $hasDigitalQuestions = $qTotal > 0;
 @endphp
+
+{{-- ==================== SOAL KERTAS ==================== --}}
+@if($hasPaper)
+@php
+ $paperExt   = strtolower(pathinfo($assignment->paper_file_path, PATHINFO_EXTENSION));
+ $ansExt     = $paperAlreadySubmitted ? strtolower(pathinfo($submission->answer_file_path, PATHINFO_EXTENSION)) : null;
+ $ansIsImg   = $paperAlreadySubmitted && in_array($ansExt, ['jpg','jpeg','png','webp','heic']);
+ $uploadCount = (int) ($submission->answer_upload_count ?? 0);
+ $uploadLimitReached = $uploadCount >= 3 && !$submission->override_upload_limit;
+@endphp
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#F5EEE5] via-[#F5EEE5] to-[#F5EEE5] p-4" id="paper-mode">
+ <div class="w-full max-w-lg space-y-4">
+
+  {{-- Header --}}
+  <div class="text-center">
+   <div class="w-14 h-14 rounded-3xl bg-[#F5EEE5] flex items-center justify-center mx-auto mb-3">
+    <span class="text-2xl">📄</span>
+   </div>
+   <h1 class="text-xl font-extrabold text-slate-800">{{ $title }}</h1>
+   <p class="text-sm text-slate-500 mt-0.5">{{ $programName }}</p>
+  </div>
+
+  {{-- Flash messages --}}
+  @if(session('success'))
+  <div class="flex items-start gap-3 p-4 rounded-2xl bg-[#EDE6DC] border border-[#D4C4B0]">
+   <span class="text-xl shrink-0">✅</span>
+   <p class="text-sm font-semibold text-[#5A7A5A]">{{ session('success') }}</p>
+  </div>
+  @endif
+  @if($errors->has('file') || $errors->has('answer_file'))
+  <div class="flex items-start gap-3 p-4 rounded-2xl bg-[#F5EEE5] border border-[#E8DFD0]">
+   <span class="text-xl shrink-0">❌</span>
+   <p class="text-sm font-semibold text-[#C49A72]">{{ $errors->first('file') ?: $errors->first('answer_file') }}</p>
+  </div>
+  @endif
+
+  {{-- Step 1: Download soal --}}
+  <div class="bg-white rounded-3xl ring-1 ring-[#D4C4B0] p-5 shadow-sm">
+   <h2 class="text-sm font-bold text-slate-700 mb-3 flex items-center gap-2">
+    <span class="w-6 h-6 rounded-full bg-[#C49A72] text-white text-xs font-extrabold flex items-center justify-center shrink-0">1</span>
+    Download & Kerjakan Soal
+   </h2>
+   <a href="{{ Storage::disk('public')->url($assignment->paper_file_path) }}" target="_blank" rel="noopener"
+    class="flex items-center gap-3 p-4 rounded-2xl bg-[#F5EEE5] border-2 border-[#D4C4B0] hover:bg-[#F5EEE5] transition group">
+    <div class="w-10 h-10 rounded-xl {{ $paperExt === 'pdf' ? 'bg-[#F5EEE5]' : 'bg-[#EDE6DC]' }} flex items-center justify-center shrink-0">
+     <span class="text-xl">{{ $paperExt === 'pdf' ? '📋' : '🖼️' }}</span>
+    </div>
+    <div class="min-w-0 flex-1">
+     <p class="text-sm font-bold text-[#6B5B4A]">Soal {{ strtoupper($paperExt) }}</p>
+     <p class="text-xs text-[#B8A080]">Klik untuk download / buka</p>
+    </div>
+    <svg class="w-5 h-5 text-[#C4A882] group-hover:translate-x-1 transition-transform shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+   </a>
+   <p class="text-xs text-slate-400 mt-2">Kerjakan di kertas, lalu foto atau scan jawaban Anda.</p>
+  </div>
+
+  {{-- Step 2: Upload jawaban --}}
+  <div class="bg-white rounded-3xl ring-1 ring-slate-200 p-5 shadow-sm"
+   x-data="{ dragging: false, fileName: '', preview: null, showForm: {{ ($paperAlreadySubmitted && !$uploadLimitReached) ? 'false' : 'true' }} }">
+   <div class="flex items-center justify-between mb-1">
+    <div>
+     <h2 class="text-sm font-bold text-slate-700 flex items-center gap-2">
+      <span class="w-6 h-6 rounded-full {{ $paperAlreadySubmitted ? 'bg-[#D4C4B0]' : 'bg-[#D4C4B0]' }} text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+       {{ $paperAlreadySubmitted ? '✓' : '2' }}
+      </span>
+      Upload Jawaban
+     </h2>
+     <p class="text-[11px] text-slate-400 ml-8">Upload ke-{{ $uploadCount }}/3</p>
+    </div>
+    @if($paperAlreadySubmitted && !$uploadLimitReached)
+    <button type="button" @click="showForm = !showForm"
+     class="text-xs font-semibold text-slate-500 hover:text-[#C4A882] underline underline-offset-2">
+     <span x-show="!showForm">Ganti file</span>
+     <span x-show="showForm" x-cloak>Batalkan</span>
+    </button>
+    @endif
+   </div>
+
+   {{-- Preview file yang sudah dikirim --}}
+   @if($paperAlreadySubmitted)
+   <div class="mb-3">
+    @if($ansIsImg)
+     <div class="rounded-2xl overflow-hidden border border-[#D4C4B0] bg-[#EDE6DC] mb-3 cursor-zoom-in"
+          x-data="{ zoom: false }" @click="zoom = true">
+      <img src="{{ Storage::disk('public')->url($submission->answer_file_path) }}"
+           alt="Jawaban dikirim" class="w-full max-h-40 object-contain">
+      <p class="text-center text-xs text-[#6B8A6B] font-semibold py-1.5">✓ Jawaban sudah dikirim · Klik untuk zoom</p>
+      {{-- Zoom modal --}}
+      <div x-show="zoom" @click.self="zoom=false" x-cloak
+           class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+       <div class="relative max-w-4xl w-full">
+        <button @click.stop="zoom=false" class="absolute -top-10 right-0 text-white/80 hover:text-white text-3xl leading-none">✕</button>
+        <img src="{{ Storage::disk('public')->url($submission->answer_file_path) }}"
+             alt="Jawaban kertas" class="w-full rounded-2xl shadow-2xl">
+       </div>
+      </div>
+     </div>
+    @else
+     <div class="flex items-center gap-3 p-3 rounded-2xl bg-[#EDE6DC] border border-[#D4C4B0] mb-3">
+      <span class="text-2xl">✅</span>
+      <div class="min-w-0 flex-1">
+       <p class="text-sm font-bold text-[#5A7A5A]">Jawaban sudah dikirim</p>
+       <a href="{{ Storage::disk('public')->url($submission->answer_file_path) }}" target="_blank"
+          class="text-xs text-[#6B8A6B] underline">
+        Lihat file ({{ strtoupper($ansExt) }})
+       </a>
+      </div>
+     </div>
+    @endif
+   </div>
+   @endif
+
+   {{-- Upload form (sembunyikan jika limit tercapai) --}}
+   @if($uploadLimitReached)
+   <div class="mt-4 text-center py-4">
+    <p class="text-sm text-[#B8A080] font-semibold">⏳ Batas upload ({{ $uploadCount }}×) tercapai</p>
+    <p class="text-xs text-[#C4A882] mt-1">Kamu sudah mencapai batas maksimal 3× upload. Hubungi guru untuk mendapatkan izin upload ulang.</p>
+   </div>
+   @else
+   <div x-show="showForm" @if(!$paperAlreadySubmitted) @else x-cloak @endif>
+    <form method="POST" action="{{ route('student.assignments.answer-file', $assignment->id) }}"
+     enctype="multipart/form-data"
+     @dragover.prevent="dragging = true"
+     @dragleave.prevent="dragging = false"
+     @drop.prevent="
+      dragging = false;
+      const f = $event.dataTransfer.files[0];
+      if(f){ fileName = f.name; $refs.ansFile.files = $event.dataTransfer.files;
+       if(f.type.startsWith('image/')){ const r=new FileReader(); r.onload=e=>{preview=e.target.result}; r.readAsDataURL(f); } else { preview=null; }
+      }">
+     @csrf
+     <label class="flex flex-col items-center justify-center w-full rounded-2xl border-2 border-dashed cursor-pointer transition-colors p-6"
+      :class="dragging ? 'border-[#C4A882] bg-[#EDE6DC]' : 'border-[#E8DFD0] bg-[#F8F3EC] hover:border-[#D4C4B0] hover:bg-[#F5F0EA]'">
+      <template x-if="preview">
+       <img :src="preview" class="w-full max-h-40 object-contain rounded-xl mb-3">
+      </template>
+      <template x-if="!preview">
+       <div class="text-center">
+        <p class="text-3xl mb-2">📷</p>
+        <p x-show="!fileName" class="text-sm font-semibold text-slate-600">Foto / scan jawaban Anda</p>
+        <p x-show="fileName" class="text-sm font-bold text-[#7A6548]" x-text="fileName"></p>
+        <p class="text-xs text-slate-400 mt-1">JPG, PNG, PDF, HEIC — maks 30 MB</p>
+       </div>
+      </template>
+      <p x-show="fileName && !preview" class="text-sm font-bold text-[#7A6548] mt-2" x-text="fileName"></p>
+      <input type="file" name="answer_file" x-ref="ansFile"
+       accept=".pdf,.jpg,.jpeg,.png,.webp,.heic" class="hidden"
+       @change="
+        fileName = $event.target.files[0]?.name || '';
+        const f = $event.target.files[0];
+        if(f && f.type.startsWith('image/')){ const r=new FileReader(); r.onload=e=>{preview=e.target.result}; r.readAsDataURL(f); } else { preview=null; }
+       ">
+     </label>
+     <button type="submit"
+      class="mt-3 w-full px-4 py-3 rounded-2xl text-white text-sm font-bold transition-all shadow-md"
+      style="background:var(--grad-oak-walnut)"
+      :disabled="!fileName" :class="fileName ? 'opacity-100' : 'opacity-40 cursor-not-allowed'">
+      {{ $paperAlreadySubmitted ? '🔄 Perbarui Jawaban' : '📤 Kirim Jawaban' }}
+     </button>
+    </form>
+   </div>
+   @endif {{-- /upload limit reached else --}}
+  </div>
+
+  {{-- Step 3: Soal digital (jika ada) --}}
+  @if($hasDigitalQuestions)
+  <div class="bg-white rounded-3xl ring-1 ring-[#D4C4B0] p-4 shadow-sm">
+   <h2 class="text-sm font-bold text-slate-700 flex items-center gap-2 mb-2">
+    <span class="w-6 h-6 rounded-full bg-slate-200 text-slate-600 text-xs font-extrabold flex items-center justify-center shrink-0">3</span>
+    Soal Digital (Opsional)
+   </h2>
+   <p class="text-xs text-slate-400 mb-3">Tugas ini juga memiliki {{ $qTotal }} soal digital yang bisa dikerjakan langsung di sini.</p>
+   <button onclick="document.getElementById('paper-mode').style.display='none'; document.getElementById('quiz-app').style.display='flex';"
+    class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-semibold text-white transition"
+    style="background:var(--grad-oak-walnut)">
+    💻 Kerjakan Soal Digital →
+   </button>
+  </div>
+  @endif
+
+  {{-- Back --}}
+  <div class="text-center">
+   <a href="{{ $backUrl }}" class="text-xs text-slate-400 hover:text-slate-600 underline underline-offset-2">← Kembali ke daftar tugas</a>
+  </div>
+
+ </div>
+</div>
+@endif
 
 {{-- ==================== FULLSCREEN QUIZ OVERLAY ==================== --}}
 <div id="quiz-app" class="fixed inset-0 z-[100] flex items-center justify-center"
-     x-data="quizApp()" x-init="init()" x-cloak>
+     x-data="quizApp()" x-init="init()" x-cloak
+     @if($hasPaper && $hasDigitalQuestions) style="display:none" @endif
+     @if($hasPaper && !$hasDigitalQuestions) style="display:none" @endif>
 
  {{-- Animated background --}}
- <div class="absolute inset-0 bg-gradient-to-br from-indigo-900 via-violet-800 to-purple-900">
+ <div class="absolute inset-0 bg-gradient-to-br from-[#4A3728] via-[#6B5B4A] to-[#5A4A3A]">
   <div class="absolute inset-0 opacity-20"
        style="background-image: radial-gradient(circle at 20% 80%, rgba(168,85,247,.3) 0%, transparent 50%),
                           radial-gradient(circle at 80% 20%, rgba(99,102,241,.3) 0%, transparent 50%),
@@ -59,7 +252,7 @@
 
   {{-- ===== HEADER ===== --}}
   <div class="shrink-0 rounded-t-3xl px-6 sm:px-8 pt-6 pb-4"
-       style="background:linear-gradient(135deg,#6366F1,#8B5CF6,#A855F7)">
+       style="background:var(--grad-oak-walnut)">
    <div class="flex items-center justify-between mb-1">
     <div class="min-w-0 flex-1">
      <p class="text-white/60 text-[11px] font-bold tracking-wider uppercase">{{ $programName }}</p>
@@ -87,7 +280,7 @@
              class="w-2.5 h-2.5 rounded-full transition-all duration-300"
              :class="i === currentIdx
                      ? 'bg-white scale-125 shadow-[0_0_10px_rgba(255,255,255,.5)]'
-                     : (answers[q.id] !== undefined ? 'bg-emerald-300' : 'bg-white/30 hover:bg-white/50')"
+                     : (answers[q.id] !== undefined ? 'bg-[#A8C4A8]' : 'bg-white/30 hover:bg-white/50')"
              :title="'Soal ' + (i + 1)"></button>
     </template>
    </div>
@@ -115,16 +308,16 @@
        <div>
         <div class="flex items-center gap-3 mb-3">
          <span class="shrink-0 w-9 h-9 rounded-2xl grid place-items-center text-sm font-extrabold text-white shadow-lg"
-               style="background:linear-gradient(135deg,#6366F1,#8B5CF6)"
+               style="background:var(--grad-oak-walnut)"
                x-text="i + 1"></span>
          <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider"
                :class="{
-                'bg-violet-100 text-violet-700': q.type === 'multiple_choice',
-                'bg-emerald-100 text-emerald-700': q.type === 'true_false',
-                'bg-amber-100 text-amber-700': q.type === 'short_answer',
-                'bg-rose-100 text-rose-700': q.type === 'essay',
-                'bg-sky-100 text-sky-700': q.type === 'file_upload',
-                'bg-pink-100 text-pink-700': q.type === 'matching',
+                'bg-[#F0EAE4] text-[#7A6548]': q.type === 'multiple_choice',
+                'bg-[#EDE6DC] text-[#6B5B4A]': q.type === 'true_false',
+                'bg-[#F5EEE5] text-[#7A6548]': q.type === 'short_answer',
+                'bg-[#F5EEE5] text-[#B08050]': q.type === 'essay',
+                'bg-[#EDE6DC] text-[#7A6548]': q.type === 'file_upload',
+                'bg-[#F0EAE4] text-[#7A6548]': q.type === 'matching',
                }"
                x-text="{
                 'multiple_choice': 'Pilihan Ganda',
@@ -143,19 +336,19 @@
         <template x-for="(opt, oi) in q.options" :key="opt.id">
          <label class="flex items-center gap-4 p-4 rounded-2xl cursor-pointer transition-all duration-200 border-2 group"
                 :class="isSelected(q, opt)
-                        ? 'border-indigo-400 bg-indigo-50 shadow-[0_4px_20px_rgba(99,102,241,.15)] scale-[1.01]'
-                        : 'border-slate-200 bg-white hover:border-slate-300 hover:shadow-md'">
+                        ? 'border-[#C4A882] bg-[#F8F3EC] shadow-[0_4px_20px_rgba(196,168,130,.15)] scale-[1.01]'
+                        : 'border-[#E8DFD0] bg-[#FEFCFA] hover:border-[#D4C4B0] hover:shadow-md'">
           <div class="shrink-0 w-10 h-10 rounded-xl grid place-items-center text-sm font-extrabold transition-all duration-200"
                :class="isSelected(q, opt)
-                       ? 'bg-indigo-600 text-white shadow-lg scale-110'
+                       ? 'bg-[#A88B6A] text-white shadow-lg scale-110'
                        : 'bg-slate-100 text-slate-400 group-hover:bg-slate-200'"
                x-text="String.fromCharCode(65 + oi)"></div>
           <span class="flex-1 text-sm font-semibold"
-                :class="isSelected(q, opt) ? 'text-indigo-800' : 'text-slate-700'"
+                :class="isSelected(q, opt) ? 'text-[#7A6548]' : 'text-slate-700'"
                 x-text="opt.text"></span>
           <div class="shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all duration-200"
                :class="isSelected(q, opt)
-                       ? 'border-indigo-600 bg-indigo-600'
+                       ? 'border-[#A88B6A] bg-[#A88B6A]'
                        : 'border-slate-300 group-hover:border-slate-400'">
            <svg x-show="isSelected(q, opt)" class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
           </div>
@@ -178,16 +371,16 @@
         <textarea
          :name="'q['+q.id+'][text]'"
          rows="6"
-         x-model="answers[q.id]?.text || ''"
+         :value="answers[q.id]?.text || ''"
          @input="setTextAnswer(q.id, $event.target.value)"
-         class="w-full rounded-2xl border-2 border-slate-200 p-4 text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:border-indigo-400 focus:ring-4 focus:ring-indigo-50 transition-all resize-y"
+         class="w-full rounded-2xl border-2 border-slate-200 p-4 text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:border-[#C4A882] focus:ring-4 focus:ring-[#F0EAE0] transition-all resize-y"
          placeholder="Tulis jawabanmu di sini..."></textarea>
         <p class="text-xs text-slate-400 mt-2">Tulis jawaban selengkap mungkin ✍️</p>
        </div>
 
        {{-- === FILE UPLOAD === --}}
        <div x-show="q.type === 'file_upload'">
-        <div class="rounded-2xl border-2 border-dashed border-slate-300 p-8 text-center hover:border-indigo-400 transition-colors cursor-pointer"
+        <div class="rounded-2xl border-2 border-dashed border-[#D4C4B0] p-8 text-center hover:border-[#C4A882] transition-colors cursor-pointer"
              @click="$refs['file-'+q.id]?.click()"
              @dragover.prevent class="bg-slate-50/50">
          <input type="file"
@@ -200,10 +393,10 @@
          <p class="text-xs text-slate-400 mt-1" x-show="!answers[q.id]?.fileName">
           PDF, DOC, PPT, gambar, atau file lainnya
          </p>
-         <div x-show="answers[q.id]?.fileName" class="mt-3 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 text-sm font-semibold">
+         <div x-show="answers[q.id]?.fileName" class="mt-3 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#F8F3EC] text-[#7A6548] text-sm font-semibold">
           <span>📎</span>
           <span x-text="answers[q.id]?.fileName"></span>
-          <button type="button" @click.stop="clearFile(q)" class="ml-2 text-indigo-400 hover:text-indigo-600">✕</button>
+          <button type="button" @click.stop="clearFile(q)" class="ml-2 text-[#C4A882] hover:text-[#BEA58A]">✕</button>
          </div>
         </div>
        </div>
@@ -235,7 +428,7 @@
              x-show="currentIdx < total - 1"
              @click="next()"
              class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-white font-bold text-sm shadow-lg hover:shadow-xl transition-all"
-             style="background:linear-gradient(135deg,#6366F1,#8B5CF6)">
+             style="background:var(--grad-oak-walnut)">
       Lanjut
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
      </button>
@@ -244,7 +437,7 @@
              x-show="currentIdx === total - 1"
              @click="confirmSubmit()"
              class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-white font-bold text-sm shadow-lg hover:shadow-xl transition-all animate-pulse"
-             style="background:linear-gradient(135deg,#10B981,#34D399)">
+             style="background:var(--grad-maple-cherry)">
       <span>✅ Kumpulkan!</span>
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
      </button>
@@ -252,7 +445,7 @@
 
     {{-- Unanswered warning --}}
     <div x-show="currentIdx === total - 1 && unansweredCount > 0" class="mt-4 text-center">
-     <p class="text-xs text-amber-600 bg-amber-50 rounded-xl px-4 py-2 inline-flex items-center gap-2">
+     <p class="text-xs text-[#B8A080] bg-[#F5EEE5] rounded-xl px-4 py-2 inline-flex items-center gap-2">
       ⚠️ <span x-text="unansweredCount"></span> soal belum dijawab
      </p>
     </div>
@@ -273,7 +466,7 @@
     <p class="text-sm text-slate-500 mb-2">
      <span x-text="answeredCount"></span> dari <span x-text="total"></span> soal sudah dijawab
     </p>
-    <p x-show="unansweredCount > 0" class="text-sm text-amber-600 font-semibold mb-4">
+    <p x-show="unansweredCount > 0" class="text-sm text-[#B8A080] font-semibold mb-4">
      ⚠️ Masih ada <span x-text="unansweredCount"></span> soal belum dijawab!
     </p>
     <div class="flex gap-3 mt-4">
@@ -283,7 +476,7 @@
      </button>
      <button @click="doSubmit()"
              class="flex-1 px-4 py-3 rounded-2xl text-white font-bold text-sm shadow-lg hover:shadow-xl transition-all"
-             style="background:linear-gradient(135deg,#10B981,#34D399)">
+             style="background:var(--grad-maple-cherry)">
       Ya, Kumpulkan! ✅
      </button>
     </div>

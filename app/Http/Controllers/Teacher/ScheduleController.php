@@ -60,6 +60,12 @@ class ScheduleController extends Controller
         if ($from) $query->whereDate($startCol, '>=', $from);
         if ($to) $query->whereDate($startCol, '<=', $to);
 
+        // Filter: by student
+        $studentId = $request->get('student_id');
+        if ($studentId && $this->hasScheduleColumn('student_id')) {
+            $query->where('student_id', (int) $studentId);
+        }
+
         // Filter: paid status (via invoices)
         $paid = $request->get('paid');
         if ($paid === '1') {
@@ -72,8 +78,8 @@ class ScheduleController extends Controller
         }
 
         // Order
-        $query->orderByRaw('CASE WHEN '.$startCol.' >= ? THEN 0 ELSE 1 END', [$now])
-              ->orderBy($startCol, 'asc');
+        $sort = in_array($request->get('sort'), ['asc', 'desc']) ? $request->get('sort') : 'asc';
+        $query->orderBy($startCol, $sort);
 
         $schedules = $query->paginate(20)->withQueryString();
 
@@ -87,7 +93,13 @@ class ScheduleController extends Controller
             });
         }
 
-        return view('teacher.schedules.index', compact('schedules'));
+        // Load stored color preferences for this teacher
+        $studentColors = DB::table('teacher_student_colors')
+            ->where('teacher_id', $user->id)
+            ->pluck('color', 'student_id')
+            ->toArray();
+
+        return view('teacher.schedules.index', compact('schedules', 'studentColors'));
     }
 
     public function create(Request $request)
@@ -371,6 +383,62 @@ class ScheduleController extends Controller
     }
 
     /**
+     * Salin jadwal ke tanggal baru — semua field lain tetap sama.
+     * POST /teacher/schedules/{schedule}/copy
+     */
+    public function copy(Request $request, $scheduleId)
+    {
+        $user = Auth::user();
+
+        $source = Schedule::where('tenant_id', $user->tenant_id)
+            ->where('teacher_id', $user->id)
+            ->findOrFail($scheduleId);
+
+        $validated = $request->validate([
+            'new_date' => ['required', 'date', 'after_or_equal:today'],
+        ]);
+
+        $newDate = $validated['new_date'];
+
+        // Pertahankan jam yang sama, hanya ganti tanggal
+        $newStart = $source->start_time
+            ? $newDate . ' ' . $source->start_time->format('H:i:s')
+            : $newDate . ' 00:00:00';
+
+        $newEnd = $source->end_time
+            ? $newDate . ' ' . $source->end_time->format('H:i:s')
+            : null;
+
+        // Auto-generate judul baru dengan tanggal baru
+        $baseTitle = preg_replace('/\s*—\s*\d{2}\s+\w+\s+\d{4}$/', '', $source->title ?? '');
+        $newTitle  = trim($baseTitle) . ' — ' . \Carbon\Carbon::parse($newDate)->translatedFormat('d M Y');
+
+        $newData = [
+            'tenant_id'   => $source->tenant_id,
+            'teacher_id'  => $source->teacher_id,
+            'program_id'  => $source->program_id,
+            'student_id'  => $source->student_id,
+            'title'       => $newTitle,
+            'type'        => $source->type,
+            'start_time'  => $newStart,
+            'end_time'    => $newEnd,
+            'hourly_rate' => $source->hourly_rate,
+            'location'    => $source->location,
+            'note'        => $source->note,
+            'status'      => Schedule::STATUS_SCHEDULED,
+        ];
+
+        if ($this->hasScheduleColumn('scheduled_at')) {
+            $newData['scheduled_at'] = $newStart;
+        }
+
+        $copy = Schedule::create($newData);
+
+        return redirect()->route('teacher.schedules.index')
+            ->with('success', 'Jadwal berhasil disalin ke ' . \Carbon\Carbon::parse($newDate)->translatedFormat('d F Y') . '.');
+    }
+
+    /**
      * Record / update kehadiran siswa.
      */
     public function recordAttendance(Request $request, $scheduleId)
@@ -437,35 +505,55 @@ class ScheduleController extends Controller
             'status'         => Schedule::STATUS_COMPLETED,
         ]);
 
-        // Auto-generate invoice: GROUPING untuk siswa yang sama di bulan yang sama
+        // Auto-generate invoice: grouping berdasarkan billing_start_day siswa (atau 35 hari rolling)
         $invoice = null;
         $invoiceMsg = '';
         $schedule->refresh();
         if ($schedule->total_fee > 0) {
-            $studentId = $schedule->student_id;
-            $tenant    = $user->tenant;
+            $studentId   = $schedule->student_id;
+            $tenant      = $user->tenant;
+            $student     = \App\Models\User::find($studentId);
+            $billingDay  = $student?->billing_start_day;
 
-            // Cari invoice pending untuk siswa yang sama di bulan yang sama
-            $existingInvoice = \App\Models\Invoice::where('student_id', $studentId)
-                ->where('status', 'pending')
-                ->where('category', 'les')
-                ->whereMonth('issue_date', now()->month)
-                ->whereYear('issue_date', now()->year)
-                ->first();
+            if ($billingDay) {
+                [$periodStart, $periodEnd] = $this->getBillingPeriod((int) $billingDay, $schedule->start_time);
+                $existingInvoice = \App\Models\Invoice::where('student_id', $studentId)
+                    ->where('status', 'pending')
+                    ->where('category', 'les')
+                    ->where('tenant_id', $user->tenant_id)
+                    ->whereBetween('issue_date', [$periodStart, $periodEnd])
+                    ->orderBy('issue_date', 'desc')
+                    ->first();
+            } else {
+                // Fallback: rolling 35 hari
+                [$periodStart, $periodEnd] = [now()->subDays(35)->format('Y-m-d'), now()->format('Y-m-d')];
+                $existingInvoice = \App\Models\Invoice::where('student_id', $studentId)
+                    ->where('status', 'pending')
+                    ->where('category', 'les')
+                    ->where('tenant_id', $user->tenant_id)
+                    ->where('issue_date', '>=', now()->subDays(35))
+                    ->orderBy('issue_date', 'desc')
+                    ->first();
+            }
 
             if ($existingInvoice) {
-                // Tambahkan jadwal ini ke invoice existing + update total
                 $existingInvoice->schedules()->attach($schedule->id);
-                $newTotal = $existingInvoice->schedules->sum(fn($s) => $s->total_fee);
-                $newCount = $existingInvoice->schedules->count();
+                $existingInvoice->load('schedules');
+                $allSchedules = $existingInvoice->schedules->sortBy('start_time');
+                $newTotal     = $allSchedules->sum(fn($s) => $s->total_fee);
+                $newCount     = $allSchedules->count();
+                $firstDate    = \Carbon\Carbon::parse($allSchedules->first()?->start_time)->translatedFormat('d M Y');
+                $lastDate     = \Carbon\Carbon::parse($allSchedules->last()?->start_time)->translatedFormat('d M Y');
+                $periodDesc   = $firstDate === $lastDate ? $firstDate : "{$firstDate} – {$lastDate}";
                 $existingInvoice->update([
                     'amount'       => $newTotal,
                     'total_amount' => $newTotal,
-                    'description'  => "Biaya les " . now()->translatedFormat('F Y') . " — {$newCount} sesi",
+                    'description'  => "Biaya les {$periodDesc} — {$newCount} sesi",
                 ]);
-                $invoice = $existingInvoice;
+                $invoice    = $existingInvoice;
                 $invoiceMsg = ' Ditambahkan ke invoice: ' . $invoice->invoice_number . '.';
             } else {
+                $periodDesc = $schedule->start_time->translatedFormat('d M Y');
                 $invoice = \App\Models\Invoice::create([
                     'tenant_id'      => $user->tenant_id,
                     'student_id'     => $studentId,
@@ -475,7 +563,7 @@ class ScheduleController extends Controller
                     'amount'         => $schedule->total_fee,
                     'total_amount'   => $schedule->total_fee,
                     'status'         => 'pending',
-                    'description'    => "Biaya les: {$schedule->title} — {$schedule->start_time->format('d/m/Y H:i')} ({$schedule->duration} jam × Rp " . number_format($schedule->hourly_rate, 0, ',', '.') . ')',
+                    'description'    => "Biaya les {$periodDesc} — 1 sesi",
                     'category'       => 'les',
                 ]);
                 $invoice->schedules()->sync([$schedule->id]);
@@ -502,18 +590,19 @@ class ScheduleController extends Controller
         $mode = $request->input('mode', 'single'); // 'single' | 'monthly'
 
         if ($mode === 'monthly') {
-            // Kumpulkan semua jadwal completed bulan ini yang belum di-invoice
+            // Kumpulkan semua jadwal completed dalam 35 hari terakhir yang belum di-invoice
+            // (rolling window — mendukung siklus 25 Jul–25 Ags, bukan per bulan kalender)
             $schedules = Schedule::where('tenant_id', $user->tenant_id)
                 ->where('teacher_id', $user->id)
                 ->where('status', Schedule::STATUS_COMPLETED)
                 ->where('student_id', $schedule->student_id)
-                ->whereMonth('start_time', now()->month)
-                ->whereYear('start_time', now()->year)
+                ->where('start_time', '>=', now()->subDays(35))
                 ->whereDoesntHave('invoices')
+                ->orderBy('start_time')
                 ->get();
 
             if ($schedules->isEmpty()) {
-                return back()->with('error', 'Tidak ada jadwal selesai yang belum di-invoice bulan ini.');
+                return back()->with('error', 'Tidak ada jadwal selesai yang belum di-invoice dalam 35 hari terakhir.');
             }
         } else {
             $schedules = collect([$schedule]);
@@ -529,10 +618,14 @@ class ScheduleController extends Controller
             return back()->with('error', 'Total biaya Rp 0. Pastikan tarif per jam sudah diisi.');
         }
 
-        // Buat invoice
-        $description = $mode === 'monthly'
-            ? "Biaya les " . now()->translatedFormat('F Y') . " — " . $schedules->count() . " sesi"
-            : "Biaya les: " . $schedule->title . " (" . $schedule->start_time->format('d/m/Y') . ")";
+        // Deskripsi dengan rentang tanggal aktual
+        if ($mode === 'monthly' && $schedules->count() > 1) {
+            $firstDate   = $schedules->first()->start_time->translatedFormat('d M Y');
+            $lastDate    = $schedules->last()->start_time->translatedFormat('d M Y');
+            $description = "Biaya les {$firstDate} – {$lastDate} — {$schedules->count()} sesi";
+        } else {
+            $description = "Biaya les: {$schedule->title} ({$schedule->start_time->format('d/m/Y')})";
+        }
 
         $invoice = \App\Models\Invoice::create([
             'tenant_id'      => $user->tenant_id,
@@ -551,7 +644,7 @@ class ScheduleController extends Controller
         $invoice->schedules()->sync($schedules->pluck('id'));
 
         $msg = $mode === 'monthly'
-            ? "Invoice bulanan untuk {$schedules->count()} sesi berhasil dibuat."
+            ? "Invoice untuk {$schedules->count()} sesi berhasil dibuat."
             : "Invoice untuk jadwal ini berhasil dibuat.";
 
         return redirect()->route('teacher.invoices.show', $invoice->id)
@@ -640,8 +733,12 @@ class ScheduleController extends Controller
         ])->render();
 
         // Render PDF dengan Dompdf native
-        $dompdf = new \Dompdf\Dompdf(['isHtml5ParserEnabled' => true, 'isRemoteEnabled' => true]);
-        $dompdf->loadHtml($html);
+        $dompdf = new \Dompdf\Dompdf([
+            'isHtml5ParserEnabled' => true,
+            'isRemoteEnabled'      => false,
+            'defaultFont'          => 'DejaVu Sans',
+        ]);
+        $dompdf->loadHtml($html, 'UTF-8');
         $dompdf->setPaper('A4', 'portrait');
         $dompdf->render();
 
@@ -785,6 +882,25 @@ class ScheduleController extends Controller
         }
 
         return $q;
+    }
+
+    /**
+     * Hitung [period_start, period_end] berdasarkan billing_start_day dan tanggal referensi.
+     *
+     * Contoh: day=5, ref=20 Jul → ['2026-07-05', '2026-08-04']
+     *         day=25, ref=20 Jul → ['2026-06-25', '2026-07-24']
+     */
+    private function getBillingPeriod(int $day, \Carbon\Carbon $ref): array
+    {
+        $day = min($day, 28);
+        if ($ref->day >= $day) {
+            $start = $ref->copy()->startOfMonth()->addDays($day - 1);
+            $end   = $start->copy()->addMonth()->subDay();
+        } else {
+            $end   = $ref->copy()->startOfMonth()->addDays($day - 2);
+            $start = $end->copy()->subMonth()->addDay();
+        }
+        return [$start->format('Y-m-d'), $end->format('Y-m-d')];
     }
 
     private function scheduleStartColumn(): string

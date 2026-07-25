@@ -57,7 +57,7 @@
  <div class="max-w-2xl">
   {{-- Validasi global --}}
   @if ($errors->any())
-  <div class="mb-4 rounded-2xl ring-1 ring-rose-300/60 bg-rose-50500/10500/40 p-3 text-sm text-rose-700">
+  <div class="mb-4 rounded-2xl ring-1 ring-[#D4C4B0] bg-[#F5EEE5]500/10500/40 p-3 text-sm text-[#C49A72]">
    <ul class="list-disc pl-5 space-y-1">
    @foreach ($errors->all() as $e)
     <li>{{ $e }}</li>
@@ -85,13 +85,13 @@
    @endforeach
    </select>
    @error('classroom_id')
-   <p class="mt-1 text-sm text-rose-600400">{{ $message }}</p>
+   <p class="mt-1 text-sm text-[#C49A72]400">{{ $message }}</p>
    @enderror
   </div>
 
   {{-- Nama Program --}}
   <div>
-   <label for="title" class="block text-xs font-semibold text-slate-500 mb-1">Nama Program <span class="text-rose-600">*</span></label>
+   <label for="title" class="block text-xs font-semibold text-slate-500 mb-1">Nama Program <span class="text-[#C49A72]">*</span></label>
    <input
    id="title"
    name="title"
@@ -104,7 +104,7 @@
    placeholder="Contoh: Matematika Dasar"
    />
    @error('title')
-   <p class="mt-1 text-sm text-rose-600400">{{ $message }}</p>
+   <p class="mt-1 text-sm text-[#C49A72]400">{{ $message }}</p>
    @enderror
   </div>
 
@@ -124,7 +124,7 @@
    @endforeach
    </select>
    @error('level')
-   <p class="mt-1 text-sm text-rose-600400">{{ $message }}</p>
+   <p class="mt-1 text-sm text-[#C49A72]400">{{ $message }}</p>
    @enderror
   </div>
 
@@ -140,7 +140,7 @@
     text-slate-700 "
    >{{ $descriptionOld }}</textarea>
    @error('description')
-   <p class="mt-1 text-sm text-rose-600400">{{ $message }}</p>
+   <p class="mt-1 text-sm text-[#C49A72]400">{{ $message }}</p>
    @enderror
   </div>
 

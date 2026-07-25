@@ -78,7 +78,7 @@
     <td class="py-3 px-4 text-gray-700">{{ $t->email }}</td>
     <td class="py-3 px-4">
     @if ($t->is_active)
-     <span class="inline-flex items-center px-2 py-0.5 text-xs rounded-full bg-green-100 text-green-700">Aktif</span>
+     <span class="inline-flex items-center px-2 py-0.5 text-xs rounded-full bg-[#EDE6DC] text-[#6B8A6B]">Aktif</span>
     @else
      <span class="inline-flex items-center px-2 py-0.5 text-xs rounded-full bg-gray-100 text-gray-600">Nonaktif</span>
     @endif
@@ -105,7 +105,7 @@
      @csrf
      @method('DELETE')
      <button type="submit"
-      class="px-4 py-2.5 text-xs rounded-lg border border-red-300 text-red-600 hover:bg-red-50">
+      class="px-4 py-2.5 text-xs rounded-lg border border-[#D4C4B0] text-[#C49A72] hover:bg-[#F5EEE5]">
       Hapus
      </button>
      </form>

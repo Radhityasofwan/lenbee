@@ -81,7 +81,7 @@
    @can('delete', $c)
     <form method="post" action="{{ route('certificates.destroy', $c) }}" onsubmit="return confirm('Hapus sertifikat ini?')">
      @csrf @method('DELETE')
-     <button type="submit" class="px-4 py-2 rounded-2xl bg-rose-500 text-white text-sm hover:bg-rose-600">Hapus</button>
+     <button type="submit" class="px-4 py-2 rounded-2xl bg-[#C49A72] text-white text-sm hover:bg-[#B08050]">Hapus</button>
     </form>
    @endcan
   </div>

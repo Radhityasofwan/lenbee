@@ -41,8 +41,8 @@
  .acc-excel{color:#146C43;background:#E8F5EE}
  .acc-word{color:#185ABD;background:#E8F0FE}
  .acc-pdf{color:#C62828;background:#FEECEC}
- .acc-key{color:#7C3AED;background:#F3E8FF}
- .acc-tpl{color:#0EA5E9;background:#EAF6FE}
+ .acc-key{color:#BEA58A;background:#F0EAE4}
+ .acc-tpl{color:#8BAA8B;background:#EDE6DC}
 </style>
 @endonce
 
@@ -55,11 +55,11 @@
  </div>
  <div>
   <div class="text-xs text-slate-500 ">Otomatis</div>
-  <div class="mt-0.5 text-xl font-bold text-emerald-600 ">{{ $autoCount }}</div>
+  <div class="mt-0.5 text-xl font-bold text-[#6B8A6B] ">{{ $autoCount }}</div>
  </div>
  <div>
   <div class="text-xs text-slate-500 ">Manual</div>
-  <div class="mt-0.5 text-xl font-bold text-amber-600 ">{{ $manualCnt }}</div>
+  <div class="mt-0.5 text-xl font-bold text-[#B8A080] ">{{ $manualCnt }}</div>
  </div>
  <div>
   <div class="text-xs text-slate-500 ">Total Poin</div>
@@ -86,12 +86,12 @@
 
  {{-- FLASH --}}
  @if (session('status'))
- <div class="bg-white rounded-3xl border-2 border-[#f0ece6] shadow-[0_2px-12px rgba(0,0,0,.04)] rounded-2xl px-4 py-3 text-sm text-sky-700300">
+ <div class="bg-white rounded-3xl border-2 border-[#f0ece6] shadow-[0_2px-12px rgba(0,0,0,.04)] rounded-2xl px-4 py-3 text-sm text-[#6B5B4A]300">
   {{ session('status') }}
  </div>
  @endif
  @if (session('success'))
- <div class="bg-white rounded-3xl border-2 border-[#f0ece6] shadow-[0_2px-12px rgba(0,0,0,.04)] ring-1 ring-emerald-600/20400/20 rounded-2xl px-4 py-3 text-sm text-emerald-700 ">
+ <div class="bg-white rounded-3xl border-2 border-[#f0ece6] shadow-[0_2px-12px rgba(0,0,0,.04)] ring-1 ring-[#D4C4B0] rounded-2xl px-4 py-3 text-sm text-[#6B8A6B] ">
   {{ session('success') }}
  </div>
  @endif
@@ -127,14 +127,14 @@
 
   <div class="mt-2 flex flex-wrap items-center gap-2">
    <span class="inline-flex h-6 items-center px-2 rounded-full bg-slate-100 text-slate-700 text-[11px]">{{ $q->points }} Poin</span>
-   <span class="inline-flex h-6 items-center px-2 rounded-full bg-sky-100 text-sky-700500/20300 text-[11px]">{{ strtoupper(str_replace('_',' ', $q->type)) }}</span>
-   <span class="inline-flex h-6 items-center px-2 rounded-full text-[11px] {{ $q->grading === 'auto' ? 'bg-emerald-100 text-emerald-700500/20 ' : 'bg-amber-100 text-amber-700500/20 ' }}">{{ $q->grading === 'auto' ? 'Otomatis' : 'Manual' }}</span>
+   <span class="inline-flex h-6 items-center px-2 rounded-full bg-[#EDE6DC] text-[#6B5B4A]500/20300 text-[11px]">{{ strtoupper(str_replace('_',' ', $q->type)) }}</span>
+   <span class="inline-flex h-6 items-center px-2 rounded-full text-[11px] {{ $q->grading === 'auto' ? 'bg-[#EDE6DC] text-[#6B8A6B]500/20 ' : 'bg-[#F5EEE5] text-[#B8A080]500/20 ' }}">{{ $q->grading === 'auto' ? 'Otomatis' : 'Manual' }}</span>
   </div>
 
   @if($q->options->isNotEmpty())
   <ul class="mt-2 space-y-1.5">
    @foreach($q->options as $opt)
-   <li class="flex items-start gap-2 text-[15px] leading-6 {{ $opt->is_correct ? 'font-semibold text-emerald-700 ' : 'text-slate-700 ' }}">
+   <li class="flex items-start gap-2 text-[15px] leading-6 {{ $opt->is_correct ? 'font-semibold text-[#6B8A6B] ' : 'text-slate-700 ' }}">
    @if($opt->is_correct)
     <svg class="mt-[5px] w-[14px] h-[14px] shrink-0" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
    @else
@@ -160,7 +160,7 @@
    onsubmit="return confirm('Hapus soal ini? Tindakan ini tidak bisa dibatalkan.')">
    @csrf
    @method('DELETE')
-   <button class="px-4 py-2.5 rounded-lg text-xs font-semibold bg-rose-600 text-white hover:bg-rose-500">
+   <button class="px-4 py-2.5 rounded-lg text-xs font-semibold bg-[#B08050] text-white hover:bg-[#C49A72]">
    Hapus
    </button>
    </form>
@@ -214,12 +214,12 @@
                     <div id="edit-options-wrapper" class="hidden p-3 rounded-2xl bg-slate-50 ring-1 ring-slate-900/5">
                         <div class="flex items-center justify-between">
                             <div class="text-sm font-semibold">Opsi Jawaban</div>
-                            <button type="button" onclick="addEditOption()" class="px-2 py-1 rounded-md text-xs bg-indigo-600 text-white hover:bg-indigo-500">+ Opsi</button>
+                            <button type="button" onclick="addEditOption()" class="px-2 py-1 rounded-md text-xs bg-[#C4A882] text-white hover:bg-[#EDE6DC]">+ Opsi</button>
                         </div>
                         <div id="edit-options" class="mt-2 space-y-2"></div>
                     </div>
 
-                    <div id="edit-error" class="rounded-lg border border-rose-300 bg-rose-50 text-rose-700 text-sm px-3 py-2 hidden"></div>
+                    <div id="edit-error" class="rounded-lg border border-[#D4C4B0] bg-[#F5EEE5] text-[#C49A72] text-sm px-3 py-2 hidden"></div>
                 </div>
 
                 <div class="px-5 py-4 border-t border-slate-900/10 flex justify-end gap-2">

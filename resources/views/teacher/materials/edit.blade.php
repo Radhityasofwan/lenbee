@@ -79,7 +79,7 @@
   {{-- Pilih Program --}}
   <div>
    <label for="program_id" class="block text-[11px] sm:text-xs font-semibold text-slate-600 mb-1">
-   Program <span class="text-rose-600">*</span>
+   Program <span class="text-[#C49A72]">*</span>
    </label>
    <select
    id="program_id"
@@ -94,14 +94,14 @@
    @endforeach
    </select>
    @error('program_id')
-   <p class="mt-1 text-sm text-rose-600400">{{ $message }}</p>
+   <p class="mt-1 text-sm text-[#C49A72]400">{{ $message }}</p>
    @enderror
   </div>
 
   {{-- Judul --}}
   <div>
    <label for="title" class="block text-[11px] sm:text-xs font-semibold text-slate-600 mb-1">
-   Judul Materi <span class="text-rose-600">*</span>
+   Judul Materi <span class="text-[#C49A72]">*</span>
    </label>
    <input
    id="title"
@@ -117,7 +117,7 @@
    placeholder="Contoh: Pengenalan Aljabar"
    />
    @error('title')
-   <p class="mt-1 text-sm text-rose-600400">{{ $message }}</p>
+   <p class="mt-1 text-sm text-[#C49A72]400">{{ $message }}</p>
    @enderror
   </div>
 
@@ -137,7 +137,7 @@
    >{{ $bodyOld }}</textarea>
    <p class="mt-1 text-[11px] text-slate-400">💡 Konten ini + Judul digunakan sebagai sumber untuk <strong>AI Generate Soal Kuis</strong>.</p>
    @error('body')
-   <p class="mt-1 text-sm text-rose-600400">{{ $message }}</p>
+   <p class="mt-1 text-sm text-[#C49A72]400">{{ $message }}</p>
    @enderror
   </div>
 
@@ -152,21 +152,21 @@
      <input id="youtube_url" name="youtube_url" type="url" value="{{ $youtubeOld }}" maxlength="500"
       placeholder="https://www.youtube.com/watch?v=..."
       class="w-full rounded-2xl bg-white rounded-3xl border-2 border-[#f0ece6] shadow-[0_2px_12px_rgba(0,0,0,.04)] focus:outline-none focus:ring-2 focus:ring-red-300 px-3 py-2.5 text-sm sm:text-base text-slate-700">
-     @error('youtube_url')<p class="mt-1 text-sm text-rose-600400">{{ $message }}</p>@enderror
+     @error('youtube_url')<p class="mt-1 text-sm text-[#C49A72]400">{{ $message }}</p>@enderror
     </div>
     <div>
      <label for="instagram_url" class="block text-[11px] sm:text-xs font-semibold text-slate-600 mb-1">📷 Instagram URL</label>
      <input id="instagram_url" name="instagram_url" type="url" value="{{ $instagramOld }}" maxlength="500"
       placeholder="https://www.instagram.com/p/..."
       class="w-full rounded-2xl bg-white rounded-3xl border-2 border-[#f0ece6] shadow-[0_2px_12px_rgba(0,0,0,.04)] focus:outline-none focus:ring-2 focus:ring-pink-300 px-3 py-2.5 text-sm sm:text-base text-slate-700">
-     @error('instagram_url')<p class="mt-1 text-sm text-rose-600400">{{ $message }}</p>@enderror
+     @error('instagram_url')<p class="mt-1 text-sm text-[#C49A72]400">{{ $message }}</p>@enderror
     </div>
     <div>
      <label for="tiktok_url" class="block text-[11px] sm:text-xs font-semibold text-slate-600 mb-1">🎵 TikTok URL</label>
      <input id="tiktok_url" name="tiktok_url" type="url" value="{{ $tiktokOld }}" maxlength="500"
       placeholder="https://www.tiktok.com/@..."
       class="w-full rounded-2xl bg-white rounded-3xl border-2 border-[#f0ece6] shadow-[0_2px_12px_rgba(0,0,0,.04)] focus:outline-none focus:ring-2 focus:ring-slate-800 px-3 py-2.5 text-sm sm:text-base text-slate-700">
-     @error('tiktok_url')<p class="mt-1 text-sm text-rose-600400">{{ $message }}</p>@enderror
+     @error('tiktok_url')<p class="mt-1 text-sm text-[#C49A72]400">{{ $message }}</p>@enderror
     </div>
    </div>
   </div>
@@ -195,7 +195,7 @@
    @endif
    <p class="mt-1 text-[11px] sm:text-xs text-slate-500 ">Maksimal ukuran file: 100MB. PDF, DOC, PPT, gambar, video.</p>
    @error('file')
-   <p class="mt-1 text-sm text-rose-600400">{{ $message }}</p>
+   <p class="mt-1 text-sm text-[#C49A72]400">{{ $message }}</p>
    @enderror
   </div>
 
@@ -247,13 +247,13 @@
    </select>
    <button @click="generate()" :disabled="loading"
     class="px-5 py-2 rounded-xl text-white text-xs font-bold shadow-md hover:shadow-lg transition-all disabled:opacity-50"
-    style="background:linear-gradient(135deg,#A78BFA,#818CF8)">
+    style="background:var(--grad-oak-walnut)">
     <span x-show="!loading">🤖 Generate Soal</span>
     <span x-show="loading" class="flex items-center gap-1">⏳ Generating...</span>
    </button>
    <button @click="saveToMaterial()" :disabled="!hasGenerated"
     class="px-5 py-2 rounded-xl text-white text-xs font-bold shadow-md hover:shadow-lg transition-all disabled:opacity-50"
-    style="background:linear-gradient(135deg,#34D399,#10B981)">
+    style="background:var(--grad-maple-cherry)">
     💾 Simpan ke Materi
    </button>
   </div>
@@ -267,16 +267,16 @@
   {{-- Generated questions preview with inline edit --}}
   <div x-show="generatedQuestions.length > 0 && !loading" class="space-y-4">
    <template x-for="(q, i) in generatedQuestions" :key="i">
-    <div class="rounded-2xl border-2 border-[#f0ece6] p-5 bg-white hover:border-violet-200 transition-colors">
+    <div class="rounded-2xl border-2 border-[#f0ece6] p-5 bg-white hover:border-[#D4C4B0] transition-colors">
      {{-- Question header --}}
      <div class="flex items-start justify-between gap-3 mb-3">
       <div class="flex items-center gap-2">
-       <span class="shrink-0 w-7 h-7 rounded-full grid place-items-center text-xs font-bold text-white" style="background:linear-gradient(135deg,#A78BFA,#818CF8)" x-text="i+1"></span>
+       <span class="shrink-0 w-7 h-7 rounded-full grid place-items-center text-xs font-bold text-white" style="background:var(--grad-oak-walnut)" x-text="i+1"></span>
        <input type="text" x-model="q.question_text"
-        class="flex-1 text-sm font-bold text-slate-800 bg-transparent border-b-2 border-transparent hover:border-violet-200 focus:border-violet-400 outline-none px-1 py-0.5 transition-colors"
+        class="flex-1 text-sm font-bold text-slate-800 bg-transparent border-b-2 border-transparent hover:border-[#D4C4B0] focus:border-violet-400 outline-none px-1 py-0.5 transition-colors"
         placeholder="Tulis pertanyaan...">
       </div>
-      <button @click="deleteQuestion(i)" class="shrink-0 text-xs font-bold text-red-400 hover:text-red-600 transition-colors" title="Hapus soal">✕</button>
+      <button @click="deleteQuestion(i)" class="shrink-0 text-xs font-bold text-[#C49A72] hover:text-[#B08050] transition-colors" title="Hapus soal">✕</button>
      </div>
 
      {{-- Options --}}
@@ -284,13 +284,13 @@
       <template x-for="(opt, oi) in q.options" :key="oi">
        <div class="flex items-center gap-2">
         <span class="shrink-0 w-6 h-6 rounded-full grid place-items-center text-[11px] font-bold border-2 cursor-pointer transition-all"
-         :class="oi === q.correct_index ? 'border-emerald-400 bg-emerald-50 text-emerald-700' : 'border-[#f0ece6] text-slate-400 hover:border-slate-300'"
+         :class="oi === q.correct_index ? 'border-emerald-400 bg-[#EDE6DC] text-[#6B8A6B]' : 'border-[#f0ece6] text-slate-400 hover:border-slate-300'"
          @click="q.correct_index = oi"
          x-text="String.fromCharCode(65+oi)"></span>
         <input type="text" x-model="q.options[oi]"
-         class="flex-1 text-sm text-slate-600 bg-transparent border-b-2 border-transparent hover:border-violet-200 focus:border-violet-400 outline-none px-1 py-0.5 transition-colors"
+         class="flex-1 text-sm text-slate-600 bg-transparent border-b-2 border-transparent hover:border-[#D4C4B0] focus:border-violet-400 outline-none px-1 py-0.5 transition-colors"
          :placeholder="'Opsi ' + String.fromCharCode(65+oi)">
-        <span x-show="oi === q.correct_index" class="text-emerald-500 text-xs font-bold">✅ Benar</span>
+        <span x-show="oi === q.correct_index" class="text-[#6B8A6B] text-xs font-bold">✅ Benar</span>
        </div>
       </template>
      </div>

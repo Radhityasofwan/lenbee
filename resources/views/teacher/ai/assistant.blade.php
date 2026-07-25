@@ -9,14 +9,14 @@
 .typing-cursor::after {
  content: '▊';
  animation: blink 1s step-end infinite;
- color: #A78BFA;
+ color: var(--oak);
 }
 @keyframes blink { 50% { opacity: 0; } }
 
 /* Markdown output */
 .ai-content strong { color: #4c1d95; font-weight: 700; }
 .ai-content em { color: #0d7377; }
-.ai-content u { text-decoration-color: #A78BFA; text-underline-offset: 2px; }
+.ai-content u { text-decoration-color: var(--oak); text-underline-offset: 2px; }
 .ai-content ul, .ai-content ol { margin: .4rem 0; padding-left: 1.2rem; }
 .ai-content li { margin-bottom: .15rem; }
 .ai-content code { background: #f1f0fb; padding: 1px 6px; border-radius: 6px; font-size: .85em; color: #6d28d9; }
@@ -43,7 +43,7 @@
  <div class="hidden lg:flex flex-col w-64 shrink-0 bg-white rounded-3xl border-2 border-slate-100 shadow-sm overflow-hidden">
   <div class="p-4 border-b border-slate-100 flex items-center justify-between">
    <h3 class="text-sm font-bold text-slate-700 flex items-center gap-2">
-    <span class="w-6 h-6 rounded-xl grid place-items-center bg-violet-100"><x-icon name="dashboard" class="w-3.5 h-3.5" color="violet"/></span>
+    <span class="w-6 h-6 rounded-xl grid place-items-center bg-[#F0EAE4]"><x-icon name="dashboard" class="w-3.5 h-3.5" color="violet"/></span>
     Riwayat
    </h3>
    <span id="historyCount" class="text-[11px] text-slate-400">{{ $history->count() ?? 0 }}</span>
@@ -56,7 +56,7 @@
      <div class="text-slate-700 font-semibold truncate text-xs">{{ $h->title ?: 'Chat baru' }}</div>
      <div class="text-[11px] text-slate-400 mt-0.5">{{ $h->updated_at?->diffForHumans() }}</div>
     </div>
-    <button class="del-btn shrink-0 w-6 h-6 rounded-lg grid place-items-center text-rose-400 hover:bg-rose-50 hover:text-rose-600 transition-colors"
+    <button class="del-btn shrink-0 w-6 h-6 rounded-lg grid place-items-center text-[#C49A72] hover:bg-[#F5EEE5] hover:text-[#C49A72] transition-colors"
      onclick="event.stopPropagation(); deleteConversation('{{ $h->uuid }}')" title="Hapus">
      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M3 6h18M9 6V4h6v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
     </button>
@@ -68,7 +68,7 @@
   <div class="p-3 border-t border-slate-100">
    <button onclick="newChat()"
     class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-sm font-bold text-white shadow-md hover:shadow-lg transition-all"
-    style="background:linear-gradient(135deg, #A78BFA, #C3AED6)">
+    style="background:var(--grad-oak-walnut)">
     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
     Chat Baru
    </button>
@@ -82,7 +82,7 @@
   <div class="p-4 border-b border-slate-100 flex items-center justify-between gap-3">
    <div class="flex items-center gap-3">
     <div class="w-9 h-9 rounded-2xl grid place-items-center text-white text-sm shadow-md"
-         style="background:linear-gradient(135deg, #A78BFA, #C3AED6)">🤖</div>
+         style="background:var(--grad-oak-walnut)">🤖</div>
     <div>
      <h3 class="text-sm font-bold text-slate-800">AI Asisten Mengajar</h3>
      <p id="modelBadge" class="text-[11px] text-slate-400">Powered by Gemini</p>
@@ -90,18 +90,18 @@
     <x-ai-usage-indicator role="teacher" />
    </div>
    <div class="flex items-center gap-2">
-    <select id="contextProgram" class="text-xs rounded-xl border-2 border-slate-200 px-3 py-1.5 text-slate-600 focus:border-violet-300 focus:ring-0"
+    <select id="contextProgram" class="text-xs rounded-xl border-2 border-slate-200 px-3 py-1.5 text-slate-600 focus:border-[#C4A882] focus:ring-0"
      onchange="onProgramChange()">
      <option value="">Tanpa konteks</option>
      @foreach($programs as $p)
      <option value="{{ $p->id }}">{{ $p->title }}</option>
      @endforeach
     </select>
-    <select id="contextMaterial" class="text-xs rounded-xl border-2 border-slate-200 px-3 py-1.5 text-slate-600 focus:border-violet-300 focus:ring-0"
+    <select id="contextMaterial" class="text-xs rounded-xl border-2 border-slate-200 px-3 py-1.5 text-slate-600 focus:border-[#C4A882] focus:ring-0"
      onchange="onMaterialChange()">
      <option value="">Semua Materi</option>
     </select>
-    <button onclick="newChat()" class="lg:hidden text-xs font-bold text-violet-600 hover:text-violet-800 px-2 py-1">Baru</button>
+    <button onclick="newChat()" class="lg:hidden text-xs font-bold text-[#C4A882] hover:text-[#7A6548] px-2 py-1">Baru</button>
    </div>
   </div>
 
@@ -109,7 +109,7 @@
   <div id="chatMessages" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4" style="scroll-behavior:smooth">
    <div class="flex gap-3">
     <div class="w-8 h-8 rounded-2xl grid place-items-center text-white text-xs shrink-0"
-         style="background:linear-gradient(135deg, #A78BFA, #C3AED6)">🤖</div>
+         style="background:var(--grad-oak-walnut)">🤖</div>
     <div class="bg-slate-50 rounded-2xl rounded-tl-sm px-4 py-3 max-w-[80%]">
      <p class="text-sm text-slate-700">Halo, <strong>{{ $user->name }}</strong>! 👋</p>
      <p class="text-xs text-slate-500 mt-1">Saya siap membantu:</p>
@@ -122,10 +122,10 @@
      </ul>
      <p class="text-[11px] text-slate-400 mt-2">Ketik apa yang Anda butuhkan, atau klik quick action di bawah. ⚡</p>
      <div class="flex flex-wrap gap-1.5 mt-2">
-      <button onclick="quickPrompt('Buatkan RPP 2x45 menit tentang [topik]. Sertakan: tujuan, materi, kegiatan pembuka-inti-penutup, dan penilaian.')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 hover:bg-amber-200 transition-colors">📋 RPP</button>
-      <button onclick="quickPrompt('Buatkan 5 soal pilihan ganda + kunci jawaban tentang [topik].')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-violet-100 text-violet-700 hover:bg-violet-200 transition-colors">❓ Soal</button>
-      <button onclick="quickPrompt('Buatkan feedback personal untuk siswa yang nilainya [skor], katakan [konteks].')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-sky-100 text-sky-700 hover:bg-sky-200 transition-colors">💬 Feedback</button>
-      <button onclick="quickPrompt('Berikan 5 ide ice breaking untuk kelas [mata pelajaran].')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 hover:bg-emerald-200 transition-colors">🎯 Ice Breaking</button>
+      <button onclick="quickPrompt('Buatkan RPP 2x45 menit tentang [topik]. Sertakan: tujuan, materi, kegiatan pembuka-inti-penutup, dan penilaian.')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#F5EEE5] text-[#B8A080] hover:bg-[#E8DFD0] transition-colors">📋 RPP</button>
+      <button onclick="quickPrompt('Buatkan 5 soal pilihan ganda + kunci jawaban tentang [topik].')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#F0EAE4] text-[#7A6548] hover:bg-[#E8DFD0] transition-colors">❓ Soal</button>
+      <button onclick="quickPrompt('Buatkan feedback personal untuk siswa yang nilainya [skor], katakan [konteks].')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#EDE6DC] text-[#6B5B4A] hover:bg-[#E8DFD0] transition-colors">💬 Feedback</button>
+      <button onclick="quickPrompt('Berikan 5 ide ice breaking untuk kelas [mata pelajaran].')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#EDE6DC] text-[#6B8A6B] hover:bg-[#E8DFD0] transition-colors">🎯 Ice Breaking</button>
      </div>
     </div>
    </div>
@@ -141,7 +141,7 @@
      oninput="this.style.height='';this.style.height=Math.min(this.scrollHeight,150)+'px'"></textarea>
     <button type="submit" id="sendBtn"
      class="shrink-0 inline-flex items-center gap-2 px-5 py-3 rounded-full text-sm font-bold text-white shadow-md hover:shadow-lg transition-all disabled:opacity-50"
-     style="background:linear-gradient(135deg, #A78BFA, #C3AED6)">
+     style="background:var(--grad-oak-walnut)">
      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
      Kirim
     </button>
@@ -227,7 +227,7 @@ function addWelcome() {
  var d = document.createElement('div');
  d.className = 'flex gap-3';
  d.innerHTML = `
-  <div class="w-8 h-8 rounded-2xl grid place-items-center text-white text-xs shrink-0" style="background:linear-gradient(135deg, #A78BFA, #C3AED6)">🤖</div>
+  <div class="w-8 h-8 rounded-2xl grid place-items-center text-white text-xs shrink-0" style="background:var(--grad-oak-walnut)">🤖</div>
   <div class="bg-slate-50 rounded-2xl rounded-tl-sm px-4 py-3 max-w-[80%]">
    <p class="text-sm text-slate-700">Halo, <strong>{{ $user->name }}</strong>! 👋 Siap membantu.</p>
   </div>`;
@@ -331,7 +331,7 @@ async function typeText(fullText) {
  var el = document.createElement('div');
  el.className = 'flex gap-3';
 
- var avatar = '<div class="w-8 h-8 rounded-2xl grid place-items-center text-white text-xs shrink-0" style="background:linear-gradient(135deg, #A78BFA, #C3AED6)">🤖</div>';
+ var avatar = '<div class="w-8 h-8 rounded-2xl grid place-items-center text-white text-xs shrink-0" style="background:var(--grad-oak-walnut)">🤖</div>';
 
  // Gunakan innerHTML container untuk markdown, tapi kita bangun bertahap
  var bubble = document.createElement('div');
@@ -372,9 +372,9 @@ function appendBubble(container, role, text) {
  var el = document.createElement('div');
  el.className = 'flex gap-3' + (role === 'user' ? ' flex-row-reverse' : '');
  var avatar = role === 'ai'
-  ? '<div class="w-8 h-8 rounded-2xl grid place-items-center text-white text-xs shrink-0" style="background:linear-gradient(135deg, #A78BFA, #C3AED6)">🤖</div>'
-  : '<div class="w-8 h-8 rounded-2xl grid place-items-center text-white text-xs font-bold shrink-0" style="background:linear-gradient(135deg, #60A5FA, #93C5FD)">S</div>';
- var cls = role === 'ai' ? 'bg-slate-50 rounded-2xl rounded-tl-sm px-4 py-3 max-w-[80%] ai-content text-sm text-slate-700' : 'bg-violet-50 rounded-2xl rounded-tr-sm px-4 py-3 max-w-[80%] text-sm text-slate-700';
+  ? '<div class="w-8 h-8 rounded-2xl grid place-items-center text-white text-xs shrink-0" style="background:var(--grad-oak-walnut)">🤖</div>'
+  : '<div class="w-8 h-8 rounded-2xl grid place-items-center text-white text-xs font-bold shrink-0" style="background:var(--grad-teak-elm)">S</div>';
+ var cls = role === 'ai' ? 'bg-slate-50 rounded-2xl rounded-tl-sm px-4 py-3 max-w-[80%] ai-content text-sm text-slate-700' : 'bg-[#F0EAE4] rounded-2xl rounded-tr-sm px-4 py-3 max-w-[80%] text-sm text-slate-700';
  el.innerHTML = avatar + '<div class="'+cls+'">' + md2html(text) + '</div>';
  container.appendChild(el);
  container.scrollTop = container.scrollHeight;
@@ -384,7 +384,7 @@ function addLoading() {
  var el = document.createElement('div');
  el.className = 'flex gap-3';
  el.innerHTML = `
-  <div class="w-8 h-8 rounded-2xl grid place-items-center text-white text-xs shrink-0" style="background:linear-gradient(135deg, #A78BFA, #C3AED6)">🤖</div>
+  <div class="w-8 h-8 rounded-2xl grid place-items-center text-white text-xs shrink-0" style="background:var(--grad-oak-walnut)">🤖</div>
   <div class="bg-slate-50 rounded-2xl rounded-tl-sm px-4 py-3 flex gap-1.5 items-center" style="height:40px">
    <span class="w-2 h-2 rounded-full bg-slate-300 animate-pulse"></span>
    <span class="w-2 h-2 rounded-full bg-slate-300 animate-pulse" style="animation-delay:0.15s"></span>
@@ -415,7 +415,7 @@ async function refreshHistory() {
       <div class="text-slate-700 font-semibold truncate text-xs">${h.title || 'Chat baru'}</div>
       <div class="text-[11px] text-slate-400 mt-0.5">${h.updated_at ? timeAgo(h.updated_at) : ''}</div>
      </div>
-     <button class="del-btn shrink-0 w-6 h-6 rounded-lg grid place-items-center text-rose-400 hover:bg-rose-50 hover:text-rose-600 transition-colors"
+     <button class="del-btn shrink-0 w-6 h-6 rounded-lg grid place-items-center text-[#C49A72] hover:bg-[#F5EEE5] hover:text-[#C49A72] transition-colors"
       onclick="event.stopPropagation(); deleteConversation('${h.uuid}')" title="Hapus">
       <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M3 6h18M9 6V4h6v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
      </button>

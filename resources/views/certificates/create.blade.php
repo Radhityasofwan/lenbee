@@ -31,7 +31,7 @@
 
  <x-section.conic variant="default" density="soft" position="top-right">
   @if ($errors->any())
-   <div class="mb-4 rounded-2xl bg-rose-50 text-rose-700 px-4 py-3 text-sm">
+   <div class="mb-4 rounded-2xl bg-[#F5EEE5] text-[#C49A72] px-4 py-3 text-sm">
     <ul class="list-disc pl-4">
      @foreach ($errors->all() as $error)
       <li>{{ $error }}</li>

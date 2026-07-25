@@ -125,9 +125,9 @@
     $score = is_array($row) ? ($row['score'] ?? '-')  : ($row->score ?? '-');
     $graded = is_array($row) ? ($row['graded_at'] ?? null) : ($row->graded_at ?? null);
     $isNum = is_numeric($score);
-    $badge = $isNum && $score >= 80 ? 'bg-emerald-100 text-emerald-700500/20 '
-     : ($isNum && $score >= 60 ? 'bg-amber-100 text-amber-700500/20 '
-     : 'bg-rose-100 text-rose-700500/20300');
+    $badge = $isNum && $score >= 80 ? 'bg-[#EDE6DC] text-[#6B8A6B]500/20 '
+     : ($isNum && $score >= 60 ? 'bg-[#F5EEE5] text-[#B8A080]500/20 '
+     : 'bg-[#F5EEE5] text-[#C49A72]500/20300');
     $scoreText = $isNum ? number_format((float)$score, 2) : $score;
     $titleText = $title ?: ($aId ? ('#' . $aId) : 'Tugas');
     $statusText = $isNum ? ($score >= 60 ? 'Lulus' : 'Tidak') : '—';

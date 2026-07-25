@@ -5,7 +5,6 @@ namespace App\Models;
 use App\Enums\Role;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -28,12 +27,12 @@ use App\Models\Certificate;
 use App\Models\ActivityLog;
 use App\Models\Classroom;
 
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
 
     protected $fillable = [
-        'tenant_id', 'parent_id', 'name', 'email', 'whatsapp', 'password', 'role', 'avatar_path',
+        'tenant_id', 'parent_id', 'name', 'email', 'whatsapp', 'billing_start_day', 'password', 'role', 'avatar_path',
     ];
 
     protected $hidden = [ 'password', 'remember_token' ];

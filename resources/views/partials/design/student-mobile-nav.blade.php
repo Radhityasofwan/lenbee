@@ -16,10 +16,10 @@ $bottomNav = [
     position: fixed;
     bottom: 0; left: 0; right: 0;
     z-index: 45;
-    background: rgba(255,255,255,.92);
+    background: rgba(254,252,250,.95);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border-top: 1px solid #f0ece6;
+    border-top: 1px solid var(--wood-border);
     padding: 4px 6px env(safe-area-inset-bottom,6px);
   }
   .student-bottom-nav a {
@@ -34,9 +34,10 @@ $bottomNav = [
   }
   .student-bottom-nav a .nav-label {
     font-size: .62rem; font-weight: 700;
-    color: #94a3b8; letter-spacing: .1px;
+    color: #8B7355; letter-spacing: .1px;
   }
-  .student-bottom-nav a.active .nav-label { color: #F59E0B; }
+  .student-bottom-nav a.active .nav-label { color: var(--oak); }
+  .student-bottom-nav a.active { background: rgba(196,168,130,.08); }
   .student-bottom-nav a:active { transform: scale(.94); }
 
   @media (max-width: 1023px) {
@@ -50,7 +51,7 @@ $bottomNav = [
     @php $active = request()->routeIs($route); @endphp
     <a href="{{ route($route) }}" class="{{ $active ? 'active' : '' }}">
       <span class="nav-icon">
-        <x-icon name="{{ $icon }}" class="w-5 h-5" color="{{ $active ? 'amber' : 'slate' }}"/>
+        <x-icon name="{{ $icon }}" class="w-5 h-5" color="{{ $active ? 'coral' : 'slate' }}"/>
       </span>
       <span class="nav-label">{{ $label }}</span>
     </a>

@@ -27,11 +27,11 @@
   <p class="text-xs text-slate-600 mt-0.5">{{ $c->scope_text }}</p>
   </div>
   @if ($c->completed)
-  <span class="inline-flex items-center text-xs px-2 py-1 rounded-full bg-emerald-100 text-emerald-700 px-3 py-1 text-xs font-bold500/15 ">
+  <span class="inline-flex items-center text-xs px-2 py-1 rounded-full bg-[#EDE6DC] text-[#6B8A6B] px-3 py-1 text-xs font-bold500/15 ">
    Selesai
   </span>
   @else
-  <span class="inline-flex items-center text-xs px-2 py-1 rounded-full bg-amber-100 text-amber-700 px-3 py-1 text-xs font-bold500/15 ">
+  <span class="inline-flex items-center text-xs px-2 py-1 rounded-full bg-[#F5EEE5] text-[#B8A080] px-3 py-1 text-xs font-bold500/15 ">
    Berjalan
   </span>
   @endif

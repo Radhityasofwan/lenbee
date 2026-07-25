@@ -195,12 +195,12 @@
                         <div class="js-options-wrapper hidden p-3 rounded-2xl bg-slate-50 ring-1 ring-slate-900/5">
                             <div class="flex items-center justify-between">
                                 <div class="text-sm font-semibold">Opsi Jawaban</div>
-                                <button type="button" @click="addOption()" class="px-2 py-1 rounded-md text-xs bg-indigo-600 text-white hover:bg-indigo-500">+ Opsi</button>
+                                <button type="button" @click="addOption()" class="px-2 py-1 rounded-md text-xs bg-[#C4A882] text-white hover:bg-[#EDE6DC]">+ Opsi</button>
                             </div>
                             <div class="mt-2 space-y-2 js-options"></div>
                         </div>
 
-                        <div class="rounded-lg border border-rose-300 bg-rose-50 text-rose-700 text-sm px-3 py-2 hidden js-error"></div>
+                        <div class="rounded-lg border border-[#D4C4B0] bg-[#F5EEE5] text-[#C49A72] text-sm px-3 py-2 hidden js-error"></div>
                     </div>
 
                     <div class="px-5 py-4 border-t border-slate-900/10 flex justify-end gap-2">

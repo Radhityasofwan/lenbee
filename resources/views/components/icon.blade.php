@@ -1,28 +1,28 @@
-{{-- LENBEE MODERN ICONS — Lucide-style, colorful, child-friendly --}}
+{{-- LENBEE MODERN ICONS — Lucide-style, warm wood palette --}}
 @props([
  'name'  => 'home',
  'class'  => 'w-6 h-6',
  'strokeWidth' => 1.8,
  'title'  => null,
- 'color'  => null, // 'coral','sky','mint','sun','lavender','peach','pink','blue','emerald','violet','amber','orange','slate'
+ 'color'  => null, // 'oak','walnut','cherry','maple','teak','elm','sky','mint','blue','emerald','violet','slate' (legacy: coral,sun,lavender,peach,pink,amber,orange)
 ])
 
 @php
  // Color palette matching welcome page theme
  $palette = [
-  'coral' => '#FF6B6B',
-  'sky'  => '#4ECDC4',
-  'mint'  => '#A8E6CF',
-  'sun'  => '#FFE66D',
-  'lavender' => '#C3AED6',
-  'peach' => '#FFB347',
-  'pink'  => '#FF85A2',
-  'blue'  => '#60A5FA',
-  'emerald' => '#34D399',
-  'violet' => '#A78BFA',
-  'amber' => '#FBBF24',
-  'orange' => '#FB923C',
-  'slate' => '#94A3B8',
+  'coral' => '#C4A882',
+  'sky'  => '#8BAA8B',
+  'mint'  => '#A8C4A8',
+  'sun'  => '#D4B89A',
+  'lavender' => '#BEA58A',
+  'peach' => '#D4B89A',
+  'pink'  => '#C4A882',
+  'blue'  => '#88A8B8',
+  'emerald' => '#8BAA8B',
+  'violet' => '#B09EB0',
+  'amber' => '#C4A882',
+  'orange' => '#C49A72',
+  'slate' => '#8B7355',
  ];
  $fillColor = $palette[$color] ?? 'currentColor';
 

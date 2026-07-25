@@ -38,7 +38,7 @@
 <div class="space-y-6 max-w-3xl mx-auto">
 
  {{-- Status Card --}}
- <div class="rounded-2xl border-2 p-5 {{ $completed ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200' }}">
+ <div class="rounded-2xl border-2 p-5 {{ $completed ? 'bg-[#EDE6DC] border-[#D4C4B0]' : 'bg-[#F5EEE5] border-[#D4C4B0]' }}">
   <div class="flex items-center gap-4">
    <div class="text-4xl">{{ $completed ? '🏆' : '🎯' }}</div>
    <div class="flex-1">
@@ -46,7 +46,7 @@
     <div class="text-sm text-slate-600 mt-0.5">{{ $mission->description }}</div>
     @if($mission->promotion_level)
     <div class="inline-flex items-center gap-1 mt-2 px-2.5 py-1 rounded-full text-xs font-bold bg-white border border-slate-200">
-     🚀 Syarat naik ke level <strong class="text-violet-600 ml-1">{{ ucfirst($mission->promotion_level) }}</strong>
+     🚀 Syarat naik ke level <strong class="text-[#C4A882] ml-1">{{ ucfirst($mission->promotion_level) }}</strong>
     </div>
     @endif
    </div>
@@ -54,12 +54,12 @@
    <div class="relative w-20 h-20 shrink-0">
     <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90">
      <circle cx="50" cy="50" r="40" fill="none" stroke="#e5e7eb" stroke-width="10"/>
-     <circle cx="50" cy="50" r="40" fill="none" stroke="{{ $completed ? '#34D399' : '#FBBF24' }}" stroke-width="10"
+     <circle cx="50" cy="50" r="40" fill="none" stroke="{{ $completed ? 'var(--oak-highlight)' : 'var(--oak)' }}" stroke-width="10"
       stroke-dasharray="{{ 2 * 3.14159 * 40 }}" stroke-dashoffset="{{ 2 * 3.14159 * 40 * (1 - $pct/100) }}"
       stroke-linecap="round" class="transition-all duration-1000"/>
     </svg>
     <div class="absolute inset-0 flex items-center justify-center">
-     <span class="text-lg font-extrabold {{ $completed ? 'text-emerald-600' : 'text-amber-600' }}">{{ $pct }}%</span>
+     <span class="text-lg font-extrabold {{ $completed ? 'text-[#6B8A6B]' : 'text-[#B8A080]' }}">{{ $pct }}%</span>
     </div>
    </div>
   </div>
@@ -71,9 +71,9 @@
 
   @foreach($criteriaProgress['criteria'] ?? [] as $c)
   @php $cpct = (int)($c['percent'] ?? 0); $done = $cpct >= 100; @endphp
-  <div class="bg-white rounded-2xl border-2 {{ $done ? 'border-emerald-200' : 'border-slate-100' }} shadow-sm overflow-hidden">
+  <div class="bg-white rounded-2xl border-2 {{ $done ? 'border-[#D4C4B0]' : 'border-slate-100' }} shadow-sm overflow-hidden">
    {{-- Header --}}
-   <div class="flex items-center gap-3 px-5 py-4 {{ $done ? 'bg-emerald-50/50' : 'bg-slate-50/50' }} border-b border-slate-100">
+   <div class="flex items-center gap-3 px-5 py-4 {{ $done ? 'bg-[#EDE6DC]/50' : 'bg-slate-50/50' }} border-b border-slate-100">
     <span class="text-2xl">{{ $done ? '✅' : '⬜' }}</span>
     <div class="flex-1 min-w-0">
      <div class="text-sm font-bold text-slate-800">{{ $c['label'] ?? 'Syarat' }}</div>
@@ -82,9 +82,9 @@
      @endif
     </div>
     <div class="text-right shrink-0">
-     <div class="text-lg font-extrabold {{ $done ? 'text-emerald-600' : 'text-amber-600' }}">{{ $cpct }}%</div>
+     <div class="text-lg font-extrabold {{ $done ? 'text-[#6B8A6B]' : 'text-[#B8A080]' }}">{{ $cpct }}%</div>
      <div class="h-1.5 w-20 rounded-full bg-slate-200 mt-1 overflow-hidden">
-      <div class="h-full rounded-full transition-all {{ $done ? 'bg-emerald-500' : 'bg-amber-400' }}" style="width:{{ $cpct }}%"></div>
+      <div class="h-full rounded-full transition-all {{ $done ? 'bg-[#D4C4B0]' : 'bg-[#D4B89A]' }}" style="width:{{ $cpct }}%"></div>
      </div>
     </div>
    </div>
@@ -93,10 +93,10 @@
    @if(!empty($c['items']))
    <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
     @foreach($c['items'] as $item)
-    <div class="flex items-start gap-2.5 p-2 rounded-xl {{ !empty($item['done']) ? 'bg-emerald-50' : 'bg-slate-50' }}">
+    <div class="flex items-start gap-2.5 p-2 rounded-xl {{ !empty($item['done']) ? 'bg-[#EDE6DC]' : 'bg-slate-50' }}">
      <span class="mt-0.5 text-sm">{{ !empty($item['done']) ? '✅' : '⬜' }}</span>
      <div class="min-w-0">
-      <div class="text-sm {{ !empty($item['done']) ? 'text-emerald-800 font-semibold' : 'text-slate-600' }} truncate">
+      <div class="text-sm {{ !empty($item['done']) ? 'text-[#5A7A5A] font-semibold' : 'text-slate-600' }} truncate">
        {{ $item['label'] ?? 'Item' }}
       </div>
       @if(!empty($item['meta']))
@@ -116,11 +116,11 @@
 
  {{-- Hadiah --}}
  @if($mission->rewards->isNotEmpty())
- <div class="bg-violet-50 rounded-2xl border-2 border-violet-200 p-5">
+ <div class="bg-[#F0EAE4] rounded-2xl border-2 border-[#D4C4B0] p-5">
   <h3 class="font-extrabold text-slate-800 flex items-center gap-2 mb-3">🎁 Hadiah yang Didapat</h3>
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
    @foreach($mission->rewards as $r)
-   <div class="flex items-center gap-3 p-3 bg-white rounded-xl border border-violet-100">
+   <div class="flex items-center gap-3 p-3 bg-white rounded-xl border border-[#D4C4B0]">
     <span class="text-2xl">{{ match($r->type) { 'points'=>'⭐','badge'=>'🏅','certificate'=>'📜','unlock_level'=>'🔓',default=>'🎁' } }}</span>
     <div>
      <div class="text-sm font-bold text-slate-800">{{ $r->displayText() }}</div>
@@ -139,7 +139,7 @@
   <div class="space-y-1.5">
    @foreach($progressLogs->take(8) as $log)
    @php $d = (array)($log->details ?? []); @endphp
-   <div class="flex items-center gap-3 text-sm py-1 px-3 rounded-xl {{ $log->action === 'mission_completed' ? 'bg-emerald-50' : 'bg-slate-50' }}">
+   <div class="flex items-center gap-3 text-sm py-1 px-3 rounded-xl {{ $log->action === 'mission_completed' ? 'bg-[#EDE6DC]' : 'bg-slate-50' }}">
     <span class="text-base">{{ match($log->action) { 'mission_progress'=>'📈','mission_completed'=>'🏆','mission_level_up'=>'🚀',default=>'📌' } }}</span>
     <span class="flex-1 text-slate-700">
      {{ match($log->action) {

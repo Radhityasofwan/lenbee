@@ -29,7 +29,7 @@
 
  {{-- Flash success --}}
  @if(session('success'))
-  <div class="rounded-2xl border border-emerald-300/70 bg-emerald-50/80 px-4 py-2 text-sm text-emerald-700">
+  <div class="rounded-2xl border border-[#D4C4B0] bg-[#EDE6DC]/80 px-4 py-2 text-sm text-[#6B8A6B]">
    {{ session('success') }}
   </div>
  @endif
@@ -81,12 +81,12 @@
      <td class="px-4 py-3 text-slate-600">{{ $tenant->database_name }}</td>
      <td class="px-4 py-3">
       @if($tenant->is_active)
-       <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 text-emerald-700 px-2 py-0.5">
-        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span> Aktif
+       <span class="inline-flex items-center gap-1.5 rounded-full bg-[#EDE6DC] text-[#6B8A6B] px-2 py-0.5">
+        <span class="h-1.5 w-1.5 rounded-full bg-[#D4C4B0]"></span> Aktif
        </span>
       @else
-       <span class="inline-flex items-center gap-1.5 rounded-full bg-rose-100 text-rose-700 px-2 py-0.5">
-        <span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span> Nonaktif
+       <span class="inline-flex items-center gap-1.5 rounded-full bg-[#F5EEE5] text-[#C49A72] px-2 py-0.5">
+        <span class="h-1.5 w-1.5 rounded-full bg-[#C49A72]"></span> Nonaktif
        </span>
       @endif
      </td>
@@ -105,7 +105,7 @@
         @csrf
         @method('PATCH')
         <button type="submit"
-         class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold {{ $tenant->is_active ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700' }} hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-brand-400">
+         class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold {{ $tenant->is_active ? 'bg-[#F5EEE5] text-[#B8A080]' : 'bg-[#EDE6DC] text-[#6B8A6B]' }} hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-brand-400">
          {{ $tenant->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
         </button>
        </form>
@@ -157,12 +157,12 @@
      <div class="text-xs text-slate-500 mt-0.5">{{ $tenant->domain }} • {{ $tenant->database_name }}</div>
      <div class="mt-2">
       @if($tenant->is_active)
-       <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 text-emerald-700 px-2 py-0.5 text-xs">
-        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span> Aktif
+       <span class="inline-flex items-center gap-1.5 rounded-full bg-[#EDE6DC] text-[#6B8A6B] px-2 py-0.5 text-xs">
+        <span class="h-1.5 w-1.5 rounded-full bg-[#D4C4B0]"></span> Aktif
        </span>
       @else
-       <span class="inline-flex items-center gap-1.5 rounded-full bg-rose-100 text-rose-700 px-2 py-0.5 text-xs">
-        <span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span> Nonaktif
+       <span class="inline-flex items-center gap-1.5 rounded-full bg-[#F5EEE5] text-[#C49A72] px-2 py-0.5 text-xs">
+        <span class="h-1.5 w-1.5 rounded-full bg-[#C49A72]"></span> Nonaktif
        </span>
       @endif
      </div>
@@ -183,7 +183,7 @@
       x-data @submit.prevent="if(confirm('Yakin mengubah status tenant?')) $el.submit()">
      @csrf
      <button type="submit"
-      class="inline-flex items-center gap-1 rounded-lg px-4 py-2.5 text-xs font-semibold {{ $tenant->is_active ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700' }}">
+      class="inline-flex items-center gap-1 rounded-lg px-4 py-2.5 text-xs font-semibold {{ $tenant->is_active ? 'bg-[#F5EEE5] text-[#B8A080]' : 'bg-[#EDE6DC] text-[#6B8A6B]' }}">
       {{ $tenant->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
      </button>
     </form>

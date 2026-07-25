@@ -109,9 +109,9 @@
      }
      $statusText='—'; $statusClass='bg-slate-100 text-slate-700';
      if ($due) {
-      if ($due->isPast()) { $statusText='Terlambat'; $statusClass='bg-rose-100 text-rose-700'; }
-      elseif ($due->lte(now()->addHours(48))) { $statusText='Segera (≤48j)'; $statusClass='bg-amber-100 text-amber-700'; }
-      else { $statusText='Terjadwal'; $statusClass='bg-emerald-100 text-emerald-700'; }
+      if ($due->isPast()) { $statusText='Terlambat'; $statusClass='bg-[#F5EEE5] text-[#C49A72]'; }
+      elseif ($due->lte(now()->addHours(48))) { $statusText='Segera (≤48j)'; $statusClass='bg-[#F5EEE5] text-[#B8A080]'; }
+      else { $statusText='Terjadwal'; $statusClass='bg-[#EDE6DC] text-[#6B8A6B]'; }
      }
      @endphp
      <li class="rounded-lg p-3 bg-white/70 ">
@@ -140,7 +140,7 @@
       @if (Route::has('teacher.assignments.destroy'))
       <form method="post" action="{{ route('teacher.assignments.destroy', $a->id) }}" onsubmit="return confirm('Yakin hapus?')" class="inline">
        @csrf @method('DELETE')
-       <button type="submit" class="px-2 py-1 rounded-md bg-rose-500 text-white">Hapus</button>
+       <button type="submit" class="px-2 py-1 rounded-md bg-[#C49A72] text-white">Hapus</button>
       </form>
       @endif
      </div>

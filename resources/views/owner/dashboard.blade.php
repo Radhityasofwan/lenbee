@@ -26,12 +26,12 @@
  {{-- STAT CARDS — Bento Grid --}}
  <div class="bento-grid-sm" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
  @php $kpis = [
-  ['Total Guru', number_format(data_get($stats,'teacher_count',0)), '👩‍🏫', '#FF6B6B', '#FFE0E0'],
-  ['Total Siswa', number_format(data_get($stats,'student_count',0)), '🎒', '#4ECDC4', '#D4F8F4'],
-  ['Program Aktif', number_format(data_get($stats,'program_count',0)), '📚', '#A78BFA', '#F2EDF7'],
-  ['Invoice Pending', number_format(data_get($stats,'invoice_pending',0)), '💰', '#FFB347', '#FFECD2'],
-  ['Pendapatan Bulan', rupiah(data_get($stats,'revenue_month',0)), '📈', '#34D399', '#E8F8F0'],
-  ['Total Pendapatan', rupiah(data_get($stats,'revenue_total',0)), '💎', '#60A5FA', '#E8F0FE'],
+  ['Total Guru', number_format(data_get($stats,'teacher_count',0)), '👩‍🏫', '#C4A882', '#F0EAE0'],
+  ['Total Siswa', number_format(data_get($stats,'student_count',0)), '🎒', '#8BAA8B', '#EDE6DC'],
+  ['Program Aktif', number_format(data_get($stats,'program_count',0)), '📚', '#BEA58A', '#F0EAE4'],
+  ['Invoice Pending', number_format(data_get($stats,'invoice_pending',0)), '💰', '#D4B89A', '#F5EEE5'],
+  ['Pendapatan Bulan', rupiah(data_get($stats,'revenue_month',0)), '📈', '#8BAA8B', '#EDE6DC'],
+  ['Total Pendapatan', rupiah(data_get($stats,'revenue_total',0)), '💎', '#88A8B8', '#EDE6DC'],
  ]; @endphp
  @foreach($kpis as $kpi)
  <div class="stat-card">
@@ -56,7 +56,7 @@
   <div class="divide-y divide-slate-50">
    @foreach($recentStudents as $stu)
    <div class="flex items-center gap-3 px-5 py-3 text-sm hover:bg-slate-50/50 transition-colors">
-   <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0" style="background:linear-gradient(135deg,#4ECDC4,#A8E6CF)">{{ substr($stu->name ?? 'S',0,1) }}</div>
+   <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0" style="background:var(--grad-maple-cherry)">{{ substr($stu->name ?? 'S',0,1) }}</div>
    <div class="flex-1"><div class="font-semibold text-slate-800">{{ $stu->name }}</div><div class="text-xs text-slate-400">{{ $stu->email }}</div></div>
    <span class="badge-pill badge-mint text-[10px]">{{ $stu->created_at?->format('d M') }}</span>
    </div>

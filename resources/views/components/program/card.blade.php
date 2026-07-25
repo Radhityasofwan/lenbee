@@ -11,9 +11,9 @@
 
 @php
  $href = !$is_locked ? ($route ?? ($id ? route('student.programs.show', $id) : null)) : null;
- $levelColors = ['basic' => ['bg'=>'#FFF5F5','icon'=>'⭐','label'=>'Pemula','dot'=>'#FF6B6B'],
-                 'intermediate' => ['bg'=>'#F5FDFC','icon'=>'🌟','label'=>'Menengah','dot'=>'#4ECDC4'],
-                 'advance' => ['bg'=>'#F5F0FF','icon'=>'💎','label'=>'Mahir','dot'=>'#A78BFA']];
+ $levelColors = ['basic' => ['bg'=>'#F8F3EC','icon'=>'⭐','label'=>'Pemula','dot'=>'#C4A882'],
+                 'intermediate' => ['bg'=>'#EDE6DC','icon'=>'🌟','label'=>'Menengah','dot'=>'#8BAA8B'],
+                 'advance' => ['bg'=>'#F0EAE4','icon'=>'💎','label'=>'Mahir','dot'=>'#BEA58A']];
  $lc = $levelColors[strtolower($level ?? '')] ?? null;
 @endphp
 
@@ -24,7 +24,7 @@
  {{-- Lock overlay --}}
  @if($is_locked)
  <div class="absolute top-3 right-3 z-10">
-  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500">
+  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#EDE6DC] text-[#8B7355]">
    🔒 Terkunci
   </span>
  </div>
@@ -83,7 +83,7 @@
   @elseif($href)
    <a href="{{ $href }}"
     class="inline-flex items-center justify-center w-full px-3 py-2 rounded-lg text-white text-sm font-semibold shadow-sm hover:brightness-105 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-400 transition"
-    style="background:linear-gradient(135deg,#60A5FA,#818CF8)">
+    style="background:var(--grad-teak-elm)">
     Lihat Detail
    </a>
   @endif

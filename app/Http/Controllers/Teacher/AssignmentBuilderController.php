@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 
 class AssignmentBuilderController extends Controller
 {
@@ -150,6 +151,40 @@ class AssignmentBuilderController extends Controller
         $subs = AssignmentSubmission::where('assignment_id',$assignment->id)->get();
         foreach ($subs as $sub) { $grader->grade($sub); }
         return back()->with('success','Auto-grade selesai untuk semua submission.');
+    }
+
+    /** Upload soal kertas (PDF/gambar) untuk tugas ini */
+    public function uploadPaper(Request $request, $assignmentId)
+    {
+        $assignment = $this->ownedAssignment($assignmentId);
+
+        $request->validate([
+            'paper_file' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:20480'],
+        ]);
+
+        if ($assignment->paper_file_path) {
+            Storage::disk('public')->delete($assignment->paper_file_path);
+        }
+
+        $path = $request->file('paper_file')->store('assignment_papers', 'public');
+        $assignment->update(['paper_file_path' => $path]);
+
+        return redirect()->route('teacher.assignments.builder', $assignment->id)
+            ->with('success', 'Soal kertas berhasil diupload.');
+    }
+
+    /** Hapus soal kertas */
+    public function deletePaper(Request $request, $assignmentId)
+    {
+        $assignment = $this->ownedAssignment($assignmentId);
+
+        if ($assignment->paper_file_path) {
+            Storage::disk('public')->delete($assignment->paper_file_path);
+            $assignment->update(['paper_file_path' => null]);
+        }
+
+        return redirect()->route('teacher.assignments.builder', $assignment->id)
+            ->with('success', 'File soal kertas dihapus.');
     }
 
     private function ownedAssignment($id): Assignment

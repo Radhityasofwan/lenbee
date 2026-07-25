@@ -12,13 +12,14 @@ class Assignment extends Model
 
     protected $fillable = [
         'tenant_id','program_id','material_id','teacher_id',
-        'title','description','type','due_date','level',
-        'assign_scope', // NEW
+        'title','description','paper_file_path','type','types','due_date','level',
+        'assign_scope',
     ];
 
     public const ASSIGN_SCOPES = ['auto','manual'];
 
     protected $casts = [
+        'types'    => 'array',
         'due_date' => 'datetime',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
@@ -43,7 +44,16 @@ class Assignment extends Model
     public function students(): BelongsToMany { return $this->belongsToMany(User::class, 'assignment_user'); }
 
     // ACCESSORS
-    public function getTypeDisplayNameAttribute(): string { return self::TYPES[$this->type] ?? $this->type; }
+    public function getTypeDisplayNameAttribute(): string
+    {
+        // Jika ada multiple types (JSON array), gabungkan
+        if (!empty($this->types) && is_array($this->types)) {
+            return collect($this->types)
+                ->map(fn($t) => self::TYPES[$t] ?? $t)
+                ->join(', ');
+        }
+        return self::TYPES[$this->type] ?? $this->type;
+    }
     public function getTotalSubmissionsAttribute(): int { return $this->submissions()->count(); }
     public function getGradedSubmissionsAttribute(): int { return $this->submissions()->where('status','graded')->count(); }
     public function getPendingSubmissionsAttribute(): int
@@ -55,12 +65,19 @@ class Assignment extends Model
     public function getAverageScoreAttribute(): float { return (float) $this->submissions()->whereNotNull('grade')->avg('grade'); }
 
     // HELPERS
-    public function isMultipleChoice(): bool { return $this->type === 'multiple_choice'; }
-    public function isTrueFalse(): bool { return $this->type === 'true_false'; }
-    public function isShortAnswer(): bool { return $this->type === 'short_answer'; }
-    public function isEssay(): bool { return $this->type === 'essay'; }
-    public function isFileUpload(): bool { return $this->type === 'file_upload'; }
-    public function isMatching(): bool { return $this->type === 'matching'; }
+    public function hasType(string $type): bool
+    {
+        if (!empty($this->types) && is_array($this->types)) {
+            return in_array($type, $this->types, true);
+        }
+        return $this->type === $type;
+    }
+    public function isMultipleChoice(): bool { return $this->hasType('multiple_choice'); }
+    public function isTrueFalse(): bool { return $this->hasType('true_false'); }
+    public function isShortAnswer(): bool { return $this->hasType('short_answer'); }
+    public function isEssay(): bool { return $this->hasType('essay'); }
+    public function isFileUpload(): bool { return $this->hasType('file_upload'); }
+    public function isMatching(): bool { return $this->hasType('matching'); }
     public function isOverdue(): bool { return $this->due_date && $this->due_date->isPast(); }
 
     public function getSubmissionByStudent(User $student): ?AssignmentSubmission

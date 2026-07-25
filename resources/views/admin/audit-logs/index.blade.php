@@ -93,12 +93,12 @@
      @forelse($logs as $log)
       @php
        $colorClass = match ($log->color) {
-        'green' => 'bg-emerald-100 text-emerald-700',
-        'blue' => 'bg-sky-100 text-sky-700',
-        'amber' => 'bg-amber-100 text-amber-700',
-        'indigo'=> 'bg-indigo-100 text-indigo-700',
-        'orange'=> 'bg-orange-100 text-orange-700',
-        'purple'=> 'bg-violet-100 text-violet-700',
+        'green' => 'bg-[#EDE6DC] text-[#6B8A6B]',
+        'blue' => 'bg-[#EDE6DC] text-[#6B5B4A]',
+        'amber' => 'bg-[#F5EEE5] text-[#B8A080]',
+        'indigo'=> 'bg-[#EDE6DC] text-[#6B5B4A]',
+        'orange'=> 'bg-[#F5EEE5] text-[#B8A080]',
+        'purple'=> 'bg-[#F0EAE4] text-[#7A6548]',
         default => 'bg-slate-100 text-slate-600',
        };
 

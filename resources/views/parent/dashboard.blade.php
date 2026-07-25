@@ -25,9 +25,9 @@
   {{-- Mini KPIs --}}
   <div class="relative z-10 grid grid-cols-3 gap-3 mt-5">
   @php $heroKpis = [
-   [$children->count(), 'Anak', '👶', '#FFB347', '#FFECD2'],
-   [$upcomingSchedules->count(), 'Jadwal', '📅', '#4ECDC4', '#D4F8F4'],
-   [isset($certificates) ? $certificates->count() : 0, 'Sertifikat', '🎓', '#A78BFA', '#F2EDF7'],
+   [$children->count(), 'Anak', '👶', '#C4A882', '#F0EAE0'],
+   [$upcomingSchedules->count(), 'Jadwal', '📅', '#8BAA8B', '#EDE6DC'],
+   [isset($certificates) ? $certificates->count() : 0, 'Sertifikat', '🎓', '#BEA58A', '#F0EAE4'],
   ]; @endphp
   @foreach($heroKpis as $hk)
   <div class="bg-white/80 backdrop-blur-sm rounded-2xl p-3 text-center border-2 border-white shadow-[0_2px_12px_rgba(0,0,0,.04)]">
@@ -49,7 +49,7 @@
   <div class="divide-y divide-slate-50">
    @foreach($children as $child)
    <div class="flex items-center gap-3 px-5 py-3.5 text-sm hover:bg-slate-50/50 transition-colors">
-   <div class="w-10 h-10 rounded-2xl flex items-center justify-center text-sm font-extrabold text-white shrink-0" style="background:linear-gradient(135deg,#FFB347,#FF6B6B)">{{ substr($child->name ?? 'A',0,1) }}</div>
+   <div class="w-10 h-10 rounded-2xl flex items-center justify-center text-sm font-extrabold text-white shrink-0" style="background:var(--grad-oak-walnut)">{{ substr($child->name ?? 'A',0,1) }}</div>
    <div class="flex-1">
     <div class="font-bold text-slate-800">{{ $child->name }}</div>
     <div class="text-xs text-slate-400">{{ $child->email }}</div>
@@ -87,7 +87,7 @@
   <div class="space-y-2">
    @foreach($recentScores->take(5) as $score)
    <div class="flex items-center gap-3 p-2.5 rounded-2xl hover:bg-white/80 transition-colors">
-   <div class="w-9 h-9 rounded-2xl grid place-items-center shrink-0 text-xs font-extrabold text-white" style="background:linear-gradient(135deg,#A78BFA,#C3AED6)">{{ $score->score ?? '-' }}</div>
+   <div class="w-9 h-9 rounded-2xl grid place-items-center shrink-0 text-xs font-extrabold text-white" style="background:var(--grad-maple-cherry)">{{ $score->score ?? '-' }}</div>
    <div class="flex-1 min-w-0"><div class="text-sm font-bold text-slate-800 truncate">{{ $score->assignment->title ?? 'Tugas' }}</div><div class="text-xs text-slate-400">{{ $score->student->name ?? '' }} • {{ $score->created_at?->format('d M') }}</div></div>
    </div>
    @endforeach
@@ -109,7 +109,7 @@
    <div class="flex items-center gap-3 p-2.5 rounded-2xl hover:bg-slate-50/50 transition-colors">
    <span class="text-lg shrink-0">🧾</span>
    <div class="flex-1 min-w-0"><div class="text-sm font-bold text-slate-800">{{ $inv->description ?? 'Invoice #'.$inv->id }}</div><div class="text-xs text-slate-400">{{ $inv->created_at?->format('d M Y') }}</div></div>
-   <span class="text-sm font-bold {{ ($inv->status ?? '') === 'paid' ? 'text-emerald-600' : 'text-coral-600' }}">{{ ($inv->status ?? '') === 'paid' ? 'Lunas' : 'Pending' }}</span>
+   <span class="text-sm font-bold {{ ($inv->status ?? '') === 'paid' ? 'text-[#6B8A6B]' : 'text-coral-600' }}">{{ ($inv->status ?? '') === 'paid' ? 'Lunas' : 'Pending' }}</span>
    </div>
    @endforeach
   </div>

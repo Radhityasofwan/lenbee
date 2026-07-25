@@ -191,11 +191,11 @@
         $roleValue = $user->role?->value ?? (string) $user->role;
         $roleClass = match ($roleValue) {
          'system_admin' => 'bg-slate-900 text-white',
-         'admin'  => 'bg-sky-100 text-sky-700',
-         'owner'  => 'bg-amber-100 text-amber-700',
-         'teacher'  => 'bg-emerald-100 text-emerald-700',
-         'student'  => 'bg-indigo-100 text-indigo-700',
-         'parent'  => 'bg-rose-100 text-rose-700',
+         'admin'  => 'bg-[#EDE6DC] text-[#6B5B4A]',
+         'owner'  => 'bg-[#F5EEE5] text-[#B8A080]',
+         'teacher'  => 'bg-[#EDE6DC] text-[#6B8A6B]',
+         'student'  => 'bg-[#EDE6DC] text-[#6B5B4A]',
+         'parent'  => 'bg-[#F5EEE5] text-[#C49A72]',
          default  => 'bg-slate-100 text-slate-600',
         };
        @endphp
@@ -243,12 +243,12 @@
         <td class="px-4 py-3">
          <div class="flex items-center gap-2">
           @if($user->is_active)
-           <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">
-            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span> Aktif
+           <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-semibold bg-[#EDE6DC] text-[#6B8A6B]">
+            <span class="h-1.5 w-1.5 rounded-full bg-[#D4C4B0]"></span> Aktif
            </span>
           @else
-           <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-semibold bg-rose-100 text-rose-700">
-            <span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span> Nonaktif
+           <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-semibold bg-[#F5EEE5] text-[#C49A72]">
+            <span class="h-1.5 w-1.5 rounded-full bg-[#C49A72]"></span> Nonaktif
            </span>
           @endif
           @if($user->id === auth()->id())
@@ -271,7 +271,7 @@
           @can('impersonate', $user)
            <form action="{{ route('admin.users.impersonate', $user) }}" method="POST">
             @csrf
-            <button type="submit" class="font-semibold text-amber-600 hover:underline">
+            <button type="submit" class="font-semibold text-[#B8A080] hover:underline">
              Login Sebagai
             </button>
            </form>
@@ -279,7 +279,7 @@
           <form action="{{ route('admin.users.destroy', $user) }}" method="POST" onsubmit="return confirm('Anda yakin ingin menghapus pengguna ini secara permanen?');">
            @csrf
            @method('DELETE')
-           <button type="submit" class="font-semibold text-rose-600 hover:underline">Hapus</button>
+           <button type="submit" class="font-semibold text-[#C49A72] hover:underline">Hapus</button>
           </form>
          </div>
         </td>

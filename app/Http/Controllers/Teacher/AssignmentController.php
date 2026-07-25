@@ -377,6 +377,24 @@ class AssignmentController extends Controller
         return back()->with('success','Nilai berhasil disimpan.');
     }
 
+    /** Izinkan siswa upload ulang jawaban kertas (override batas 3×) */
+    public function allowReupload(Request $request, Assignment $assignment)
+    {
+        $this->authorizeView($assignment);
+
+        $data = $request->validate([
+            'submission_id' => ['required','integer'],
+        ]);
+
+        $submission = $assignment->submissions()->findOrFail($data['submission_id']);
+        $submission->update([
+            'override_upload_limit' => true,
+            'answer_upload_count'   => 0, // reset counter
+        ]);
+
+        return back()->with('success', 'Siswa diizinkan untuk upload ulang jawaban kertas.');
+    }
+
     /* ===================== NEW: Kelola Audiens ===================== */
 
     /** Halaman pilih siswa untuk assignment */
@@ -489,7 +507,8 @@ class AssignmentController extends Controller
         $data = $request->validate([
             'title'       => ['required','string','max:255'],
             'program_id'  => ['required','integer'],
-            'type'        => ['required', Rule::in($allowedTypes)],
+            'types'       => ['required','array','min:1'],
+            'types.*'     => [Rule::in($allowedTypes)],
             'due_date'    => ['required','date'],
             'description' => ['nullable','string'],
             'instructions'=> ['nullable','string'],
@@ -508,7 +527,8 @@ class AssignmentController extends Controller
         $assignmentData = [
             'title'       => $data['title'],
             'program_id'  => $programId,
-            'type'        => $data['type'],
+            'types'       => $data['types'],
+            'type'        => $data['types'][0] ?? 'multiple_choice', // backward compat
             'due_date'    => $data['due_date'],
             'description' => $data['description'] ?? $data['instructions'] ?? null,
         ];
@@ -571,7 +591,8 @@ class AssignmentController extends Controller
         $data = $request->validate([
             'title'       => ['required','string','max:255'],
             'program_id'  => ['required','integer'],
-            'type'        => ['required', Rule::in($allowedTypes)],
+            'types'       => ['required','array','min:1'],
+            'types.*'     => [Rule::in($allowedTypes)],
             'due_date'    => ['required','date'],
             'description' => ['nullable','string'],
             'students'    => ['nullable','array'],
@@ -589,7 +610,8 @@ class AssignmentController extends Controller
         $assignmentData = [
             'title'       => $data['title'],
             'program_id'  => $programId,
-            'type'        => $data['type'],
+            'types'       => $data['types'],
+            'type'        => $data['types'][0] ?? 'multiple_choice', // backward compat
             'due_date'    => $data['due_date'],
             'description' => $data['description'] ?? null,
         ];

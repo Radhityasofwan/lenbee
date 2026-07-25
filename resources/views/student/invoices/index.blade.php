@@ -17,10 +17,10 @@
  $statusBadge = function ($s) {
  $s = \Illuminate\Support\Str::of((string)$s)->lower()->value();
  return match ($s) {
-  'paid', 'lunas' => 'bg-emerald-100 text-emerald-700500/15 ',
-  'pending', 'menunggu' => 'bg-amber-100 text-amber-700500/15 ',
+  'paid', 'lunas' => 'bg-[#EDE6DC] text-[#6B8A6B] ',
+  'pending', 'menunggu' => 'bg-[#F5EEE5] text-[#B8A080] ',
   'defaulted', 'overdue','gagal bayar','terlambat'
-     => 'bg-rose-100 text-rose-700500/15300',
+     => 'bg-[#F5EEE5] text-[#C49A72]',
   'void', 'dibatalkan' => 'bg-slate-100 text-slate-700 ',
   default  => 'bg-slate-100 text-slate-700 ',
  };
@@ -60,11 +60,11 @@
   </div>
   <div class="rounded-2xl bg-white shadow-[0_3px_16px_rgba(0,0,0,.03)] rounded-3xl border-2 border-[#f0ece6] shadow-[0_3px_16px_rgba(0,0,0,.03)] hover:shadow-[0_10px_30px_rgba(0,0,0,.05)] transition-all duration-250 shadow-[0_2px_12px_rgba(0,0,0,.04)] p-3 text-center">
   <div class="text-xs text-slate-500 ">Sudah Dibayar</div>
-  <div class="text-lg font-bold text-emerald-600 ">{{ $fmt($stats['total_paid'] ?? 0) }}</div>
+  <div class="text-lg font-bold text-[#6B8A6B] ">{{ $fmt($stats['total_paid'] ?? 0) }}</div>
   </div>
   <div class="rounded-2xl bg-white shadow-[0_3px_16px_rgba(0,0,0,.03)] rounded-3xl border-2 border-[#f0ece6] shadow-[0_3px_16px_rgba(0,0,0,.03)] hover:shadow-[0_10px_30px_rgba(0,0,0,.05)] transition-all duration-250 shadow-[0_2px_12px_rgba(0,0,0,.04)] p-3 text-center">
   <div class="text-xs text-slate-500 ">Sisa Tagihan</div>
-  <div class="text-lg font-bold {{ ($stats['total_due'] ?? 0) > 0 ? 'text-rose-600300' : '' }}">
+  <div class="text-lg font-bold {{ ($stats['total_due'] ?? 0) > 0 ? 'text-[#C49A72]' : '' }}">
    {{ $fmt($stats['total_due'] ?? 0) }}
   </div>
   </div>

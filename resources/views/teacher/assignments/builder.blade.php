@@ -1,4 +1,5 @@
 {{-- resources/views/teacher/assignments/builder.blade.php --}}
+@php use Illuminate\Support\Facades\Storage; @endphp
 @extends('layouts.app')
 
 @section('title', 'Builder Soal: ' . ($assignment->title ?? 'Tugas'))
@@ -43,8 +44,8 @@
  .acc-excel{color:#146C43;background:#E8F5EE}
  .acc-word{color:#185ABD;background:#E8F0FE}
  .acc-pdf{color:#C62828;background:#FEECEC}
- .acc-key{color:#7C3AED;background:#F3E8FF}
- .acc-tpl{color:#0EA5E9;background:#EAF6FE}
+ .acc-key{color:#BEA58A;background:#F0EAE4}
+ .acc-tpl{color:#8BAA8B;background:#EDE6DC}
 </style>
 @endonce
 
@@ -57,11 +58,11 @@
  </div>
  <div>
   <div class="text-xs text-slate-500 ">Otomatis</div>
-  <div class="mt-0.5 text-xl font-bold text-emerald-600 ">{{ $autoCount }}</div>
+  <div class="mt-0.5 text-xl font-bold text-[#6B8A6B] ">{{ $autoCount }}</div>
  </div>
  <div>
   <div class="text-xs text-slate-500 ">Manual</div>
-  <div class="mt-0.5 text-xl font-bold text-amber-600 ">{{ $manualCnt }}</div>
+  <div class="mt-0.5 text-xl font-bold text-[#B8A080] ">{{ $manualCnt }}</div>
  </div>
  <div>
   <div class="text-xs text-slate-500 ">Total Poin</div>
@@ -96,7 +97,7 @@
   {{-- NEW: Kelola Audiens --}}
   @if (Route::has('teacher.assignments.audience.edit'))
   <a href="{{ route('teacher.assignments.audience.edit', $assignment->id) }}"
-  class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-indigo-600 text-white font-semibold hover:bg-indigo-500 focus-ring">
+  class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-white font-semibold shadow-sm transition" style="background:var(--grad-oak-walnut)">
   <svg viewBox="0 0 24 24" class="w-5 h-5"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
   Kelola Audiens
   </a>
@@ -106,7 +107,7 @@
   @if($qs->where('grading','auto')->isNotEmpty() && Route::has('teacher.assignments.autograde'))
   <form method="post" action="{{ route('teacher.assignments.autograde', array_merge(['assignment'=>$assignment->id], $ctx)) }}">
   @csrf
-  <button class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-600 text-white font-semibold hover:bg-emerald-500 focus-ring">
+  <button class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-white font-semibold shadow-sm transition" style="background:var(--grad-maple-cherry)">
    <x-icon name="clipboard-check" class="w-5 h-5" /> Nilai Otomatis Semua
   </button>
   </form>
@@ -116,7 +117,7 @@
 	 @if(Route::has('teacher.assignments.import'))
 	 <form method="POST" action="{{ route('teacher.assignments.import', array_merge(['assignment'=>$assignment->id], $ctx)) }}" enctype="multipart/form-data" class="inline-flex">
 	  @csrf
-	  <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-600 text-white font-semibold shadow-[0_2px_12px_rgba(0,0,0,.04)] hover:bg-emerald-500 focus-ring cursor-pointer">
+	  <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-white font-semibold shadow-sm transition cursor-pointer" style="background:var(--grad-maple-cherry)">
 	   <svg viewBox="0 0 24 24" class="w-5 h-5"><path d="M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 11v6M9 14l3-3 3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
 	   Import Excel
 	   <input type="file" name="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="this.form.submit()">
@@ -128,11 +129,11 @@
   @php $hasAiken = Route::has('teacher.assignments.import.aiken'); @endphp
   <button type="button"
   @click="openAiken = true"
-  class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-sky-600 text-white font-semibold shadow-[0_2px_12px_rgba(0,0,0,.04)] hover:bg-sky-500 focus-ring">
+  class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-white font-semibold shadow-sm transition" style="background:var(--grad-teak-elm)">
   <svg viewBox="0 0 24 24" class="w-5 h-5"><path d="M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
   Paste Aiken
   @unless($hasAiken)
-  <span class="ml-2 text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 px-3 py-1 text-xs font-bold">route missing</span>
+  <span class="ml-2 text-[11px] px-2 py-0.5 rounded-full bg-[#F5EEE5] text-[#B8A080] px-3 py-1 text-xs font-bold">route missing</span>
   @endunless
   </button>
 
@@ -256,7 +257,7 @@ Pairs: Ibu=Mother; Ayah=Father; Kakek=Grandfather</pre></div>
    <button type="button" @click="openAiken=false"
     class="px-4 py-2.5 rounded-2xl bg-white rounded-3xl border-2 border-[#f0ece6] shadow-[0_2px_12px_rgba(0,0,0,.04)] text-sm font-semibold hover:bg-slate-100 transition-colors ">Batal</button>
    <button type="submit"
-    class="px-5 py-2.5 rounded-2xl bg-brand-600 text-white font-semibold shadow-[0_2px_12px_rgba(0,0,0,.04)] hover:bg-brand-500"
+    class="px-5 py-2.5 rounded-2xl text-white font-semibold shadow-sm transition" style="background:var(--grad-oak-walnut)"
     @if(!$hasAiken) disabled title="Route belum ada" @endif>Import</button>
    </div>
    </form>
@@ -274,7 +275,7 @@ Pairs: Ibu=Mother; Ayah=Father; Kakek=Grandfather</pre></div>
   Route::has('teacher.assignments.export.template.type')
   )
   <button type="button" x-ref="expBtn" @click="toggleExp($refs)"
-  class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-900 text-white font-semibold hover:bg-slate-800 :bg-white focus-ring transition">
+  class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-white font-semibold shadow-sm transition" style="background:var(--grad-walnut-maple)">
   <svg viewBox="0 0 24 24" class="w-5 h-5"><path d="M12 3v12m0 0l4-4m-4 4l-4-4M4 21h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
   Export
   <svg class="w-4 h-4 opacity-80" viewBox="0 0 20 20" fill="currentColor"><path d="M5.23 7.21a.75.75 0 011.06.02L10 11.29l3.71-4.06a.75.75 0 111.1 1.02l-4.25 4.65a.75.75 0 01-1.1 0L5.21 8.27a.75.75 0 01.02-1.06z"/></svg>
@@ -336,7 +337,7 @@ Pairs: Ibu=Mother; Ayah=Father; Kakek=Grandfather</pre></div>
 
   @if (Route::has('teacher.assignments.index'))
   <a href="{{ route('teacher.assignments.index', $ctx) }}"
-  class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-900 text-white font-semibold hover:bg-slate-800 :bg-white focus-ring transition">
+  class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-white font-semibold shadow-sm transition" style="background:var(--grad-walnut-maple)">
   <svg viewBox="0 0 24 24" class="w-5 h-5"><path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
   Selesai
   </a>
@@ -349,19 +350,106 @@ Pairs: Ibu=Mother; Ayah=Father; Kakek=Grandfather</pre></div>
 @section('content')
 <div class="space-y-6">
 
+ {{-- ===== SOAL KERTAS ===== --}}
+ <div x-data="{ showUpload: {{ $assignment->paper_file_path ? 'false' : 'true' }} }"
+  class="bg-white rounded-3xl ring-1 ring-slate-900/10 p-5 border-l-4 border-l-amber-400">
+  <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+   <div>
+    <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+     <span class="text-base">📄</span> Soal Kertas
+     <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F5EEE5] text-[#B8A080]">Opsional</span>
+    </h3>
+    <p class="text-xs text-slate-400 mt-0.5">Upload PDF/gambar soal agar siswa bisa download & jawab secara manual, lalu upload foto/scan jawaban mereka.</p>
+   </div>
+   @if($assignment->paper_file_path)
+   <div class="flex items-center gap-2 shrink-0">
+    <a href="{{ Storage::url($assignment->paper_file_path) }}" target="_blank"
+     class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-[#F5EEE5] text-[#7A6548] border border-[#D4C4B0] hover:bg-[#F5EEE5] transition-colors">
+     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+     Preview
+    </a>
+    <button @click="showUpload = !showUpload" type="button"
+     class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors">
+     Ganti File
+    </button>
+    <form method="POST" action="{{ route('teacher.assignments.paper.delete', $assignment->id) }}"
+     onsubmit="return confirm('Hapus file soal kertas ini?')">
+     @csrf @method('DELETE')
+     <button class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-[#F5EEE5] text-[#C49A72] border border-[#E8DFD0] hover:bg-[#F5EEE5] transition-colors">
+      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+      Hapus
+     </button>
+    </form>
+   </div>
+   @endif
+  </div>
+
+  {{-- Current file info --}}
+  @if($assignment->paper_file_path)
+  <div class="flex items-center gap-3 p-3 rounded-2xl bg-[#F5EEE5] border border-[#D4C4B0] mb-3">
+   @php
+    $ext = pathinfo($assignment->paper_file_path, PATHINFO_EXTENSION);
+    $isPdf = strtolower($ext) === 'pdf';
+   @endphp
+   <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 {{ $isPdf ? 'bg-[#F5EEE5]' : 'bg-[#EDE6DC]' }}">
+    <span class="text-lg">{{ $isPdf ? '📋' : '🖼️' }}</span>
+   </div>
+   <div class="min-w-0 flex-1">
+    <p class="text-sm font-bold text-slate-800">File soal aktif</p>
+    <p class="text-xs text-slate-500 truncate">{{ basename($assignment->paper_file_path) }}</p>
+   </div>
+   <span class="text-xs font-bold px-2 py-1 rounded-lg bg-[#EDE6DC] text-[#6B8A6B]">✓ Aktif</span>
+  </div>
+  @endif
+
+  {{-- Upload form --}}
+  <div x-show="showUpload" x-cloak>
+   <form method="POST" action="{{ route('teacher.assignments.paper.upload', $assignment->id) }}"
+    enctype="multipart/form-data"
+    x-data="{ dragging: false, fileName: '' }"
+    @dragover.prevent="dragging = true"
+    @dragleave.prevent="dragging = false"
+    @drop.prevent="dragging = false; const f = $event.dataTransfer.files[0]; if(f){ fileName = f.name; $refs.fileInput.files = $event.dataTransfer.files; }">
+    @csrf
+    <label
+     class="flex flex-col items-center justify-center w-full h-32 rounded-2xl border-2 border-dashed cursor-pointer transition-colors"
+     :class="dragging ? 'border-amber-400 bg-[#F5EEE5]' : 'border-slate-200 bg-slate-50 hover:border-amber-300 hover:bg-[#F5EEE5]/50'">
+     <div class="text-center">
+      <p class="text-2xl mb-1">📁</p>
+      <p x-show="!fileName" class="text-sm font-semibold text-slate-600">Klik atau drag file soal di sini</p>
+      <p x-show="fileName" class="text-sm font-bold text-[#7A6548]" x-text="fileName"></p>
+      <p class="text-xs text-slate-400 mt-0.5">PDF, JPG, PNG — maks 20 MB</p>
+     </div>
+     <input type="file" name="paper_file" x-ref="fileInput" accept=".pdf,.jpg,.jpeg,.png,.webp" class="hidden"
+      @change="fileName = $event.target.files[0]?.name || ''">
+    </label>
+    <button type="submit"
+     class="mt-3 w-full px-4 py-2.5 rounded-2xl text-white text-sm font-bold transition-all"
+     style="background:var(--grad-oak-walnut)"
+     x-bind:disabled="!fileName" :class="fileName ? 'opacity-100' : 'opacity-40 cursor-not-allowed'">
+     Upload Soal Kertas
+    </button>
+   </form>
+  </div>
+
+  @if(!$assignment->paper_file_path)
+  <p class="mt-2 text-xs text-slate-400">Jika tidak diupload, tugas ini tetap bisa dikerjakan secara digital (soal builder di bawah).</p>
+  @endif
+ </div>
+
  {{-- FLASH --}}
  @if (session('status'))
- <div class="bg-white rounded-3xl border-2 border-[#f0ece6] shadow-[0_2px_12px_rgba(0,0,0,.04)] rounded-2xl px-4 py-3 text-sm text-sky-700300">
+ <div class="bg-white rounded-3xl border-2 border-[#f0ece6] shadow-[0_2px_12px_rgba(0,0,0,.04)] rounded-2xl px-4 py-3 text-sm text-[#6B5B4A]300">
   {{ session('status') }}
  </div>
  @endif
  @if (session('success'))
- <div class="bg-white rounded-3xl border-2 border-[#f0ece6] shadow-[0_2px_12px_rgba(0,0,0,.04)] ring-1 ring-emerald-600/20400/20 rounded-2xl px-4 py-3 text-sm text-emerald-700 ">
+ <div class="bg-white rounded-3xl border-2 border-[#f0ece6] shadow-[0_2px_12px_rgba(0,0,0,.04)] ring-1 ring-[#D4C4B0] rounded-2xl px-4 py-3 text-sm text-[#6B8A6B] ">
   {{ session('success') }}
  </div>
  @endif
  @if (session('import_errors') && is_array(session('import_errors')) && count(session('import_errors')))
- <div class="bg-white rounded-3xl border-2 border-[#f0ece6] shadow-[0_2px_12px_rgba(0,0,0,.04)] ring-1 ring-amber-600/20400/20 rounded-2xl px-4 py-3 text-sm text-amber-700 ">
+ <div class="bg-white rounded-3xl border-2 border-[#f0ece6] shadow-[0_2px_12px_rgba(0,0,0,.04)] ring-1 ring-[#D4C4B0] rounded-2xl px-4 py-3 text-sm text-[#7A6548] ">
   <div class="font-semibold mb-1">Catatan Import:</div>
   <ul class="list-disc ml-5">
   @foreach (session('import_errors') as $err)
@@ -414,11 +502,11 @@ Pairs: Ibu=Mother; Ayah=Father; Kakek=Grandfather</pre></div>
   </p>
   <div class="flex gap-2">
    <button type="button" @click="addQuestion()"
-   class="inline-flex items-center gap-2 px-3 py-2 rounded-2xl bg-cyan-600 text-white font-semibold shadow-[0_2px_12px_rgba(0,0,0,.04)] hover:bg-cyan-500">
+   class="inline-flex items-center gap-2 px-3 py-2 rounded-2xl text-white font-semibold shadow-sm transition" style="background:var(--grad-teak-elm)">
    + Tambah Pertanyaan
    </button>
    <button type="button" @click="submitBatch()"
-   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-brand-600 text-white font-semibold shadow-[0_2px_12px_rgba(0,0,0,.04)] hover:bg-brand-500">
+   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-white font-semibold shadow-sm transition" style="background:var(--grad-oak-walnut)">
    Simpan Batch
    </button>
   </div>
@@ -426,7 +514,7 @@ Pairs: Ibu=Mother; Ayah=Father; Kakek=Grandfather</pre></div>
 
   {{-- Pesan error kecil --}}
   <template x-if="error">
-  <div class="rounded-2xl border border-rose-300 bg-rose-50 text-rose-700 text-sm px-3 py-2500/10500/40300" x-text="error"></div>
+  <div class="rounded-2xl border border-[#D4C4B0] bg-[#F5EEE5] text-[#C49A72] text-sm px-3 py-2500/10500/40300" x-text="error"></div>
   </template>
 
   {{-- REPEATER PERTANYAAN --}}
@@ -438,7 +526,7 @@ Pairs: Ibu=Mother; Ayah=Father; Kakek=Grandfather</pre></div>
     <div class="text-sm font-semibold text-slate-900 ">Pertanyaan</div>
    </div>
    <button type="button" @click="removeQuestion(qi)"
-    class="px-2.5 py-1.5 rounded-lg text-[12px] font-semibold ring-1 ring-rose-200/60400/30 text-rose-600300 hover:bg-rose-50:bg-rose-500/10"
+    class="px-2.5 py-1.5 rounded-lg text-[12px] font-semibold ring-1 ring-[#D4C4B0] text-[#C49A72] hover:bg-[#F5EEE5]:bg-[#C49A72]/10"
     x-show="questions.length > 1">
     Hapus
    </button>
@@ -457,7 +545,7 @@ Pairs: Ibu=Mother; Ayah=Father; Kakek=Grandfather</pre></div>
     <div class="flex items-center justify-between">
      <span class="text-sm font-semibold text-slate-700 ">Opsi Jawaban</span>
      <button type="button" x-show="type==='multiple_choice'" @click="addOption(qi)"
-     class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-500">
+     class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[#C4A882] text-white text-xs font-semibold hover:bg-[#EDE6DC]">
      + Tambah Opsi
      </button>
     </div>
@@ -474,7 +562,7 @@ Pairs: Ibu=Mother; Ayah=Father; Kakek=Grandfather</pre></div>
      </label>
      <button type="button" x-show="type==='multiple_choice' && q.options.length > 2"
       @click="removeOption(qi,oi)"
-      class="px-2 rounded-lg text-xs font-semibold bg-white ring-1 ring-slate-900/5 text-rose-600 hover:bg-rose-50:bg-rose-500/10">
+      class="px-2 rounded-lg text-xs font-semibold bg-white ring-1 ring-slate-900/5 text-[#C49A72] hover:bg-[#F5EEE5]:bg-[#C49A72]/10">
       Hapus
      </button>
      </div>
@@ -488,10 +576,10 @@ Pairs: Ibu=Mother; Ayah=Father; Kakek=Grandfather</pre></div>
   {{-- Footer actions --}}
   <div class="pt-1 flex flex-col sm:flex-row gap-2 justify-end">
   <button type="button" @click="addQuestion()"
-   class="inline-flex items-center justify-center px-4 py-2.5 rounded-2xl bg-cyan-600 text-white font-semibold shadow-[0_2px_12px_rgba(0,0,0,.04)] hover:bg-cyan-500">
+   class="inline-flex items-center justify-center px-4 py-2.5 rounded-2xl text-white font-semibold shadow-sm transition" style="background:var(--grad-teak-elm)">
    + Tambah Pertanyaan
   </button>
-  <button type="button" @click="submitBatch()" class="inline-flex items-center justify-center px-5 py-2.5 rounded-2xl bg-brand-600 text-white font-semibold shadow-[0_2px_12px_rgba(0,0,0,.04)] hover:bg-brand-500">
+  <button type="button" @click="submitBatch()" class="inline-flex items-center justify-center px-5 py-2.5 rounded-2xl text-white font-semibold shadow-sm transition" style="background:var(--grad-oak-walnut)">
    Simpan Batch
   </button>
   </div>
@@ -522,13 +610,13 @@ Pairs: Ibu=Mother; Ayah=Father; Kakek=Grandfather</pre></div>
   <span id="bulk-count" class="font-semibold">0</span> dipilih
  </div>
  <div class="flex flex-wrap items-center gap-2">
-  <button id="bulk-auto" type="button" class="px-4 py-2.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-500">Set Otomatis</button>
-  <button id="bulk-manual" type="button" class="px-4 py-2.5 rounded-lg text-xs font-semibold bg-amber-600 text-white hover:bg-amber-500">Set Manual</button>
+  <button id="bulk-auto" type="button" class="px-4 py-2.5 rounded-lg text-xs font-semibold bg-[#6B8A6B] text-white hover:bg-[#EDE6DC]">Set Otomatis</button>
+  <button id="bulk-manual" type="button" class="px-4 py-2.5 rounded-lg text-xs font-semibold bg-[#B8A080] text-white hover:bg-[#C49A72]">Set Manual</button>
   <div class="flex items-center gap-2">
   <input id="bulk-points" type="number" min="1" placeholder="Poin" class="w-24 rounded-lg bg-white rounded-3xl border-2 border-[#f0ece6] shadow-[0_2px_12px_rgba(0,0,0,.04)] ring-1 ring-slate-900/10 p-1.5 text-xs">
-  <button id="bulk-apply-points" type="button" class="px-4 py-2.5 rounded-lg text-xs font-semibold bg-sky-600 text-white hover:bg-sky-500">Terapkan Poin</button>
+  <button id="bulk-apply-points" type="button" class="px-4 py-2.5 rounded-lg text-xs font-semibold bg-[#88A8B8] text-white hover:bg-[#6B8A6B]">Terapkan Poin</button>
   </div>
-  <button id="bulk-delete" type="button" class="px-4 py-2.5 rounded-lg text-xs font-semibold bg-rose-600 text-white hover:bg-rose-500">Hapus Terpilih</button>
+  <button id="bulk-delete" type="button" class="px-4 py-2.5 rounded-lg text-xs font-semibold bg-[#B08050] text-white hover:bg-[#C49A72]">Hapus Terpilih</button>
  </div>
  </div>
  </div>
@@ -556,14 +644,14 @@ Pairs: Ibu=Mother; Ayah=Father; Kakek=Grandfather</pre></div>
 
   <div class="mt-2 flex flex-wrap items-center gap-2">
    <span class="inline-flex h-6 items-center px-2 rounded-full bg-slate-100 text-slate-700 text-[11px]">{{ $q->points }} Poin</span>
-   <span class="inline-flex h-6 items-center px-2 rounded-full bg-sky-100 text-sky-700500/20300 text-[11px]">{{ strtoupper(str_replace('_',' ', $q->type)) }}</span>
-   <span class="inline-flex h-6 items-center px-2 rounded-full text-[11px] {{ $q->grading === 'auto' ? 'bg-emerald-100 text-emerald-700500/20 ' : 'bg-amber-100 text-amber-700500/20 ' }}">{{ $q->grading === 'auto' ? 'Otomatis' : 'Manual' }}</span>
+   <span class="inline-flex h-6 items-center px-2 rounded-full bg-[#EDE6DC] text-[#6B5B4A]500/20300 text-[11px]">{{ strtoupper(str_replace('_',' ', $q->type)) }}</span>
+   <span class="inline-flex h-6 items-center px-2 rounded-full text-[11px] {{ $q->grading === 'auto' ? 'bg-[#EDE6DC] text-[#6B8A6B]500/20 ' : 'bg-[#F5EEE5] text-[#B8A080]500/20 ' }}">{{ $q->grading === 'auto' ? 'Otomatis' : 'Manual' }}</span>
   </div>
 
   @if($q->options->isNotEmpty())
   <ul class="mt-2 space-y-1.5">
    @foreach($q->options as $opt)
-   <li class="flex items-start gap-2 text-[15px] leading-6 {{ $opt->is_correct ? 'font-semibold text-emerald-700 ' : 'text-slate-700 ' }}">
+   <li class="flex items-start gap-2 text-[15px] leading-6 {{ $opt->is_correct ? 'font-semibold text-[#6B8A6B] ' : 'text-slate-700 ' }}">
    @if($opt->is_correct)
     <svg class="mt-[5px] w-[14px] h-[14px] shrink-0" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
    @else
@@ -588,7 +676,7 @@ Pairs: Ibu=Mother; Ayah=Father; Kakek=Grandfather</pre></div>
    onsubmit="return confirm('Hapus soal ini? Tindakan ini tidak bisa dibatalkan.')">
    @csrf
    @method('DELETE')
-   <button class="px-4 py-2.5 rounded-lg text-xs font-semibold bg-rose-600 text-white hover:bg-rose-500">
+   <button class="px-4 py-2.5 rounded-lg text-xs font-semibold bg-[#B08050] text-white hover:bg-[#C49A72]">
    Hapus
    </button>
    </form>
@@ -658,15 +746,15 @@ function openEditModalDirect(id, type, grading, points, prompt, options) {
                     <div id="edit-options-wrapper" class="hidden p-3 rounded-2xl bg-slate-50 ring-1 ring-slate-900/5">
                         <div class="flex items-center justify-between">
                             <div class="text-sm font-semibold">Opsi Jawaban</div>
-                            <button type="button" onclick="addEditOption()" class="px-2 py-1 rounded-md text-xs bg-indigo-600 text-white hover:bg-indigo-500">+ Opsi</button>
+                            <button type="button" onclick="addEditOption()" class="px-2 py-1 rounded-md text-xs bg-[#C4A882] text-white hover:bg-[#EDE6DC]">+ Opsi</button>
                         </div>
                         <div id="edit-options" class="mt-2 space-y-2"></div>
                     </div>
-                    <div id="edit-error" class="rounded-lg border border-rose-300 bg-rose-50 text-rose-700 text-sm px-3 py-2 hidden"></div>
+                    <div id="edit-error" class="rounded-lg border border-[#D4C4B0] bg-[#F5EEE5] text-[#C49A72] text-sm px-3 py-2 hidden"></div>
                 </div>
                 <div class="px-5 py-4 border-t border-slate-900/10 flex justify-end gap-2">
                     <button type="button" onclick="closeEditModal()" class="px-4 py-2.5 rounded-2xl bg-white rounded-3xl border-2 border-[#f0ece6] shadow-[0-2px-12px rgba(0,0,0,.04)] ring-1 ring-slate-900/10 text-sm font-semibold">Batal</button>
-                    <button type="submit" class="px-5 py-2.5 rounded-2xl bg-brand-600 text-white font-semibold hover:bg-brand-500">Simpan Perubahan</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-2xl text-white font-semibold shadow-sm transition" style="background:var(--grad-oak-walnut)">Simpan Perubahan</button>
                 </div>
             </form>
         </div>
@@ -812,7 +900,7 @@ async function submitEditForm(e) {
 <div id="aiGenModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 hidden">
  <div class="bg-white rounded-3xl border-2 border-slate-100 shadow-xl p-6 w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto">
   <div class="flex items-center justify-between mb-4">
-   <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">🤖 Generate Soal AI <span id="aiQuotaBadge" class="text-[10px] font-normal px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">cek kuota...</span></h3>
+   <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">🤖 Generate Soal AI <span id="aiQuotaBadge" class="text-[10px] font-normal px-2 py-0.5 rounded-full bg-[#EDE6DC] text-[#8B7355]">cek kuota...</span></h3>
    <button onclick="document.getElementById('aiGenModal').classList.add('hidden')" class="w-8 h-8 rounded-xl grid place-items-center text-slate-400 hover:bg-slate-100">&times;</button>
   </div>
   <div class="space-y-3">
@@ -833,8 +921,8 @@ t   <p class="text-[11px] text-slate-400">Level: <strong>{{ $assignment->program
    </div>
    <div id="aiGenResult" class="hidden p-3 bg-slate-50 rounded-xl text-xs max-h-60 overflow-y-auto"></div>
    <div class="flex gap-2 pt-2">
-    <button onclick="aiGenerateQuestions()" id="aiGenBtn" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-sm font-bold text-white shadow-md" style="background:linear-gradient(135deg,#A78BFA,#C3AED6)">✨ Generate</button>
-    <button onclick="aiInsertToBuilder()" id="aiInsertBtn" class="hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-bold bg-emerald-500 text-white shadow-md">📥 Masukkan ke Builder</button>
+    <button onclick="aiGenerateQuestions()" id="aiGenBtn" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-sm font-bold text-white shadow-md" style="background:var(--grad-oak-walnut)">✨ Generate</button>
+    <button onclick="aiInsertToBuilder()" id="aiInsertBtn" class="hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-bold bg-[#D4C4B0] text-white shadow-md">📥 Masukkan ke Builder</button>
    </div>
   </div>
  </div>
@@ -842,13 +930,13 @@ t   <p class="text-[11px] text-slate-400">Level: <strong>{{ $assignment->program
 
 <script>
 var aiGeneratedQuestions = [];
-async function checkAiQuota(){try{var r=await fetch('/teacher/ai/quota',{headers:{'Accept':'application/json'}});var d=await r.json();var b=document.getElementById('aiQuotaBadge');if(d.success){var rem=d.remaining??'∞';var limit=d.limit??'∞';b.textContent='Kuota: '+rem+'/'+limit;b.className=rem<=2?'text-[10px] font-normal px-2 py-0.5 rounded-full bg-rose-100 text-rose-600':'text-[10px] font-normal px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-600';}else{b.textContent='kuota OK';b.className='text-[10px] font-normal px-2 py-0.5 rounded-full bg-slate-100 text-slate-500';}}catch(e){}}
+async function checkAiQuota(){try{var r=await fetch('/teacher/ai/quota',{headers:{'Accept':'application/json'}});var d=await r.json();var b=document.getElementById('aiQuotaBadge');if(d.success){var rem=d.remaining??'∞';var limit=d.limit??'∞';b.textContent='Kuota: '+rem+'/'+limit;b.className=rem<=2?'text-[10px] font-normal px-2 py-0.5 rounded-full bg-[#F5EEE5] text-[#C49A72]':'text-[10px] font-normal px-2 py-0.5 rounded-full bg-[#EDE6DC] text-[#6B8A6B]';}else{b.textContent='kuota OK';b.className='text-[10px] font-normal px-2 py-0.5 rounded-full bg-[#EDE6DC] text-[#8B7355]';}}catch(e){}}
 async function aiGenerateQuestions(){ checkAiQuota();
  var t=document.getElementById('aiTopic').value.trim();
  if(!t){alert('Isi topik/materi terlebih dahulu.');return;}
  var b=document.getElementById('aiGenBtn'),r=document.getElementById('aiGenResult'),ins=document.getElementById('aiInsertBtn');
  b.disabled=true;b.textContent='⏳ Generating...';
- r.className='p-3 bg-blue-50 rounded-xl text-xs max-h-60 overflow-y-auto';r.textContent='AI sedang membuat soal...';r.classList.remove('hidden');ins.classList.add('hidden');
+ r.className='p-3 bg-[#EDE6DC] rounded-xl text-xs max-h-60 overflow-y-auto';r.textContent='AI sedang membuat soal...';r.classList.remove('hidden');ins.classList.add('hidden');
  try{
   var fd=new FormData();fd.append('topic',t);fd.append('count',document.getElementById('aiCount').value);fd.append('type',document.getElementById('aiType').value);
   fd.append('level','{{ $assignment->program->level ?? "intermediate" }}');
@@ -857,12 +945,12 @@ async function aiGenerateQuestions(){ checkAiQuota();
   var d=await resp.json();
   if(d.success&&d.data&&d.data.questions){
    aiGeneratedQuestions=d.data.questions;
-   r.className='p-3 bg-emerald-50 rounded-xl text-xs max-h-60 overflow-y-auto space-y-2';
-   var html='<div class="font-bold text-emerald-700">✅ '+d.data.questions.length+' soal berhasil!</div>';
+   r.className='p-3 bg-[#EDE6DC] rounded-xl text-xs max-h-60 overflow-y-auto space-y-2';
+   var html='<div class="font-bold text-[#6B8A6B]">✅ '+d.data.questions.length+' soal berhasil!</div>';
    d.data.questions.forEach(function(q,i){ html+='<div class="p-2 bg-white rounded-lg"><span class="font-bold text-xs">'+(i+1)+'. ['+q.type+']</span> '+q.question_text.substring(0,80)+'...</div>'; });
    r.innerHTML=html;ins.classList.remove('hidden');
-  }else{ r.className='p-3 bg-rose-50 rounded-xl text-xs';r.textContent='Gagal: '+(d.error||'Unknown'); }
- }catch(e){ r.className='p-3 bg-rose-50 rounded-xl text-xs';r.textContent='Error: '+e.message; }
+  }else{ r.className='p-3 bg-[#F5EEE5] rounded-xl text-xs';r.textContent='Gagal: '+(d.error||'Unknown'); }
+ }catch(e){ r.className='p-3 bg-[#F5EEE5] rounded-xl text-xs';r.textContent='Error: '+e.message; }
  finally{ b.disabled=false;b.textContent='✨ Generate';r.classList.remove('hidden'); }
 }
 async function aiInsertToBuilder(){
@@ -908,7 +996,7 @@ async function aiInsertToBuilder(){
 <div class="mb-4">
  <button onclick="document.getElementById('aiGenModal').classList.remove('hidden');checkAiQuota()"
   class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold text-white shadow-md hover:shadow-lg transition-all"
-  style="background:linear-gradient(135deg,#A78BFA,#C3AED6)">
+  style="background:var(--grad-oak-walnut)">
   🤖 Generate Soal AI
  </button>
 </div>

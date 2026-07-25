@@ -40,7 +40,7 @@
     </p>
    </div>
    <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold
-     {{ $level ? 'bg-emerald-100 text-emerald-700500/20 '
+     {{ $level ? 'bg-[#EDE6DC] text-[#6B8A6B]500/20 '
       : 'bg-slate-100 text-slate-700 ' }}">
     {{ $levelText }}
    </span>
@@ -51,7 +51,7 @@
     <span>Misi</span><span>{{ $done }} / {{ $total }}</span>
    </div>
    <div class="mt-1 h-2 rounded-full bg-slate-200/70 overflow-hidden">
-    <div class="h-full bg-blue-100" style="width: {{ $pct }}%"></div>
+    <div class="h-full bg-[#EDE6DC]" style="width: {{ $pct }}%"></div>
    </div>
    </div>
 

@@ -34,7 +34,7 @@
   <div class="flex gap-2">
    <a href="{{ route('student.schedules.calendar') }}"
     class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-white font-bold shadow-lg hover:shadow-xl transition-all text-sm"
-    style="background:linear-gradient(135deg,#6366F1,#8B5CF6)">
+    style="background:var(--grad-oak-walnut)">
     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
      <line x1="16" y1="2" x2="16" y2="6"/>
@@ -95,17 +95,17 @@
     : '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>';
 
    $statusBadge = match($myStatus) {
-    'present','attended' => '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Hadir</span>',
-    'late' => '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Terlambat</span>',
-    'absent' => '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Absen</span>',
+    'present','attended' => '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EDE6DC] text-[#6B8A6B]"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Hadir</span>',
+    'late' => '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#F5EEE5] text-[#B8A080]"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Terlambat</span>',
+    'absent' => '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#F5EEE5] text-[#C49A72]"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Absen</span>',
     default => $isCompleted
-     ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Selesai</span>'
-     : '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-700"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Terjadwal</span>',
+     ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EDE6DC] text-[#6B8A6B]"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Selesai</span>'
+     : '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EDE6DC] text-[#6B5B4A]"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Terjadwal</span>',
    };
   @endphp
 
   <div class="bg-white rounded-2xl ring-1 ring-slate-900/10 p-4 sm:p-5 hover:ring-slate-900/20 transition-all
-   {{ $isCompleted ? 'border-l-4 border-l-emerald-400' : '' }}">
+   {{ $isCompleted ? 'border-l-4 border-l-[#8BAA8B]' : '' }}">
    <div class="flex flex-col sm:flex-row sm:items-start gap-4">
 
     {{-- Date --}}
@@ -120,7 +120,7 @@
      <div class="flex items-center gap-2 flex-wrap mb-1">
       <p class="font-bold text-slate-800">{{ $s->title }}</p>
       <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold
-       {{ $s->type === 'online' ? 'bg-sky-100 text-sky-700' : 'bg-amber-100 text-amber-700' }}">
+       {{ $s->type === 'online' ? 'bg-[#EDE6DC] text-[#6B5B4A]' : 'bg-[#F5EEE5] text-[#B8A080]' }}">
        {!! $typeIcon !!} {{ $s->type === 'online' ? 'Online' : 'Offline' }}
       </span>
       {!! $statusBadge !!}
@@ -132,12 +132,12 @@
 
      {{-- Report — tampil jika jadwal sudah completed dan ada report --}}
      @if($isCompleted && $hasReport)
-     <div class="mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-100">
+     <div class="mt-3 p-3 rounded-xl bg-[#EDE6DC] border border-[#D4C4B0]">
       <div class="flex items-center gap-1.5 mb-1">
-       <svg class="w-4 h-4 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-       <span class="text-xs font-extrabold text-emerald-700">Laporan Sesi</span>
+       <svg class="w-4 h-4 text-[#6B8A6B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+       <span class="text-xs font-extrabold text-[#6B8A6B]">Laporan Sesi</span>
       </div>
-      <p class="text-sm text-emerald-800 leading-relaxed">{{ $s->session_report }}</p>
+      <p class="text-sm text-[#5A7A5A] leading-relaxed">{{ $s->session_report }}</p>
      </div>
      @endif
 

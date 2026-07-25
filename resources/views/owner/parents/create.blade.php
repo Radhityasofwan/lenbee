@@ -14,14 +14,14 @@
   <label class="block text-sm text-gray-600 mb-1">Nama</label>
   <input type="text" name="name" value="{{ old('name') }}" required
    class="w-full rounded-lg border-gray-300 focus:ring-0">
-  @error('name') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+  @error('name') <p class="text-sm text-[#C49A72] mt-1">{{ $message }}</p> @enderror
  </div>
 
  <div>
   <label class="block text-sm text-gray-600 mb-1">Email</label>
   <input type="email" name="email" value="{{ old('email') }}" required
    class="w-full rounded-lg border-gray-300 focus:ring-0">
-  @error('email') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+  @error('email') <p class="text-sm text-[#C49A72] mt-1">{{ $message }}</p> @enderror
  </div>
 
  <div>
@@ -30,14 +30,14 @@
    placeholder="62xxxxxxxxxx"
    class="w-full rounded-lg border-gray-300 focus:ring-0">
   <p class="text-xs text-gray-500 mt-1">Gunakan format 62xxxxxxxxxx (tanpa spasi) agar pengingat invoice bisa dikirim.</p>
-  @error('whatsapp') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+  @error('whatsapp') <p class="text-sm text-[#C49A72] mt-1">{{ $message }}</p> @enderror
  </div>
 
  <div>
   <label class="block text-sm text-gray-600 mb-1">Password</label>
   <input type="password" name="password" required minlength="8"
    class="w-full rounded-lg border-gray-300 focus:ring-0">
-  @error('password') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+  @error('password') <p class="text-sm text-[#C49A72] mt-1">{{ $message }}</p> @enderror
  </div>
 
  <div>
@@ -59,8 +59,8 @@
   @endforelse
   </div>
   <p class="text-xs text-gray-500 mt-2">Centang lebih dari satu anak sesuai kebutuhan.</p>
-  @error('child_ids') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
-  @error('child_ids.*') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+  @error('child_ids') <p class="text-sm text-[#C49A72] mt-1">{{ $message }}</p> @enderror
+  @error('child_ids.*') <p class="text-sm text-[#C49A72] mt-1">{{ $message }}</p> @enderror
  </div>
 
  <div class="pt-2 flex items-center gap-2">

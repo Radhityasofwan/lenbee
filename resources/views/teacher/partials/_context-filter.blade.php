@@ -28,13 +28,13 @@
  <div class="relative flex-1 min-w-[160px] max-w-xs">
   <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
   <input name="q" value="{{ $q }}" placeholder="{{ $searchPlaceholder }}"
-   class="pl-9 pr-3 py-2.5 w-full rounded-2xl border-2 border-[#f0ece6] bg-white text-sm font-semibold outline-none focus:border-violet-300 text-slate-700">
+   class="pl-9 pr-3 py-2.5 w-full rounded-2xl border-2 border-[#f0ece6] bg-white text-sm font-semibold outline-none focus:border-[#C4A882] text-slate-700">
  </div>
  @endif
 
  @if($showClassroom && $classrooms->isNotEmpty())
  <select name="classroom_id" onchange="this.form.submit()"
-  class="rounded-2xl border-2 border-[#f0ece6] bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-violet-300 text-slate-600 min-w-[140px]">
+  class="rounded-2xl border-2 border-[#f0ece6] bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-[#C4A882] text-slate-600 min-w-[140px]">
   <option value="">🏫 Semua Kelas</option>
   @foreach($classrooms as $c)
   <option value="{{ $c->id }}" @selected($cid==(string)$c->id)>{{ $c->name }}</option>
@@ -44,7 +44,7 @@
 
  @if($showProgram && $programs->isNotEmpty())
  <select name="program_id" onchange="this.form.submit()"
-  class="rounded-2xl border-2 border-[#f0ece6] bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-violet-300 text-slate-600 min-w-[150px]">
+  class="rounded-2xl border-2 border-[#f0ece6] bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-[#C4A882] text-slate-600 min-w-[150px]">
   <option value="">📚 Semua Program</option>
   @foreach($programs as $id => $title)
   <option value="{{ $id }}" @selected($pid==(string)$id)>{{ $title }}</option>
@@ -54,12 +54,12 @@
 
  @if($showDate)
  <input type="date" name="date" value="{{ $date }}" onchange="this.form.submit()"
-  class="rounded-2xl border-2 border-[#f0ece6] bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-violet-300 text-slate-600">
+  class="rounded-2xl border-2 border-[#f0ece6] bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-[#C4A882] text-slate-600">
  @endif
 
  @if($showStatus && !empty($statuses))
  <select name="status" onchange="this.form.submit()"
-  class="rounded-2xl border-2 border-[#f0ece6] bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-violet-300 text-slate-600 min-w-[130px]">
+  class="rounded-2xl border-2 border-[#f0ece6] bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-[#C4A882] text-slate-600 min-w-[130px]">
   <option value="">📋 Semua</option>
   @foreach($statuses as $val => $label)
   <option value="{{ $val }}" @selected($status===$val)>{{ $label }}</option>
@@ -69,7 +69,7 @@
 
  @if($showScope && !empty($scopes))
  <select name="scope_type" onchange="this.form.submit()"
-  class="rounded-2xl border-2 border-[#f0ece6] bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-violet-300 text-slate-600 min-w-[130px]">
+  class="rounded-2xl border-2 border-[#f0ece6] bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-[#C4A882] text-slate-600 min-w-[130px]">
   <option value="">🎯 Semua Scope</option>
   @foreach($scopes as $val => $label)
   <option value="{{ $val }}" @selected($scope===$val)>{{ $label }}</option>

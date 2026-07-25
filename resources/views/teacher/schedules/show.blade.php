@@ -26,17 +26,66 @@
     Program: {{ $s->program->title ?? '—' }} · Siswa: {{ $student->name ?? '—' }}
    </p>
   </div>
-  <div class="flex gap-2">
+  <div class="flex gap-2 flex-wrap">
    @if(Route::has('teacher.schedules.edit') && $isScheduled)
    <a href="{{ route('teacher.schedules.edit', $s) }}" class="px-4 py-2.5 rounded-2xl bg-white border-2 border-[#f0ece6] text-sm font-bold hover:bg-slate-50">✏️ Edit</a>
    @endif
+
+   {{-- Tombol Salin Jadwal --}}
+   <div x-data="{ open: false, newDate: '{{ now()->addDay()->format('Y-m-d') }}' }">
+    <button @click="open = true" type="button"
+     class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#F5F0EA] border-2 border-[#EDE6DC] text-[#7A6548] text-sm font-bold hover:bg-[#EDE6DC] transition-colors">
+     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+     Salin
+    </button>
+
+    <div x-show="open" x-cloak @keydown.escape.window="open = false"
+     class="fixed inset-0 z-50 flex items-center justify-center p-4"
+     style="background:rgba(0,0,0,0.4)">
+     <div @click.outside="open = false"
+      class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 space-y-4">
+      <div class="flex items-center justify-between">
+       <h3 class="text-base font-extrabold text-slate-800">Salin Jadwal</h3>
+       <button @click="open = false" class="text-slate-400 hover:text-slate-600">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+       </button>
+      </div>
+
+      <div class="bg-slate-50 rounded-2xl p-3 text-xs text-slate-600 space-y-1">
+       <p><span class="font-semibold">Siswa:</span> {{ $student->name ?? '—' }}</p>
+       <p><span class="font-semibold">Program:</span> {{ $s->program->title ?? '—' }}</p>
+       <p><span class="font-semibold">Jam:</span> {{ $s->start_time?->format('H:i') ?? '—' }} – {{ $s->end_time?->format('H:i') ?? '—' }}</p>
+       @if($hourlyRate > 0)
+       <p><span class="font-semibold">Tarif:</span> Rp {{ number_format($hourlyRate, 0, ',', '.') }}/jam</p>
+       @endif
+      </div>
+
+      <form method="POST" action="{{ route('teacher.schedules.copy', $s) }}">
+       @csrf
+       <div class="space-y-3">
+        <div>
+         <label class="block text-sm font-semibold text-slate-700 mb-1">Tanggal Baru</label>
+         <input type="date" name="new_date" x-model="newDate"
+          min="{{ now()->format('Y-m-d') }}"
+          class="w-full rounded-xl border-2 border-[#f0ece6] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#C4A882]" required>
+        </div>
+        <button type="submit"
+         class="w-full px-4 py-3 rounded-2xl text-white text-sm font-bold shadow-md hover:shadow-lg transition-all"
+         style="background:var(--grad-teak-elm)">
+         Salin Jadwal
+        </button>
+       </div>
+      </form>
+     </div>
+    </div>
+   </div>
 
    {{-- Jadwal belum selesai: Tombol delete saja --}}
    @if($isScheduled)
    <form method="POST" action="{{ route('teacher.schedules.destroy', $s) }}" class="inline"
     onsubmit="return confirm('Hapus jadwal ini? Invoice terkait juga akan ikut dihapus atau diupdate.')">
     @csrf @method('DELETE')
-    <button class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-red-500 text-white text-sm font-bold hover:bg-red-600 transition-colors">
+    <button class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#C49A72] text-white text-sm font-bold hover:bg-[#B08050] transition-colors">
      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
      Hapus
     </button>
@@ -48,7 +97,7 @@
    <form method="POST" action="{{ route('teacher.schedules.reset', $s) }}" class="inline"
     onsubmit="return confirm('Reset jadwal ini? Invoice terkait akan ikut dihapus/diupdate. Ketika diselesaikan lagi, invoice baru akan auto-generate.')">
     @csrf
-    <button class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-amber-500 text-white text-sm font-bold hover:bg-amber-600 transition-colors">
+    <button class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#C49A72] text-white text-sm font-bold hover:bg-[#B8A080] transition-colors">
      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 12"/></svg>
      Reset
     </button>
@@ -57,7 +106,7 @@
    <form method="POST" action="{{ route('teacher.schedules.destroy', $s) }}" class="inline"
     onsubmit="return confirm('Hapus jadwal yang sudah selesai? Invoice terkait juga akan ikut dihapus atau diupdate.')">
     @csrf @method('DELETE')
-    <button class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-red-500 text-white text-sm font-bold hover:bg-red-600 transition-colors">
+    <button class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#C49A72] text-white text-sm font-bold hover:bg-[#B08050] transition-colors">
      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
      Hapus
     </button>
@@ -73,7 +122,7 @@
   <div class="bg-white rounded-2xl ring-1 ring-slate-900/10 p-4 text-center">
    <div class="text-xs text-slate-500">Status</div>
    <span class="inline-flex mt-1 px-2.5 py-0.5 rounded-full text-xs font-bold
-    {{ $isCompleted ? 'bg-emerald-100 text-emerald-700' : ($isScheduled ? 'bg-sky-100 text-sky-700' : 'bg-slate-100 text-slate-500') }}">
+    {{ $isCompleted ? 'bg-[#EDE6DC] text-[#6B5B4A]' : ($isScheduled ? 'bg-[#EDE6DC] text-[#7A6548]' : 'bg-[#EDE6DC] text-[#8B7355]') }}">
     {{ $s->status_label }}
    </span>
   </div>
@@ -105,9 +154,9 @@
     <div class="flex gap-2 flex-wrap">
      @foreach(['present' => '✅ Hadir', 'late' => '⏰ Terlambat', 'absent' => '❌ Tidak Hadir'] as $val => $label)
      <label class="flex items-center gap-2 px-4 py-3 rounded-2xl border-2 cursor-pointer transition-all
-      {{ old('attendance') === $val ? 'border-emerald-400 bg-emerald-50' : 'border-slate-200 hover:border-slate-300' }}">
+      {{ old('attendance') === $val ? 'border-[#8BAA8B] bg-[#EDE6DC]' : 'border-slate-200 hover:border-slate-300' }}">
       <input type="radio" name="attendance" value="{{ $val }}" {{ old('attendance') === $val ? 'checked' : '' }}
-       class="w-4 h-4 text-emerald-600 focus:ring-emerald-500">
+       class="w-4 h-4 text-[#6B8A6B] focus:ring-[#8BAA8B]">
       <span class="text-sm font-semibold">{{ $label }}</span>
      </label>
      @endforeach
@@ -122,17 +171,17 @@
    </div>
 
    @if($hourlyRate > 0 && $duration > 0)
-   <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200">
-    <p class="text-sm font-bold text-amber-800">💰 Invoice akan auto-generate:</p>
-    <p class="text-lg font-extrabold text-amber-900 mt-1">
+   <div class="p-4 rounded-2xl bg-[#F8F3EC] border border-[#EDE6DC]">
+    <p class="text-sm font-bold text-[#6B5B4A]">💰 Invoice akan auto-generate:</p>
+    <p class="text-lg font-extrabold text-[#4A3728] mt-1">
      Rp {{ number_format($totalFee, 0, ',', '.') }}
-     <span class="text-xs font-normal text-amber-600">({{ $duration }} jam × Rp {{ number_format($hourlyRate, 0, ',', '.') }})</span>
+     <span class="text-xs font-normal text-[#8B7355]">({{ $duration }} jam × Rp {{ number_format($hourlyRate, 0, ',', '.') }})</span>
     </p>
    </div>
    @endif
 
    <button type="submit" class="px-6 py-3 rounded-2xl text-white font-bold shadow-md hover:shadow-lg transition-all text-sm"
-    style="background:linear-gradient(135deg,#10B981,#34D399)">
+    style="background:var(--grad-maple-cherry)">
     ✅ Selesaikan & Simpan Absensi
    </button>
   </form>
@@ -148,7 +197,7 @@
   <div class="mt-3 flex items-center gap-2">
    <span class="text-sm text-slate-500">Absensi:</span>
    <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold
-    {{ $attendance->isPresent() ? 'bg-emerald-100 text-emerald-700' : ($attendance->isLate() ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700') }}">
+    {{ $attendance->isPresent() ? 'bg-[#EDE6DC] text-[#6B5B4A]' : ($attendance->isLate() ? 'bg-[#F5EEE5] text-[#7A6548]' : 'bg-[#F5EEE5] text-[#B08050]') }}">
     {{ $attendance->status_display_name }}
    </span>
   </div>
@@ -171,7 +220,7 @@
     <div class="text-right">
      <p class="text-sm font-bold text-slate-800">{{ $inv->formatted_amount }}</p>
      <span class="text-xs px-2 py-0.5 rounded-full font-bold
-      {{ $inv->isPaid() ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700' }}">
+      {{ $inv->isPaid() ? 'bg-[#EDE6DC] text-[#6B5B4A]' : 'bg-[#F5EEE5] text-[#7A6548]' }}">
       {{ $inv->status_display_name }}
      </span>
     </div>

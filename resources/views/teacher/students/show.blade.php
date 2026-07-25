@@ -124,7 +124,7 @@
       <p class="text-sm font-semibold text-slate-800">{{ $program->title }}</p>
       <p class="text-xs text-slate-400">Kelas: {{ $program->classroom->name ?? '—' }} · Level: {{ ucfirst($program->level ?? '—') }}</p>
      </div>
-     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $program->is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500' }}">
+     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $program->is_active ? 'bg-[#EDE6DC] text-[#6B8A6B]' : 'bg-[#EDE6DC] text-[#8B7355]' }}">
       {{ $program->is_active ? 'Aktif' : 'Nonaktif' }}
      </span>
     </div>
@@ -176,13 +176,13 @@
      <div class="shrink-0 flex items-center gap-2">
       {{-- Status --}}
       @if($isGraded)
-      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold {{ $grade >= 60 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700' }}">
+      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold {{ $grade >= 60 ? 'bg-[#EDE6DC] text-[#6B8A6B]' : 'bg-[#F5EEE5] text-[#C49A72]' }}">
        {{ number_format((float)$grade, 1) }}
       </span>
       @elseif($isSubmitted)
-      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-700">Terkirim</span>
+      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#F5EEE5] text-[#B8A080]">Terkirim</span>
       @else
-      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-500">Belum</span>
+      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#EDE6DC] text-[#8B7355]">Belum</span>
       @endif
 
       @if(Route::has('teacher.assignments.show_submission') && $sub)
@@ -204,11 +204,11 @@
      $att = $attendances[$schedule->id] ?? null;
      $attStatus = $att->status ?? null;
      $attBadge = match($attStatus) {
-      'present' => 'bg-emerald-100 text-emerald-700',
-      'late' => 'bg-amber-100 text-amber-700',
-      'absent' => 'bg-rose-100 text-rose-700',
-      'excused' => 'bg-blue-100 text-blue-700',
-      default => 'bg-slate-100 text-slate-500',
+      'present' => 'bg-[#EDE6DC] text-[#6B8A6B]',
+      'late' => 'bg-[#F5EEE5] text-[#B8A080]',
+      'absent' => 'bg-[#F5EEE5] text-[#C49A72]',
+      'excused' => 'bg-[#EDE6DC] text-[#6B5B4A]',
+      default => 'bg-[#EDE6DC] text-[#8B7355]',
      };
      $attLabel = match($attStatus) {
       'present' => 'Hadir',

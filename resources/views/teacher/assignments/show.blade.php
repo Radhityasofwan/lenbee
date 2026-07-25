@@ -49,7 +49,7 @@
   {{-- Kelola Audiens --}}
   @if (Route::has('teacher.assignments.audience.edit'))
   <a href="{{ route('teacher.assignments.audience.edit', array_merge(['assignment'=>$assignment->id], $ctx)) }}"
-  class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-indigo-600 text-white font-semibold hover:bg-indigo-500 focus-ring">
+  class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-[#C4A882] text-white font-semibold hover:bg-[#EDE6DC] focus-ring">
   Kelola Audiens
   </a>
   @endif
@@ -91,13 +91,13 @@
 
  {{-- ==================== FLASH MESSAGES ==================== --}}
  @if (session('success'))
- <div class="rounded-lg border border-green-300 bg-green-100 p-4 text-sm text-green-800 shadow-[0_2px_12px_rgba(0,0,0,.04)]
+ <div class="rounded-lg border border-[#D4C4B0] bg-[#EDE6DC] p-4 text-sm text-[#6B8A6B] shadow-[0_2px_12px_rgba(0,0,0,.04)]
    900/30600200" role="status" aria-live="polite">
   {{ session('success') }}
  </div>
  @endif
  @if ($errors->any())
- <div class="rounded-lg border border-rose-300 bg-rose-100 p-4 text-sm text-rose-800 shadow-[0_2px_12px_rgba(0,0,0,.04)]
+ <div class="rounded-lg border border-[#D4C4B0] bg-[#F5EEE5] p-4 text-sm text-[#7A6548] shadow-[0_2px_12px_rgba(0,0,0,.04)]
    900/30600200">
   <ul class="list-disc pl-5 space-y-1">
   @foreach ($errors->all() as $e)
@@ -201,8 +201,8 @@
   $submittedAt = $s->submitted_at ? \Illuminate\Support\Carbon::parse($s->submitted_at) : null;
   $isGraded = filled($s->grade);
   $badgeClass = $isGraded
-   ? 'bg-emerald-100 text-emerald-700500/20 '
-   : 'bg-amber-100 text-amber-700500/20 ';
+   ? 'bg-[#EDE6DC] text-[#6B8A6B]500/20 '
+   : 'bg-[#F5EEE5] text-[#B8A080]500/20 ';
   @endphp
 
   <div class="p-4 sm:p-5 transition hover:bg-slate-100 transition-colors ">
@@ -272,8 +272,8 @@
     $submittedAt = $s->submitted_at ? \Illuminate\Support\Carbon::parse($s->submitted_at) : null;
     $isGraded = filled($s->grade);
     $badgeClass = $isGraded
-    ? 'bg-emerald-100 text-emerald-700500/20 '
-    : 'bg-amber-100 text-amber-700500/20 ';
+    ? 'bg-[#EDE6DC] text-[#6B8A6B]500/20 '
+    : 'bg-[#F5EEE5] text-[#B8A080]500/20 ';
    @endphp
    <tr class="hover:bg-slate-100 transition-colors transition">
     <td class="py-2.5 px-3">

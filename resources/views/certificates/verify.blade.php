@@ -111,7 +111,7 @@
    <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
     <div class="text-slate-500">
      <p class="mb-1">Status Verifikasi:</p>
-     <div class="inline-flex items-center gap-2 rounded-full bg-emerald-50 text-emerald-700 px-3 py-1">
+     <div class="inline-flex items-center gap-2 rounded-full bg-[#EDE6DC] text-[#6B8A6B] px-3 py-1">
       <i class="fa-solid fa-circle-check"></i>
       <span class="text-[13px] font-semibold">VALID</span>
      </div>

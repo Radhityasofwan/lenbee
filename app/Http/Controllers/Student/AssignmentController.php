@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class AssignmentController extends Controller
 {
@@ -41,6 +42,7 @@ class AssignmentController extends Controller
 
         $assignments = $assignmentsQ
             ->with('program:id,title,classroom_id,level')
+            ->withCount('questions')
             ->when($this->hasColumn('assignments', 'due_date'),
                 fn ($qr) => $qr->orderBy('due_date', 'asc')->orderBy('id', 'asc'),
                 fn ($qr) => $qr->latest('id'))
@@ -53,17 +55,17 @@ class AssignmentController extends Controller
             return $a;
         });
 
-        // Submission map untuk badge/status
+        // Submission map — withCount('answers') menghindari N+1 di view
         $submissions = AssignmentSubmission::query()
             ->where('student_id', $student->id)
             ->whereIn('assignment_id', $assignments->pluck('id'))
+            ->withCount('answers')
             ->get()
             ->keyBy('assignment_id');
 
         return view('student.assignments.index', compact('assignments', 'submissions', 'q', 'programId', 'classroomId'));
     }
 
-    /** Work on assignment — hanya buat submission baru jika ADA soal baru dari teacher */
     public function show(Assignment $assignment)
     {
         $this->authorize('workOn', $assignment);
@@ -71,35 +73,45 @@ class AssignmentController extends Controller
         $student = Auth::user();
         $assignment->load(['program', 'questions.options']);
 
-        // Cari submission in_progress (belum selesai dikerjakan)
+        $lastSub = $assignment->submissions()
+            ->where('student_id', $student->id)
+            ->latest()->first();
+
+        $paperDone = empty($assignment->paper_file_path)
+            || ($lastSub && !empty($lastSub->answer_file_path));
+
+        $currentQuestionIds = $assignment->questions->pluck('id')->sort()->values();
+        $lastAnsweredIds = $lastSub ? $lastSub->answers()->pluck('question_id')->sort()->values() : collect();
+        $allDigitalDone = $currentQuestionIds->isEmpty()
+            || $currentQuestionIds->diff($lastAnsweredIds)->isEmpty();
+
+        // Hanya redirect jika SEMUA bagian (kertas + digital) sudah selesai dikerjakan
+        if ($paperDone && $allDigitalDone) {
+            return redirect()->route('student.assignments.result', $assignment->id)
+                ->with('info', 'Kamu sudah menyelesaikan semua bagian tugas ini.');
+        }
+
+        // Cari submission in_progress — atau pakai existing yang sudah submitted (untuk upload kertas)
         $submission = $assignment->submissions()
             ->where('student_id', $student->id)
             ->where('status', 'in_progress')
             ->first();
 
         if (! $submission) {
-            // Cek submission terakhir — hanya izinkan batch baru jika ADA soal baru
-            $lastSub = $assignment->submissions()
-                ->where('student_id', $student->id)
-                ->latest()->first();
-
-            $currentQuestionIds = $assignment->questions->pluck('id')->sort()->values();
-            $lastAnsweredIds = $lastSub ? $lastSub->answers()->pluck('question_id')->sort()->values() : collect();
-            $newQuestionIds = $currentQuestionIds->diff($lastAnsweredIds);
-
-            if ($lastSub && in_array($lastSub->status, ['submitted','graded']) && $newQuestionIds->isNotEmpty()) {
-                // ADA soal baru yang belum pernah dijawab → buat submission baru
+            if ($lastSub && !$paperDone) {
+                // Paper belum diupload → pakai submission yang sudah ada
+                $submission = $lastSub;
+            } elseif ($lastSub && !$allDigitalDone) {
+                // Digital belum selesai → pakai submission yang sudah ada (mungkin status 'submitted' dari upload kertas)
+                $submission = $lastSub;
+            } elseif ($lastSub && in_array($lastSub->status, ['in_progress'])) {
+                $submission = $lastSub;
+            } else {
                 $submission = $assignment->submissions()->create([
                     'student_id' => $student->id,
                     'tenant_id'  => $student->tenant_id,
                     'status'     => 'in_progress',
                 ]);
-            } else {
-                // Ambil submission existing atau buat baru pertama kali
-                $submission = $assignment->submissions()->firstOrCreate(
-                    ['student_id' => $student->id, 'tenant_id' => $student->tenant_id],
-                    ['status' => 'in_progress']
-                );
             }
         }
 
@@ -114,6 +126,18 @@ class AssignmentController extends Controller
 
         $student    = Auth::user();
         $submission = $assignment->submissions()->where('student_id', $student->id)->latest()->firstOrFail();
+
+        $currentQuestionIds = $assignment->questions->pluck('id');
+        $lastAnsweredIds = $submission->answers()->pluck('question_id');
+        $paperAnswered = empty($assignment->paper_file_path) || !empty($submission->answer_file_path);
+        $allDigitalDone = $currentQuestionIds->isEmpty() || $currentQuestionIds->diff($lastAnsweredIds)->isEmpty();
+
+        // Graded → tidak bisa submit. Jika submitted + semua sudah selesai → tidak perlu submit.
+        if ($submission->status === 'graded'
+            || ($submission->status === 'submitted' && $paperAnswered && $allDigitalDone)) {
+            return redirect()->route('student.assignments.result', $assignment->id)
+                ->with('info', 'Tugas ini sudah dikumpulkan sebelumnya.');
+        }
 
         foreach ($assignment->questions as $q) {
             $payload = [];
@@ -130,14 +154,13 @@ class AssignmentController extends Controller
                 $payload['answer_text'] = $request->input("q.{$q->id}.text", '');
             }
 
-            // SELALU simpan — jangan skip jawaban kosong, supaya tidak ada yang hilang
             $submission->answers()->updateOrCreate(
                 ['question_id' => $q->id],
                 $payload
             );
         }
 
-        $submission->update(['status' => 'submitted', 'submitted_at' => now()]);
+        $submission->update(['status' => 'submitted', 'submitted_at' => $submission->submitted_at ?? now()]);
 
         event(new \App\Events\AssignmentSubmitted($submission));
         $grader->grade($submission);
@@ -150,6 +173,8 @@ class AssignmentController extends Controller
     public function result(Assignment $assignment)
     {
         $this->authorize('view', $assignment);
+
+        $assignment->load('questions');
 
         $student = Auth::user();
         $submission = $assignment->submissions()
@@ -168,6 +193,63 @@ class AssignmentController extends Controller
         $totalQuestions = $assignment->questions()->count();
 
         return view('student.assignments.result', compact('assignment', 'submission', 'history', 'totalQuestions'));
+    }
+
+    const MAX_UPLOAD_REVISIONS = 3;
+
+    /** POST student/assignments/{assignment}/answer-file — upload jawaban kertas */
+    public function uploadAnswerFile(Assignment $assignment, Request $request)
+    {
+        $this->authorize('workOn', $assignment);
+
+        $request->validate([
+            'answer_file' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png,webp,heic', 'max:30720'],
+        ]);
+
+        $student = Auth::user();
+
+        $submission = $assignment->submissions()->firstOrCreate(
+            ['student_id' => $student->id, 'tenant_id' => $student->tenant_id],
+            ['status' => 'in_progress']
+        );
+
+        // Cek batas upload: max 3 revisi, kecuali diizinkan guru
+        if (! $submission->override_upload_limit && $submission->answer_upload_count >= self::MAX_UPLOAD_REVISIONS) {
+            return redirect()->back()
+                ->with('error', 'Kamu sudah mencapai batas maksimal ' . self::MAX_UPLOAD_REVISIONS . '× upload. Hubungi guru jika ingin mengunggah ulang.');
+        }
+
+        // Hapus file lama jika ada
+        if ($submission->answer_file_path) {
+            Storage::disk('public')->delete($submission->answer_file_path);
+        }
+
+        $path = $request->file('answer_file')->store('assignment_answers', 'public');
+
+        $updates = [
+            'answer_file_path'    => $path,
+            'answer_upload_count' => $submission->answer_upload_count + 1,
+        ];
+
+        // Hanya set sebagai submitted jika TIDAK ada soal digital yang belum dijawab
+        $hasPendingDigital = $assignment->questions()->exists()
+            && $assignment->questions()->count() > $submission->answers()->count();
+
+        if (! $hasPendingDigital) {
+            $updates['status']       = 'submitted';
+            $updates['submitted_at'] = $submission->submitted_at ?? now();
+        }
+
+        $submission->update($updates);
+
+        // Jika paper-only (tidak ada soal digital), langsung ke halaman hasil
+        if (!$assignment->questions()->exists()) {
+            return redirect()->route('student.assignments.result', $assignment->id)
+                ->with('success', 'Jawaban kertas berhasil dikirim! Guru akan segera memeriksa.');
+        }
+
+        return redirect()->route('student.assignments.show', $assignment->id)
+            ->with('success', 'Jawaban kertas berhasil dikirim!');
     }
 
     /* =========================== Helpers =========================== */

@@ -12,7 +12,7 @@
   [
    'num'     => '01',
    'icon'    => 'dashboard',
-   'dot'     => '#A78BFA',
+   'dot'     => '#BEA58A',
    'title'   => 'Dashboard',
    'subtitle'=> 'Pahami dasbor guru Anda',
    'desc'    => 'Dashboard adalah pusat kendali Anda. Di sini Anda bisa melihat ringkasan semua aktivitas mengajar: jumlah program, tugas terbuka, kelas mendatang, dan pengumpulan terbaru dalam satu layar.',
@@ -28,7 +28,7 @@
   [
    'num'     => '02',
    'icon'    => 'classroom',
-   'dot'     => '#34D399',
+   'dot'     => '#8BAA8B',
    'title'   => 'Kelas',
    'subtitle'=> 'Buat dan atur kelas Anda',
    'desc'    => 'Kelas adalah wadah utama untuk mengelompokkan siswa. Sebagai wali kelas, Anda bisa membuat kelas, menambahkan anggota, dan mengaitkan program pembelajaran ke setiap kelas.',
@@ -44,7 +44,7 @@
   [
    'num'     => '03',
    'icon'    => 'student',
-   'dot'     => '#FBBF24',
+   'dot'     => '#C4A882',
    'title'   => 'Siswa',
    'subtitle'=> 'Kenali dan pantau siswa Anda',
    'desc'    => 'Halaman Siswa menampilkan daftar seluruh siswa dalam naungan Anda. Klik nama siswa untuk melihat detail lengkap: progres belajar, riwayat tugas, nilai, dan kehadiran.',
@@ -60,7 +60,7 @@
   [
    'num'     => '04',
    'icon'    => 'program',
-   'dot'     => '#60A5FA',
+   'dot'     => '#88A8B8',
    'title'   => 'Program',
    'subtitle'=> 'Rancang kurikulum pembelajaran',
    'desc'    => 'Program adalah unit kurikulum yang Anda ajar. Setiap program punya level (Basic / Intermediate / Advance), bisa dikaitkan dengan kelas, dan menjadi wadah untuk materi serta tugas.',
@@ -76,7 +76,7 @@
   [
    'num'     => '05',
    'icon'    => 'material',
-   'dot'     => '#4ECDC4',
+   'dot'     => '#8BAA8B',
    'title'   => 'Materi',
    'subtitle'=> 'Upload dan bagikan bahan ajar',
    'desc'    => 'Unggah materi pembelajaran dalam berbagai format: PDF, dokumen, video, tautan, dan lainnya. Kaitkan materi ke program yang relevan agar siswa bisa mengakses secara terstruktur.',
@@ -92,7 +92,7 @@
   [
    'num'     => '06',
    'icon'    => 'assignment',
-   'dot'     => '#FF6B6B',
+   'dot'     => '#C49A72',
    'title'   => 'Tugas',
    'subtitle'=> 'Buat dan nilai tugas siswa',
    'desc'    => 'Fitur Tugas mendukung 6 tipe soal: pilihan ganda, benar/salah, isian singkat, esai, upload file, dan menjodohkan. Lengkap dengan bank soal drag-and-drop, auto-grade, serta import/export Excel, Word, PDF, dan Aiken.',
@@ -110,7 +110,7 @@
   [
    'num'     => '07',
    'icon'    => 'schedule',
-   'dot'     => '#FFB347',
+   'dot'     => '#D4B89A',
    'title'   => 'Jadwal',
    'subtitle'=> 'Atur jadwal & catat kehadiran',
    'desc'    => 'Buat jadwal mengajar — tatap muka, daring, atau privat. Setiap jadwal bisa dikaitkan dengan program dan dilengkapi fitur absensi: hadir, terlambat, atau absen.',
@@ -142,7 +142,7 @@
   [
    'num'     => '09',
    'icon'    => 'certificate',
-   'dot'     => '#10B981',
+   'dot'     => '#6B8A6B',
    'title'   => 'Sertifikat',
    'subtitle'=> 'Terbitkan & kelola sertifikat',
    'desc'    => 'Buat dan terbitkan sertifikat untuk siswa yang telah menyelesaikan program atau mencapai target tertentu. Sertifikat bisa di-download, diregenerasi, dan divalidasi keasliannya secara online.',
@@ -161,14 +161,14 @@
  // Helper: warna tombol per langkah
  $btnStyle = function($c) {
   $map = [
-   'violet'  => ['bg' => '#A78BFA', 'hover' => '#8B5CF6'],
-   'blue'    => ['bg' => '#60A5FA', 'hover' => '#3B82F6'],
-   'sky'     => ['bg' => '#4ECDC4', 'hover' => '#0D9488'],
-   'emerald' => ['bg' => '#10B981', 'hover' => '#059669'],
-   'coral'   => ['bg' => '#FF6B6B', 'hover' => '#EF4444'],
-   'peach'   => ['bg' => '#FFB347', 'hover' => '#F59E0B'],
-   'amber'   => ['bg' => '#FBBF24', 'hover' => '#D97706'],
-   'slate'   => ['bg' => '#64748B', 'hover' => '#475569'],
+   'violet'  => ['bg' => '#BEA58A', 'hover' => '#A88B6A'],
+   'blue'    => ['bg' => '#88A8B8', 'hover' => '#6B8A6B'],
+   'sky'     => ['bg' => '#8BAA8B', 'hover' => '#6B8A6B'],
+   'emerald' => ['bg' => '#6B8A6B', 'hover' => '#5A7A5A'],
+   'coral'   => ['bg' => '#C49A72', 'hover' => '#B08050'],
+   'peach'   => ['bg' => '#D4B89A', 'hover' => '#C4A882'],
+   'amber'   => ['bg' => '#C4A882', 'hover' => '#A88B6A'],
+   'slate'   => ['bg' => '#B8A58A', 'hover' => '#A89878'],
   ];
   return $map[$c] ?? $map['violet'];
  };
@@ -191,12 +191,12 @@
    </div>
    <div class="flex items-center gap-4 shrink-0">
     <div class="text-center">
-     <div class="text-3xl font-extrabold text-violet-600">9</div>
+     <div class="text-3xl font-extrabold text-[#C4A882]">9</div>
      <div class="text-xs font-semibold text-slate-400">Langkah</div>
     </div>
     <div class="w-px h-10 bg-slate-200"></div>
     <div class="text-center">
-     <div class="text-3xl font-extrabold text-emerald-500">~6</div>
+     <div class="text-3xl font-extrabold text-[#6B8A6B]">~6</div>
      <div class="text-xs font-semibold text-slate-400">Menit</div>
     </div>
    </div>

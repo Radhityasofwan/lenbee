@@ -37,11 +37,11 @@
   @csrf @method('PUT')
 
   <div>
-   <label class="block text-sm font-semibold mb-1">Nama Kelas <span class="text-rose-500">*</span></label>
+   <label class="block text-sm font-semibold mb-1">Nama Kelas <span class="text-[#C49A72]">*</span></label>
    <input type="text" name="name" required
     value="{{ old('name', $classroom->name) }}"
     class="w-full rounded-2xl border-slate-300700 bg-white/80 focus:ring-brand-400 focus:border-brand-400">
-   @error('name') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
+   @error('name') <p class="text-xs text-[#C49A72] mt-1">{{ $message }}</p> @enderror
   </div>
 
   <div x-data="{ t: '{{ (string)$waliId }}' }">
@@ -53,7 +53,7 @@
     <option value="{{ $u->id }}">{{ $u->name ?? ('User #'.$u->id) }}</option>
    @endforeach
    </select>
-   @error('homeroom_teacher_id') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
+   @error('homeroom_teacher_id') <p class="text-xs text-[#C49A72] mt-1">{{ $message }}</p> @enderror
 
    {{-- Preview avatar wali terpilih --}}
    <div class="mt-3 flex items-center gap-3" x-data="{ get url(){

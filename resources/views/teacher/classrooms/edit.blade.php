@@ -21,7 +21,7 @@
 
  <div class="card-soft" variant="default" density="soft" position="top-right" class="rounded-3xl max-w-4xl">
  @if ($errors->any())
- <div class="mb-4 rounded-2xl ring-1 ring-rose-300/60 bg-rose-50500/10500/40 p-3 text-sm text-rose-700">
+ <div class="mb-4 rounded-2xl ring-1 ring-[#D4C4B0] bg-[#F5EEE5]500/10500/40 p-3 text-sm text-[#C49A72]">
  <ul class="list-disc pl-5 space-y-1">
   @foreach ($errors->all() as $e) <li>{{ $e }}</li> @endforeach
  </ul>

@@ -25,8 +25,8 @@
     <label class="text-sm font-bold text-slate-700">👤 Pilih Siswa</label>
     @if($students->isNotEmpty())
     <div class="flex gap-2">
-     <button type="button" id="select-all" class="text-[11px] font-bold text-emerald-600 hover:text-emerald-800">Pilih Semua</button>
-     <button type="button" id="deselect-all" class="text-[11px] font-bold text-rose-500 hover:text-rose-700">Hapus Semua</button>
+     <button type="button" id="select-all" class="text-[11px] font-bold text-[#6B8A6B] hover:text-[#5A7A5A]">Pilih Semua</button>
+     <button type="button" id="deselect-all" class="text-[11px] font-bold text-[#C49A72] hover:text-[#C49A72]">Hapus Semua</button>
     </div>
     @endif
    </div>
@@ -53,9 +53,9 @@
    <div class="flex gap-3">
     @foreach(['online' => '💻 Online', 'offline' => '🏫 Offline'] as $val => $label)
     <label class="flex items-center gap-2 px-4 py-3 rounded-2xl border-2 cursor-pointer transition-all
-     {{ old('type', 'online') === $val ? 'border-indigo-400 bg-indigo-50' : 'border-slate-200 hover:border-slate-300' }}">
+     {{ old('type', 'online') === $val ? 'border-[#C4A882] bg-[#EDE6DC]' : 'border-slate-200 hover:border-slate-300' }}">
      <input type="radio" name="type" value="{{ $val }}" {{ old('type', 'online') === $val ? 'checked' : '' }}
-      class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+      class="w-4 h-4 text-[#C4A882] focus:ring-[#C4A882]">
      <span class="text-sm font-semibold">{{ $label }}</span>
     </label>
     @endforeach
@@ -65,14 +65,14 @@
   <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
    {{-- Tanggal --}}
    <div>
-    <label class="block text-sm font-bold text-slate-700 mb-1">📅 Tanggal <span class="text-rose-600">*</span></label>
+    <label class="block text-sm font-bold text-slate-700 mb-1">📅 Tanggal <span class="text-[#C49A72]">*</span></label>
     <input type="date" name="start_date" value="{{ old('start_date') }}" required
      class="w-full rounded-2xl border-2 border-[#f0ece6] px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400">
    </div>
 
    {{-- Jam Mulai --}}
    <div>
-    <label class="block text-sm font-bold text-slate-700 mb-1">🕐 Jam Mulai <span class="text-rose-600">*</span></label>
+    <label class="block text-sm font-bold text-slate-700 mb-1">🕐 Jam Mulai <span class="text-[#C49A72]">*</span></label>
     <input type="time" name="start_time_val" value="{{ old('start_time_val') }}" required
      class="w-full rounded-2xl border-2 border-[#f0ece6] px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400">
    </div>
@@ -89,7 +89,7 @@
    <div>
     <label class="block text-sm font-bold text-slate-700 mb-1">💰 Tarif per Jam (Rp)</label>
     <input type="number" name="hourly_rate" min="0" step="1000" value="{{ old('hourly_rate') }}" placeholder="80000"
-     class="w-full rounded-2xl border-2 border-[#f0ece6] px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400">
+     class="w-full rounded-2xl border-2 border-[#f0ece6] px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#C4A882]">
     <p class="text-[11px] text-slate-400 mt-1">Biaya = durasi × tarif.</p>
    </div>
 
@@ -108,8 +108,7 @@
     class="w-full rounded-2xl border-2 border-[#f0ece6] px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 resize-y">{{ old('note') }}</textarea>
   </div>
 
-  <button type="submit" class="w-full px-6 py-3 rounded-2xl text-white font-bold shadow-md hover:shadow-lg transition-all"
-   style="background:linear-gradient(135deg,#6366F1,#8B5CF6)">📅 Buat Jadwal</button>
+  <button type="submit" class="btn btn-primary btn-full btn-lg">📅 Buat Jadwal</button>
  </form>
 </div>
 @endsection

@@ -53,7 +53,7 @@
    <form method="post" action="{{ route('teacher.classrooms.members.remove', [$classroom, $m]) }}"
    onsubmit="return confirm('Hapus {{ $m->name }} dari kelas?')">
    @csrf @method('DELETE')
-   <button class="inline-flex items-center px-4 py-2.5 text-xs font-semibold rounded-lg bg-rose-600 text-white hover:bg-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-400">
+   <button class="inline-flex items-center px-4 py-2.5 text-xs font-semibold rounded-lg bg-[#B08050] text-white hover:bg-[#C49A72] focus:outline-none focus:ring-2 focus:ring-[#C49A72]">
    Hapus
    </button>
    </form>
@@ -123,7 +123,7 @@
   </div>
 
   @if ($already)
-  <span class="inline-flex justify-self-start sm:justify-self-stretch items-center px-2 py-1 rounded-full text-[11px] bg-emerald-100 text-emerald-700500/20 ">
+  <span class="inline-flex justify-self-start sm:justify-self-stretch items-center px-2 py-1 rounded-full text-[11px] bg-[#EDE6DC] text-[#6B8A6B]500/20 ">
    Sudah anggota
   </span>
   <span></span>

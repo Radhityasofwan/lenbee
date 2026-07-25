@@ -17,7 +17,7 @@
  @if (Route::has('teacher.students.create'))
  <a href="{{ route('teacher.students.create') }}"
   class="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl text-white font-bold shadow-md hover:shadow-lg transition-all text-sm"
-  style="background:linear-gradient(135deg,#FBBF24,#F59E0B)">
+  style="background:var(--grad-oak-walnut)">
   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M11 11V5h2v6h6v2h-6v6h-2v-6H5v-2h6Z"/></svg>
   Siswa Baru
  </a>
@@ -38,7 +38,7 @@
     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27a6.471 6.471 0 0 0 1.57-4.23C16 6.01 13.99 4 11.5 4S7 6.01 7 9.5 9.01 15 11.5 15c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l4.25 4.25L19.75 18 15.5 14Z"/></svg>
    </span>
    <input name="q" value="{{ $q }}" placeholder="Cari nama siswa..."
-    class="pl-10 pr-4 py-2.5 w-full rounded-2xl border-2 border-[#f0ece6] bg-white text-sm font-semibold outline-none focus:border-amber-300 text-slate-700">
+    class="pl-10 pr-4 py-2.5 w-full rounded-2xl border-2 border-[#f0ece6] bg-white text-sm font-semibold outline-none focus:border-[#C4A882] text-slate-700">
   </div>
  </form>
 
@@ -55,7 +55,7 @@
  <div class="text-center py-16 bg-white rounded-3xl border-2 border-[#f0ece6]">
   <p class="text-slate-400 font-semibold">Tidak ada data siswa ditemukan.</p>
   @if(Route::has('teacher.students.create'))
-  <a href="{{ route('teacher.students.create') }}" class="text-amber-500 font-bold text-sm mt-2 inline-block">+ Tambah siswa baru</a>
+  <a href="{{ route('teacher.students.create') }}" class="text-[#C4A882] font-bold text-sm mt-2 inline-block">+ Tambah siswa baru</a>
   @endif
  </div>
 @else
@@ -71,7 +71,7 @@
    </thead>
    <tbody class="divide-y divide-slate-100">
     @foreach($students as $s)
-    <tr class="hover:bg-amber-50/40 transition-colors">
+    <tr class="hover:bg-[#F5EEE5]/40 transition-colors">
      <td class="p-4">
       <div class="font-bold text-slate-800">{{ $s->name }}</div>
       <div class="text-xs text-slate-400 sm:hidden">{{ $s->email }}</div>
@@ -82,7 +82,7 @@
       <div class="flex items-center justify-end gap-2">
        @if(Route::has('teacher.students.show'))
        <a href="{{ route('teacher.students.show', $s->id) }}"
-        class="px-3.5 py-2 rounded-2xl bg-amber-50 text-amber-700 text-xs font-bold hover:bg-amber-100 transition-colors">Detail</a>
+        class="px-3.5 py-2 rounded-2xl bg-[#F5EEE5] text-[#7A6548] text-xs font-bold hover:bg-[#F5EEE5] transition-colors">Detail</a>
        @endif
        @if(Route::has('teacher.students.edit'))
        <a href="{{ route('teacher.students.edit', $s->id) }}"

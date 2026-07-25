@@ -1,1 +1,65 @@
-node_modules
+# ── Composer & PHP ──────────────────────────────────────────
+/vendor/
+composer.phar
+composer-setup.php
+!composer.lock
+
+# ── Node ────────────────────────────────────────────────────
+/node_modules/
+npm-debug.log
+yarn-error.log
+
+# ── Environment ─────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── Laravel runtime / caches ────────────────────────────────
+/bootstrap/cache/*.php
+/storage/framework/cache/
+/storage/framework/sessions/
+/storage/framework/testing/
+/storage/framework/views/
+/storage/logs/
+/storage/*.key
+
+# ── Built assets & Vite ─────────────────────────────────────
+# public/build/ TIDAK di-ignore — harus di-commit karena server (shared hosting)
+# tidak punya npm. Build lokal dulu sebelum push.
+/public/hot
+/public/storage
+
+# ── OS & IDE ────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/settings.json
+.history/
+
+# ── Database backups / dumps ─────────────────────────────────
+*.sql
+*.sql.gz
+*.dump
+/backups/
+
+# ── Dev & temp artifacts ────────────────────────────────────
+.phpunit.result.cache
+.rnd
+/build/
+*.bak
+*.backup
+*.backup2
+*.tmp
+*.orig
+fix_builder*.py
+fix_builder*.sh
+replace_modal*.sh
+simple_edit_modal.txt
+deployment_info.txt
+
+# ── Tinker/shell output fragments (junk files from dev sessions) ──
+*@gmail.com*,
+"e AppModelsUser"
+"ers = $setup();"
+"ers as $u) {"

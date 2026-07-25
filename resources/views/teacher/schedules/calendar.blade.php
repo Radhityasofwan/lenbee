@@ -14,11 +14,11 @@
   .fc-toolbar-title {
     font-size: 1.5rem !important;
     font-weight: 800 !important;
-    color: #1f2937;
+    color: #4A3728;
   }
 
   .fc-button {
-    background: linear-gradient(135deg, #6366F1, #8B5CF6) !important;
+    background: var(--grad-oak-walnut) !important;
     border: none !important;
     border-radius: 0.75rem !important;
     font-weight: 700 !important;
@@ -28,11 +28,11 @@
 
   .fc-button:hover {
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4) !important;
+    box-shadow: 0 4px 12px rgba(196, 168, 130, 0.4) !important;
   }
 
   .fc-button-active {
-    background: linear-gradient(135deg, #4F46E5, #7C3AED) !important;
+    background: var(--grad-walnut-maple) !important;
   }
 
   .fc-daygrid-day {
@@ -41,7 +41,7 @@
 
   .fc-daygrid-day-number {
     font-weight: 700 !important;
-    color: #374151 !important;
+    color: #6B5B4A !important;
     font-size: 0.875rem !important;
   }
 
@@ -63,23 +63,23 @@
   }
 
   .fc-event.completed {
-    background: linear-gradient(135deg, #10B981, #34D399) !important;
+    background: var(--grad-maple-cherry) !important;
   }
 
   .fc-event.completed.paid {
-    background: linear-gradient(135deg, #059669, #10B981) !important;
+    background: var(--grad-maple-cherry) !important;
   }
 
   .fc-event.completed.unpaid {
-    background: linear-gradient(135deg, #F59E0B, #FBBF24) !important;
+    background: var(--grad-maple-cherry) !important;
   }
 
   .fc-event.scheduled {
-    background: linear-gradient(135deg, #6366F1, #8B5CF6) !important;
+    background: var(--grad-oak-walnut) !important;
   }
 
   .fc-day-today {
-    background: linear-gradient(135deg, #FEF3C7, #FDE68A) !important;
+    background: linear-gradient(135deg, #F8F3EC, #F5F0EA) !important;
   }
 
   .fc-col-header-cell {
@@ -88,7 +88,7 @@
 
   .fc-col-header-text {
     font-weight: 700 !important;
-    color: #6B7280 !important;
+    color: #8B7355 !important;
     text-transform: uppercase !important;
     font-size: 0.75rem !important;
     letter-spacing: 0.05em !important;
@@ -165,7 +165,7 @@
       </a>
       <a href="{{ route('teacher.schedules.create') }}"
        class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-white font-bold shadow-md hover:shadow-lg transition-all text-sm"
-       style="background:linear-gradient(135deg,#6366F1,#8B5CF6)">
+       style="background:var(--grad-oak-walnut)">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <line x1="12" y1="5" x2="12" y2="19"/>
           <line x1="5" y1="12" x2="19" y2="12"/>
@@ -179,15 +179,15 @@
   <div class="bg-white rounded-2xl ring-1 ring-slate-900/10 p-4 flex flex-wrap items-center gap-4">
     <div class="text-xs font-bold text-slate-500 uppercase tracking-wide">Legend:</div>
     <div class="flex items-center gap-2">
-      <div class="w-4 h-4 rounded" style="background:linear-gradient(135deg,#6366F1,#8B5CF6)"></div>
+      <div class="w-4 h-4 rounded" style="background:var(--grad-oak-walnut)"></div>
       <span class="text-sm text-slate-700">Terjadwal</span>
     </div>
     <div class="flex items-center gap-2">
-      <div class="w-4 h-4 rounded" style="background:linear-gradient(135deg,#10B981,#34D399)"></div>
+      <div class="w-4 h-4 rounded" style="background:var(--grad-maple-cherry)"></div>
       <span class="text-sm text-slate-700">Selesai (Lunas)</span>
     </div>
     <div class="flex items-center gap-2">
-      <div class="w-4 h-4 rounded" style="background:linear-gradient(135deg,#F59E0B,#FBBF24)"></div>
+      <div class="w-4 h-4 rounded" style="background:var(--grad-maple-cherry)"></div>
       <span class="text-sm text-slate-700">Selesai (Belum Bayar)</span>
     </div>
   </div>
@@ -231,13 +231,13 @@
         {{-- Status Badges --}}
         <div class="flex flex-wrap gap-2 mb-4">
           <span class="status-badge"
-                :class="selectedEvent?.extendedProps?.isCompleted ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700'"
+                :class="selectedEvent?.extendedProps?.isCompleted ? 'bg-[#EDE6DC] text-[#6B8A6B]' : 'bg-[#EDE6DC] text-[#7A6548]'"
                 x-text="selectedEvent?.extendedProps?.isCompleted ? 'Selesai' : 'Terjadwal'"></span>
           <span class="status-badge"
-                :class="selectedEvent?.extendedProps?.type === 'online' ? 'bg-sky-100 text-sky-700' : 'bg-amber-100 text-amber-700'"
+                :class="selectedEvent?.extendedProps?.type === 'online' ? 'bg-[#EDE6DC] text-[#7A6548]' : 'bg-[#F5EEE5] text-[#7A6548]'"
                 x-text="selectedEvent?.extendedProps?.type === 'online' ? 'Online' : 'Offline'"></span>
           <span x-show="selectedEvent?.extendedProps?.hasInvoice" class="invoice-badge"
-                :class="selectedEvent?.extendedProps?.isPaid ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'"
+                :class="selectedEvent?.extendedProps?.isPaid ? 'bg-[#EDE6DC] text-[#6B8A6B]' : 'bg-[#F5EEE5] text-[#C49A72]'"
                 x-text="selectedEvent?.extendedProps?.isPaid ? 'Lunas' : 'Belum Bayar'"></span>
         </div>
 
@@ -253,15 +253,15 @@
           </div>
           <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50">
             <span class="text-sm text-slate-600">Tarif / Jam</span>
-            <span class="text-sm font-bold text-emerald-600" x-text="'Rp ' + formatNumber(selectedEvent?.extendedProps?.hourlyRate)"></span>
+            <span class="text-sm font-bold text-[#6B8A6B]" x-text="'Rp ' + formatNumber(selectedEvent?.extendedProps?.hourlyRate)"></span>
           </div>
           <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50">
             <span class="text-sm text-slate-600">Total Biaya</span>
             <span class="text-sm font-bold text-slate-800" x-text="'Rp ' + formatNumber(selectedEvent?.extendedProps?.totalFee)"></span>
           </div>
-          <div x-show="selectedEvent?.extendedProps?.invoiceNumber" class="flex items-center justify-between p-3 rounded-xl bg-violet-50">
-            <span class="text-sm text-violet-600">Invoice</span>
-            <span class="text-sm font-bold text-violet-700" x-text="selectedEvent?.extendedProps?.invoiceNumber"></span>
+          <div x-show="selectedEvent?.extendedProps?.invoiceNumber" class="flex items-center justify-between p-3 rounded-xl bg-[#F0EAE4]">
+            <span class="text-sm text-[#C4A882]">Invoice</span>
+            <span class="text-sm font-bold text-[#7A6548]" x-text="selectedEvent?.extendedProps?.invoiceNumber"></span>
           </div>
         </div>
 

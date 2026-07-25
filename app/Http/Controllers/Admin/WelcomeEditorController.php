@@ -102,6 +102,20 @@ class WelcomeEditorController extends Controller
                 $content['youtube_id'] = $this->extractYoutubeId($content['youtube_id']);
             }
 
+            // ── Normalize pricing: features_text → features[], popular string → bool ──
+            if ($section->section_key === 'pricing' && is_array($content)) {
+                foreach ($content as $key => &$pkg) {
+                    if (isset($pkg['features_text'])) {
+                        $pkg['features'] = array_values(array_filter(
+                            array_map('trim', explode(',', $pkg['features_text']))
+                        ));
+                        unset($pkg['features_text']);
+                    }
+                    $pkg['popular'] = !empty($pkg['popular']) && $pkg['popular'] !== '0';
+                }
+                unset($pkg);
+            }
+
             $newContentJson = json_encode($content, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         }
 

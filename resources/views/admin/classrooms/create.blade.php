@@ -43,10 +43,10 @@
    <input type="hidden" name="tenant_id" value="{{ $tenantId ?: '' }}"/>
 
    <div>
-    <label class="block text-sm font-semibold mb-1">Nama Kelas <span class="text-rose-500">*</span></label>
+    <label class="block text-sm font-semibold mb-1">Nama Kelas <span class="text-[#C49A72]">*</span></label>
     <input type="text" name="name" required value="{{ old('name') }}"
       class="w-full rounded-2xl border-slate-300 bg-white/80 focus:ring-brand-400 focus:border-brand-400">
-    @error('name') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
+    @error('name') <p class="text-xs text-[#C49A72] mt-1">{{ $message }}</p> @enderror
    </div>
 
    <div class="flex items-center gap-3">
@@ -92,7 +92,7 @@
       </template>
      </ul>
     @endif
-    @error('members.*') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
+    @error('members.*') <p class="text-xs text-[#C49A72] mt-1">{{ $message }}</p> @enderror
    </div>
 
    <div class="flex items-center gap-2">

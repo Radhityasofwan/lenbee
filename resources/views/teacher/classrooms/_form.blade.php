@@ -38,7 +38,7 @@
  {{-- 1) Nama Kelas --}}
  <section class="max-w-3xl">
  <label for="name" class="block text-xs font-semibold text-slate-600 mb-1">
- Nama Kelas <span class="text-rose-600">*</span>
+ Nama Kelas <span class="text-[#C49A72]">*</span>
  </label>
  <input id="name" name="name" type="text" required maxlength="255"
   value="{{ old('name', $classroom->name ?? '') }}"
@@ -46,7 +46,7 @@
   class="w-full rounded-2xl bg-white rounded-3xl border-2 border-[#f0ece6] shadow-[0_2px_12px_rgba(0,0,0,.04)] ring-1 ring-slate-900/10 
    focus:outline-none focus:ring-2 focus:ring-brand-400 px-4 py-2.5
    text-slate-800 placeholder-slate-400500"/>
- @error('name') <p class="mt-1 text-sm text-rose-600400">{{ $message }}</p> @enderror
+ @error('name') <p class="mt-1 text-sm text-[#C49A72]400">{{ $message }}</p> @enderror
  </section>
 
  {{-- 2) Anggota --}}

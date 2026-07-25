@@ -80,7 +80,7 @@
       {{ number_format($data['verified_users'] ?? 0) }}
      </h3>
     </div>
-    <div class="grid h-10 w-10 place-items-center rounded-lg bg-emerald-100 text-emerald-600">
+    <div class="grid h-10 w-10 place-items-center rounded-lg bg-[#EDE6DC] text-[#6B8A6B]">
      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm-1 15-4-4 1.41-1.41L11 13.17l5.59-5.59L18 9l-7 8Z"/></svg>
     </div>
    </div>
@@ -110,7 +110,7 @@
       {{ number_format($data['active_tenants'] ?? 0) }}
      </h3>
     </div>
-    <div class="grid h-10 w-10 place-items-center rounded-lg bg-emerald-100 text-emerald-600">
+    <div class="grid h-10 w-10 place-items-center rounded-lg bg-[#EDE6DC] text-[#6B8A6B]">
      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="m16.2 7.79 1.42 1.42-8.8 8.8-5.6-5.61 1.41-1.41 4.18 4.18 7.39-7.38Z"/></svg>
     </div>
    </div>

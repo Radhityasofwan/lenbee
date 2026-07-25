@@ -45,20 +45,22 @@ class StudentController extends Controller
         $this->normalizeWhatsapp($request);
 
         $data = $request->validate([
-            'name'     => ['required', 'string', 'max:255'],
-            'email'    => ['required', 'email', 'max:255', Rule::unique('users', 'email')],
-            'password' => ['required', 'string', 'min:8'],
-            'whatsapp' => ['nullable', 'string', 'max:20'],
+            'name'              => ['required', 'string', 'max:255'],
+            'email'             => ['required', 'email', 'max:255', Rule::unique('users', 'email')],
+            'password'          => ['required', 'string', 'min:8'],
+            'whatsapp'          => ['nullable', 'string', 'max:20'],
+            'billing_start_day' => ['nullable', 'integer', 'min:1', 'max:28'],
         ]);
 
         User::create([
-            'name'      => $data['name'],
-            'email'     => $data['email'],
-            'password'  => \Illuminate\Support\Facades\Hash::make($data['password']),
-            'whatsapp'  => $data['whatsapp'] ?? null,
-            'role'      => 'student',
-            'tenant_id' => $user->tenant_id,
-            'is_active' => true,
+            'name'              => $data['name'],
+            'email'             => $data['email'],
+            'password'          => \Illuminate\Support\Facades\Hash::make($data['password']),
+            'whatsapp'          => $data['whatsapp'] ?? null,
+            'billing_start_day' => $data['billing_start_day'] ?? null,
+            'role'              => 'student',
+            'tenant_id'         => $user->tenant_id,
+            'is_active'         => true,
         ]);
 
         return redirect()->route('teacher.students.index')
@@ -179,15 +181,17 @@ class StudentController extends Controller
         if ($student->tenant_id !== $user->tenant_id || !$student->isStudent()) abort(404);
         $this->normalizeWhatsapp($request);
         $data = $request->validate([
-            'name'     => ['required', 'string', 'max:255'],
-            'email'    => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($student->id)],
-            'password' => ['nullable', 'string', 'min:8'],
-            'whatsapp' => ['nullable', 'string', 'max:20'],
-            'is_active'=> ['nullable', 'boolean'],
+            'name'              => ['required', 'string', 'max:255'],
+            'email'             => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($student->id)],
+            'password'          => ['nullable', 'string', 'min:8'],
+            'whatsapp'          => ['nullable', 'string', 'max:20'],
+            'billing_start_day' => ['nullable', 'integer', 'min:1', 'max:28'],
+            'is_active'         => ['nullable', 'boolean'],
         ]);
-        $student->name     = $data['name'];
-        $student->email    = $data['email'];
-        $student->whatsapp = $data['whatsapp'] ?? $student->whatsapp;
+        $student->name              = $data['name'];
+        $student->email             = $data['email'];
+        $student->whatsapp          = $data['whatsapp'] ?? $student->whatsapp;
+        $student->billing_start_day = $data['billing_start_day'] ?? null;
         if (!empty($data['password'])) $student->password = \Illuminate\Support\Facades\Hash::make($data['password']);
         $student->is_active = $request->boolean('is_active', $student->is_active);
         $student->save();

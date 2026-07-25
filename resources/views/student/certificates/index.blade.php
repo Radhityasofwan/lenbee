@@ -152,9 +152,9 @@
    $statusText = is_null($passed) ? '—' : ($passed ? 'Lulus' : 'Tidak Lulus');
 
    $badgeClassLight = is_null($passed) ? 'bg-slate-100 text-slate-700'
-      : ($passed ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700');
+      : ($passed ? 'bg-[#EDE6DC] text-[#6B8A6B]' : 'bg-[#F5EEE5] text-[#C49A72]');
    $badgeClassDark = is_null($passed) ? ' '
-      : ($passed ? 'bg-emerald-100 text-emerald-700 ' : 'bg-rose-100 text-rose-700');
+      : ($passed ? 'bg-[#EDE6DC] text-[#6B8A6B] ' : 'bg-[#F5EEE5] text-[#C49A72]');
 
    $downloadable = ($c->certificate_path ?? $c->file_path ?? null);
    $downloadUrl = $downloadable ? URL::signedRoute('student.certificates.download', $c) : null;

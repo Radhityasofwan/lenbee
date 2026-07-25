@@ -35,10 +35,10 @@
     @csrf @method('PUT')
 
     <div>
-     <label class="block text-sm font-semibold mb-1">Nama Kelas <span class="text-rose-500">*</span></label>
+     <label class="block text-sm font-semibold mb-1">Nama Kelas <span class="text-[#C49A72]">*</span></label>
      <input type="text" name="name" required value="{{ $name }}"
        class="w-full rounded-2xl border-slate-300 bg-white/80 focus:ring-brand-400 focus:border-brand-400">
-     @error('name') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
+     @error('name') <p class="text-xs text-[#C49A72] mt-1">{{ $message }}</p> @enderror
     </div>
 
     <div class="text-xs text-slate-500">
@@ -54,7 +54,7 @@
      <form method="post" action="{{ route('admin.classrooms.destroy', $classroom) }}" onsubmit="return confirm('Hapus kelas ini?')">
       @csrf @method('DELETE')
       <button type="submit"
-        class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-rose-500 text-white font-semibold hover:bg-rose-600 focus:outline-none">
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-[#C49A72] text-white font-semibold hover:bg-[#B08050] focus:outline-none">
        Hapus
       </button>
      </form>
@@ -72,7 +72,7 @@
        class="w-40 rounded-lg border-slate-300 bg-white/80 focus:ring-brand-400 focus:border-brand-400"
        required>
      <button type="submit"
-       class="inline-flex items-center px-4 py-2.5 rounded-lg bg-emerald-500 text-white text-xs font-semibold hover:bg-emerald-600">
+       class="inline-flex items-center px-4 py-2.5 rounded-lg bg-[#D4C4B0] text-white text-xs font-semibold hover:bg-[#6B8A6B]">
       Tambah
      </button>
     </form>
@@ -98,7 +98,7 @@
             onsubmit="return confirm('Hapus {{ $m->name }} dari kelas?')">
            @csrf @method('DELETE')
            <button type="submit"
-             class="px-4 py-2.5 text-xs font-semibold rounded-full bg-rose-500 text-white hover:bg-rose-600">
+             class="px-4 py-2.5 text-xs font-semibold rounded-full bg-[#C49A72] text-white hover:bg-[#B08050]">
             Hapus
            </button>
           </form>

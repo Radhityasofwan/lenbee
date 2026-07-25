@@ -9,7 +9,7 @@
  </header>
 
  @if (session('status'))
-  <div class="mb-4 rounded bg-green-50 text-green-700 px-3 py-2 text-sm">
+  <div class="mb-4 rounded bg-[#EDE6DC] text-[#6B8A6B] px-3 py-2 text-sm">
    {{ session('status') }}
   </div>
  @endif
@@ -23,7 +23,7 @@
      onsubmit="return confirm('Hapus tanda tangan ini?');">
     @csrf @method('DELETE')
     <button type="submit"
-      class="px-3 py-2 rounded bg-red-600 text-white text-sm hover:bg-red-700">
+      class="px-3 py-2 rounded bg-[#B08050] text-white text-sm hover:bg-[#A88B6A]">
      Hapus Tanda Tangan
     </button>
    </form>
@@ -43,9 +43,9 @@
    <input id="signature" name="signature" type="file" accept="image/png,image/jpeg"
      class="block w-full text-sm file:mr-3 file:px-3 file:py-2 file:rounded file:border-0
        file:bg-slate-800 file:text-white hover:file:bg-slate-700 border rounded
-       @error('signature') border-red-500 @enderror">
+       @error('signature') border-[#C49A72] @enderror">
    @error('signature')
-    <p class="text-red-600 text-xs mt-1">{{ $message }}</p>
+    <p class="text-[#C49A72] text-xs mt-1">{{ $message }}</p>
    @enderror
    <p class="text-xs text-slate-500 mt-2">
     Rekomendasi ukuran: lebar ~800px, tinggi ~200px (proporsional).

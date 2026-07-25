@@ -13,10 +13,10 @@
  $statusBadge = function ($s) {
  $s = \Illuminate\Support\Str::of((string) $s)->lower()->value();
  return match ($s) {
-  'paid', 'lunas' => 'bg-emerald-100 text-emerald-700',
-  'pending', 'menunggu' => 'bg-amber-100 text-amber-700',
+  'paid', 'lunas' => 'bg-[#EDE6DC] text-[#6B8A6B]',
+  'pending', 'menunggu' => 'bg-[#F5EEE5] text-[#B8A080]',
   'defaulted', 'overdue','gagal bayar','terlambat'
-     => 'bg-rose-100 text-rose-700',
+     => 'bg-[#F5EEE5] text-[#C49A72]',
   'void', 'dibatalkan' => 'bg-slate-100 text-slate-700',
   default  => 'bg-slate-100 text-slate-700',
  };
@@ -181,7 +181,7 @@
       @csrf
       @method('PATCH')
       <button type="submit"
-       class="px-4 py-2.5 text-xs rounded-lg border border-rose-300 text-rose-600 hover:bg-rose-50">
+       class="px-4 py-2.5 text-xs rounded-lg border border-[#D4C4B0] text-[#C49A72] hover:bg-[#F5EEE5]">
       Batalkan
       </button>
      </form>
@@ -189,7 +189,7 @@
 
      @if ($waStudent)
      <a href="{{ $remindUrl($inv, 'student') }}" target="_blank" rel="noopener"
-      class="px-4 py-2.5 text-xs rounded-lg border border-emerald-300 text-emerald-700 hover:bg-emerald-50">
+      class="px-4 py-2.5 text-xs rounded-lg border border-[#D4C4B0] text-[#6B8A6B] hover:bg-[#EDE6DC]">
       WA Siswa
      </a>
      @else
@@ -198,7 +198,7 @@
 
      @if ($waParent)
      <a href="{{ $remindUrl($inv, 'parent') }}" target="_blank" rel="noopener"
-      class="px-4 py-2.5 text-xs rounded-lg border border-sky-300 text-sky-700 hover:bg-sky-50">
+      class="px-4 py-2.5 text-xs rounded-lg border border-[#D4C4B0] text-[#6B5B4A] hover:bg-[#EDE6DC]">
       WA Ortu
      </a>
      @else

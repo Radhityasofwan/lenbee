@@ -22,9 +22,9 @@
  $activeMissions = $activeMissions ?? collect();
 
  $levelNames = ['basic' => '⭐ Pemula', 'intermediate' => '🌟 Menengah', 'advance' => '💎 Mahir'];
- $levelColors = ['basic' => ['bg'=>'#FFF5F5','dot'=>'#FF6B6B','bar'=>'#FF6B6B','grad'=>'linear-gradient(135deg,#FF6B6B,#FF85A2)'],
-                 'intermediate' => ['bg'=>'#F5FDFC','dot'=>'#4ECDC4','bar'=>'#4ECDC4','grad'=>'linear-gradient(135deg,#4ECDC4,#A8E6CF)'],
-                 'advance' => ['bg'=>'#F5F0FF','dot'=>'#A78BFA','bar'=>'#A78BFA','grad'=>'linear-gradient(135deg,#A78BFA,#C3AED6)']];
+ $levelColors = ['basic' => ['bg'=>'#F5F0EA','dot'=>'#C4A882','bar'=>'#C4A882','grad'=>'linear-gradient(135deg,#C4A882,#D4B89A)'],
+                 'intermediate' => ['bg'=>'#EDE6DC','dot'=>'#8BAA8B','bar'=>'#8BAA8B','grad'=>'linear-gradient(135deg,#8BAA8B,#A8C4A8)'],
+                 'advance' => ['bg'=>'#E8DFD0','dot'=>'#BEA58A','bar'=>'#BEA58A','grad'=>'linear-gradient(135deg,#BEA58A,#D4C4B0)']];
  $lc = $levelColors[$studentLevel] ?? $levelColors['basic'];
  $nextLevel = $studentLevelIndex < 2 ? ['basic','intermediate','advance'][$studentLevelIndex+1] : null;
 @endphp
@@ -34,13 +34,13 @@
  {{-- AI Feedback --}}
  @php $aiFeedbacks = $aiFeedbacks ?? collect(); @endphp
  @if($aiFeedbacks->isNotEmpty())
- <div class="bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl border-2 border-amber-200 p-4">
-  <div class="flex items-center gap-2 mb-3"><span class="text-lg">📢</span><h3 class="text-sm font-bold text-amber-800">Feedback dari Guru</h3></div>
+ <div class="bg-gradient-to-r from-[#F5EEE5] to-[#F0EAE4] rounded-2xl border-2 border-[#D4C4B0] p-4">
+  <div class="flex items-center gap-2 mb-3"><span class="text-lg">📢</span><h3 class="text-sm font-bold text-[#4A3728]">Feedback dari Guru</h3></div>
   <div class="space-y-2">
    @foreach($aiFeedbacks as $fb)
-   <div class="flex items-start justify-between gap-3 p-3 bg-white rounded-xl border border-amber-100">
-    <p class="text-sm text-slate-700 flex-1">💬 {{ $fb->message }}</p>
-    <button onclick="dismissFeedback({{ $fb->id }})" class="shrink-0 w-6 h-6 rounded-lg grid place-items-center text-slate-400 hover:bg-rose-50 hover:text-rose-500 transition-colors">✕</button>
+   <div class="flex items-start justify-between gap-3 p-3 bg-[#FEFCFA] rounded-xl border border-[#E8DFD0]">
+    <p class="text-sm text-[#4A3728] flex-1">💬 {{ $fb->message }}</p>
+    <button onclick="dismissFeedback({{ $fb->id }})" class="shrink-0 w-6 h-6 rounded-lg grid place-items-center text-slate-400 hover:bg-[#F5EEE5] hover:text-[#C49A72] transition-colors">✕</button>
    </div>
    @endforeach
   </div>
@@ -102,10 +102,10 @@
   @foreach(['basic','intermediate','advance'] as $idx => $lvl)
   @php $lvlColor = $levelColors[$lvl]; $unlocked = $idx <= $studentLevelIndex; $cnt = $byLevel[$lvl] ?? 0; @endphp
   <div class="rounded-xl p-4 text-center border-2 transition-all {{ $unlocked ? 'shadow-sm' : 'opacity-50' }}"
-   style="border-color:{{ $unlocked ? $lvlColor['dot'].'40' : '#e5e7eb' }};background:{{ $unlocked ? $lvlColor['bg'] : '#f9fafb' }}">
+   style="border-color:{{ $unlocked ? $lvlColor['dot'].'50' : '#E8DFD0' }};background:{{ $unlocked ? $lvlColor['bg'] : '#F7F2EC' }}">
    <div class="text-xl mb-0.5">{{ $unlocked ? ['⭐','🌟','💎'][$idx] : '🔒' }}</div>
-   <div class="font-extrabold text-lg" style="color:{{ $unlocked ? $lvlColor['dot'] : '#9ca3af' }}">{{ $cnt }}</div>
-   <div class="text-[11px] font-bold text-slate-400">{{ ['Pemula','Menengah','Mahir'][$idx] }}</div>
+   <div class="font-extrabold text-lg" style="color:{{ $unlocked ? $lvlColor['dot'] : '#B8A58A' }}">{{ $cnt }}</div>
+   <div class="text-[11px] font-bold text-[#8B7355]">{{ ['Pemula','Menengah','Mahir'][$idx] }}</div>
   </div>
   @endforeach
  </div>
@@ -113,11 +113,11 @@
  {{-- ═══ ACTIVE MISSIONS — grouped by classroom ═══ --}}
  @php $missionsByClassroom = $missionsByClassroom ?? []; @endphp
  @if(!empty($missionsByClassroom))
- <div class="bg-white rounded-2xl border-2 border-slate-100 shadow-sm p-5">
+ <div class="bg-[#FEFCFA] rounded-2xl border-2 border-[#E8DFD0] shadow-sm p-5">
   <h3 class="font-extrabold text-slate-800 flex items-center gap-2 mb-4">
-   <span class="w-9 h-9 rounded-xl grid place-items-center text-white text-sm" style="background:linear-gradient(135deg,#A78BFA,#C3AED6)">🎯</span>
+   <span class="w-9 h-9 rounded-xl grid place-items-center text-white text-sm" style="background:var(--grad-teak-elm)">🎯</span>
    Misi Aktif
-   <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-700">{{ $activeMissions->count() }}</span>
+   <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-[#EDE4D8] text-[#6B5B4A]">{{ $activeMissions->count() }}</span>
   </h3>
   @foreach($missionsByClassroom as $groupName => $classMissions)
   <div class="mb-4 last:mb-0">
@@ -125,15 +125,15 @@
    <div class="space-y-2">
     @foreach($classMissions as $m)
     @php $mp = $missionProgress[$m->id] ?? null; $pct = $mp ? min(100,max(0,(int)($mp['progress_percent']??0))) : 0; @endphp
-    <a href="{{ route('student.missions.show', $m) }}" class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 hover:bg-violet-50 transition-colors group">
+    <a href="{{ route('student.missions.show', $m) }}" class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 hover:bg-[#F5F0EA] transition-colors group">
      <div class="w-9 h-9 rounded-xl grid place-items-center shrink-0 text-sm" style="background:{{ $lc['bg'] }}">{{ $mp['icon'] ?? '🎯' }}</div>
      <div class="flex-1 min-w-0">
       <div class="flex items-center justify-between gap-2 mb-1">
-       <span class="text-sm font-bold text-slate-800 truncate group-hover:text-violet-700 transition-colors">{{ $m->name }}</span>
-       <span class="text-xs font-bold {{ $pct >= 100 ? 'text-emerald-600' : 'text-violet-600' }}">{{ $pct }}%</span>
+       <span class="text-sm font-bold text-slate-800 truncate group-hover:text-[#8B7355] transition-colors">{{ $m->name }}</span>
+       <span class="text-xs font-bold {{ $pct >= 100 ? 'text-[#6B8A6B]' : 'text-[#8B7355]' }}">{{ $pct }}%</span>
       </div>
-      <div class="h-1.5 rounded-full bg-slate-200 overflow-hidden">
-       <div class="h-full rounded-full transition-all duration-500" style="width:{{ $pct }}%;background:{{ $pct >= 100 ? '#34D399' : '#A78BFA' }}"></div>
+      <div class="h-1.5 rounded-full bg-[#EDE6DC] overflow-hidden">
+       <div class="h-full rounded-full transition-all duration-500" style="width:{{ $pct }}%;background:{{ $pct >= 100 ? '#8BAA8B' : 'var(--oak)' }}"></div>
       </div>
      </div>
     </a>
@@ -146,7 +146,7 @@
 
  {{-- ═══ MISSION LEVEL UP ═══ --}}
  @if($missionLevelUp)
- <div class="rounded-2xl border-2 p-5 flex items-center gap-4 animate-pulse" style="border-color:#FFB347;background:linear-gradient(135deg,#FFF9D4,#FFECD2)">
+ <div class="rounded-2xl border-2 p-5 flex items-center gap-4 animate-pulse" style="border-color:#D4B89A;background:linear-gradient(135deg,#F5EEE5,#F5EDE5)">
   <span class="text-3xl">🏆</span><div><h3 class="font-extrabold text-slate-800">Misi Terselesaikan!</h3><p class="text-sm text-slate-600 font-semibold">{{ $missionLevelUp }}</p></div>
  </div>
  @endif
@@ -155,39 +155,39 @@
  <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
 
   {{-- Tugas Aktif --}}
-  <div class="bg-white rounded-2xl border-2 border-slate-100 shadow-sm p-5">
+  <div class="bg-[#FEFCFA] rounded-2xl border-2 border-[#E8DFD0] shadow-sm p-5">
    <div class="flex items-center justify-between mb-4">
     <h3 class="font-extrabold text-slate-800 flex items-center gap-2">
-     <span class="w-9 h-9 rounded-xl grid place-items-center text-white text-sm" style="background:linear-gradient(135deg,#FF6B6B,#FF85A2)">📝</span> Tugas Aktif
+     <span class="w-9 h-9 rounded-xl grid place-items-center text-white text-sm" style="background:var(--grad-oak-cherry)">📝</span> Tugas Aktif
     </h3>
-    <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-red-50 text-red-500">{{ $pendingAssignments->count() }}</span>
+    <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#F0EAE0] text-[#7A6548]">{{ $pendingAssignments->count() }}</span>
    </div>
    @if($pendingAssignments->count())
    <div class="space-y-2">
     @foreach($pendingAssignments->take(5) as $asgn)
-    <a href="{{ route('student.assignments.show', $asgn) }}" class="flex items-center gap-3 p-3 rounded-xl hover:bg-red-50 transition-colors group">
-     <div class="w-10 h-10 rounded-xl grid place-items-center shrink-0 text-xs font-extrabold text-white" style="background:linear-gradient(135deg,#FF6B6B,#FF85A2)">{{ \Carbon\Carbon::parse($asgn->due_date ?? now())->format('d') }}</div>
-     <div class="flex-1 min-w-0"><div class="text-sm font-bold text-slate-800 truncate group-hover:text-red-600">{{ $asgn->title }}</div><div class="text-xs text-slate-400">{{ $asgn->program->title ?? '' }}</div></div>
-     <span class="text-xs font-bold text-red-400 opacity-0 group-hover:opacity-100">→</span>
+    <a href="{{ route('student.assignments.show', $asgn) }}" class="flex items-center gap-3 p-3 rounded-xl hover:bg-[#F5F0EA] transition-colors group">
+     <div class="w-10 h-10 rounded-xl grid place-items-center shrink-0 text-xs font-extrabold text-white" style="background:var(--grad-oak-cherry)">{{ \Carbon\Carbon::parse($asgn->due_date ?? now())->format('d') }}</div>
+     <div class="flex-1 min-w-0"><div class="text-sm font-bold text-slate-800 truncate group-hover:text-[#C49A72]">{{ $asgn->title }}</div><div class="text-xs text-slate-400">{{ $asgn->program->title ?? '' }}</div></div>
+     <span class="text-xs font-bold opacity-0 group-hover:opacity-100" style="color:#C49A72">→</span>
     </a>
     @endforeach
    </div>
    @else
-   <p class="text-sm text-slate-400 py-6 text-center">🎉 Tidak ada tugas — santai dulu!</p>
+   <p class="text-sm text-[#8B7355] py-6 text-center">🎉 Tidak ada tugas — santai dulu!</p>
    @endif
   </div>
 
   {{-- Jadwal --}}
-  <div class="bg-white rounded-2xl border-2 border-slate-100 shadow-sm p-5">
+  <div class="bg-[#FEFCFA] rounded-2xl border-2 border-[#E8DFD0] shadow-sm p-5">
    <h3 class="font-extrabold text-slate-800 flex items-center gap-2 mb-4">
-    <span class="w-9 h-9 rounded-xl grid place-items-center text-white text-sm" style="background:linear-gradient(135deg,#4ECDC4,#A8E6CF)">📅</span> Jadwal Mendatang
+    <span class="w-9 h-9 rounded-xl grid place-items-center text-white text-sm" style="background:linear-gradient(135deg,var(--sky),var(--mint))">📅</span> Jadwal Mendatang
    </h3>
    @if($upcomingSchedules->count())
    <div class="space-y-2">
     @foreach($upcomingSchedules->take(5) as $sched)
     @php $st = \Carbon\Carbon::parse($sched->start_time); @endphp
-    <div class="flex items-center gap-3 p-3 rounded-xl hover:bg-sky-50 transition-colors">
-     <div class="w-10 h-10 rounded-xl grid place-items-center shrink-0 text-xs font-extrabold text-white" style="background:linear-gradient(135deg,#4ECDC4,#A8E6CF)">{{ $st->format('H:i') }}</div>
+    <div class="flex items-center gap-3 p-3 rounded-xl hover:bg-[#EDE6DC] transition-colors">
+     <div class="w-10 h-10 rounded-xl grid place-items-center shrink-0 text-xs font-extrabold text-white" style="background:linear-gradient(135deg,var(--sky),var(--mint))">{{ $st->format('H:i') }}</div>
      <div class="flex-1 min-w-0"><div class="text-sm font-bold text-slate-800 truncate">{{ $sched->title }}</div><div class="text-xs text-slate-400">{{ $st->translatedFormat('l, d M') }}</div></div>
     </div>
     @endforeach
@@ -200,12 +200,12 @@
   {{-- Materi --}}
   <div class="bg-white rounded-2xl border-2 border-slate-100 shadow-sm p-5">
    <h3 class="font-extrabold text-slate-800 flex items-center gap-2 mb-4">
-    <span class="w-9 h-9 rounded-xl grid place-items-center text-white text-sm" style="background:linear-gradient(135deg,#A8E6CF,#34D399)">📖</span> Materi Terbaru
+    <span class="w-9 h-9 rounded-xl grid place-items-center text-white text-sm" style="background:linear-gradient(135deg,var(--mint),#A0B8A0)">📖</span> Materi Terbaru
    </h3>
    @if($recentMaterials->count())
    <div class="space-y-1">
     @foreach($recentMaterials->take(5) as $mat)
-    <div class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-emerald-50 transition-colors">
+    <div class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-[#EDE6DC] transition-colors">
      <span class="text-sm">📄</span>
      <div class="flex-1 min-w-0"><div class="text-sm font-bold text-slate-800 truncate">{{ $mat->title }}</div><div class="text-xs text-slate-400">{{ $mat->program->title ?? '' }}</div></div>
     </div>
@@ -219,13 +219,13 @@
   {{-- Nilai --}}
   <div class="bg-white rounded-2xl border-2 border-slate-100 shadow-sm p-5">
    <h3 class="font-extrabold text-slate-800 flex items-center gap-2 mb-4">
-    <span class="w-9 h-9 rounded-xl grid place-items-center text-white text-sm" style="background:linear-gradient(135deg,#A78BFA,#C3AED6)">🏅</span> Nilai Terbaru
+    <span class="w-9 h-9 rounded-xl grid place-items-center text-white text-sm" style="background:linear-gradient(135deg,var(--lavender),var(--wood-dark))">🏅</span> Nilai Terbaru
    </h3>
    @if($recentScores->count())
    <div class="space-y-2">
     @foreach($recentScores->take(5) as $score)
-    @php $sc = (int)($score->score ?? 0); $scColor = $sc >= 80 ? '#34D399' : ($sc >= 60 ? '#FBBF24' : '#FF6B6B'); @endphp
-    <div class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-violet-50 transition-colors">
+    @php $sc = (int)($score->score ?? 0); $scColor = $sc >= 80 ? '#8BAA8B' : ($sc >= 60 ? '#C4A882' : '#C49A72'); @endphp
+    <div class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-[#EDE6DC] transition-colors">
      <div class="w-10 h-10 rounded-xl grid place-items-center shrink-0 text-xs font-extrabold text-white" style="background:{{ $scColor }}">{{ $sc }}</div>
      <div class="flex-1 min-w-0"><div class="text-sm font-bold text-slate-800 truncate">{{ $score->assignment->title ?? 'Tugas' }}</div><div class="text-xs text-slate-400">{{ $score->created_at?->format('d M Y') ?? '' }}</div></div>
     </div>
@@ -240,10 +240,10 @@
  {{-- ═══ QUICK MENU ═══ --}}
  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
   @foreach([
-   ['student.classrooms.index',  '🏫', 'Kelas',      'linear-gradient(135deg,#4ECDC4,#A8E6CF)'],
-   ['student.programs.index',    '📚', 'Program',    'linear-gradient(135deg,#60A5FA,#818CF8)'],
-   ['student.assignments.index', '📝', 'Tugas',      'linear-gradient(135deg,#FF6B6B,#FF85A2)'],
-   ['student.missions.index',    '🎯', 'Misi',       'linear-gradient(135deg,#A78BFA,#C3AED6)'],
+   ['student.classrooms.index',  '🏫', 'Kelas',      'linear-gradient(135deg,var(--sky),var(--mint))'],
+   ['student.programs.index',    '📚', 'Program',    'linear-gradient(135deg,#88A8B8,#B0C8D0)'],
+   ['student.assignments.index', '📝', 'Tugas',      'var(--grad-oak-walnut)'],
+   ['student.missions.index',    '🎯', 'Misi',       'var(--grad-teak-elm)'],
   ] as $q)
   <a href="{{ route($q[0]) }}" class="rounded-2xl p-4 text-white font-bold text-sm text-center shadow-md hover:shadow-lg hover:scale-[1.03] transition-all flex flex-col items-center gap-2" style="background:{{ $q[3] }}">
    <span class="text-2xl">{{ $q[1] }}</span><span>{{ $q[2] }}</span>

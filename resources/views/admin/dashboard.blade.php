@@ -10,10 +10,10 @@
  <div class="bento-grid-sm" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
   @php
   $kpis = [
-   ['Tenant Aktif', number_format($stats['active_tenants'] ?? 0), 'bg-emerald-100 text-emerald-600', '#34D399'],
-   ['Pengguna Aktif', number_format($stats['active_users'] ?? 0), 'bg-sky-100 text-sky-600', '#4ECDC4'],
-   ['Pendapatan (Bulan)', 'Rp'.number_format($stats['monthly_revenue'] ?? 0,0,',','.'), 'bg-coral-100 text-coral-600', '#FF6B6B'],
-   ['Total Pengguna', number_format($stats['total_users'] ?? 0), 'bg-violet-100 text-violet-600', '#A78BFA'],
+   ['Tenant Aktif', number_format($stats['active_tenants'] ?? 0), 'bg-[#EDE6DC] text-[#6B8A6B]', '#8BAA8B'],
+   ['Pengguna Aktif', number_format($stats['active_users'] ?? 0), 'bg-oak-soft', '#C4A882'],
+   ['Pendapatan (Bulan)', 'Rp'.number_format($stats['monthly_revenue'] ?? 0,0,',','.'), 'bg-[#EDE6DC]', '#A88B6A'],
+   ['Total Pengguna', number_format($stats['total_users'] ?? 0), 'bg-[#F0EAE4]', '#BEA58A'],
   ];
   @endphp
   @foreach($kpis as $kpi)

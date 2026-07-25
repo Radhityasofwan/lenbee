@@ -12,9 +12,9 @@
 
   {{-- Validation errors banner --}}
   @if ($errors->any())
-  <div class="rounded-2xl border-2 border-red-300 bg-red-50 p-5">
-   <h3 class="font-extrabold text-red-700 mb-2">⚠️ Ada {{ count($errors) }} masalah:</h3>
-   <ul class="list-disc list-inside text-sm font-semibold text-red-600 space-y-1">
+  <div class="rounded-2xl border-2 border-[#D4C4B0] bg-[#F5EEE5] p-5">
+   <h3 class="font-extrabold text-[#7A6548] mb-2">⚠️ Ada {{ count($errors) }} masalah:</h3>
+   <ul class="list-disc list-inside text-sm font-semibold text-[#C49A72] space-y-1">
     @foreach ($errors->all() as $error)
      <li>{{ $error }}</li>
     @endforeach
@@ -138,7 +138,7 @@
    <label class="text-[10px] font-bold text-slate-400">Upload Gambar Baru (max 10MB, semua format gambar)</label>
    <input type="file" name="screenshots[{{ $role }}][]" accept="image/*" multiple class="w-full rounded-xl border-2 border-dashed border-[#f0ece6] px-4 py-4 text-sm file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-bold file:bg-coral-50 file:text-coral-600 hover:file:bg-coral-100">
    <p class="text-xs text-slate-400 mt-1">Format: JPG, PNG, GIF, WebP, SVG, BMP, AVIF, TIFF, HEIC. Maksimal 10MB per file.</p>
-   @error("screenshots.{$role}.*")<p class="text-xs font-bold text-red-500 mt-1">{{ $message }}</p>@enderror
+   @error("screenshots.{$role}.*")<p class="text-xs font-bold text-[#C49A72] mt-1">{{ $message }}</p>@enderror
   </div>
   @endforeach
   @endif

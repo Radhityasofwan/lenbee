@@ -27,7 +27,7 @@
  </div>
 
  <button type="submit"
-   class="inline-flex items-center gap-2 px-3 py-2 rounded-2xl bg-gradient-to-r from-blue-500 to-sky-400 text-white text-sm font-semibold shadow-sm shadow-brand-soft hover:brightness-105 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-400 transition">
+   class="inline-flex items-center gap-2 px-3 py-2 rounded-2xl bg-gradient-to-r from-[#C4A882] to-[#A88B6A] text-white text-sm font-semibold shadow-sm shadow-brand-soft hover:brightness-105 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-400 transition">
   {{ $submitLabel }}
  </button>
 

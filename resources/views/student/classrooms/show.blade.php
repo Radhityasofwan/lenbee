@@ -53,9 +53,9 @@
    <h3 class="text-sm font-semibold text-slate-900 line-clamp-1">{{ $p->title }}</h3>
    <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold
     {{ match($p->level){
-     'basic' => 'bg-emerald-100 text-emerald-700500/20 ',
-     'intermediate' => 'bg-amber-100 text-amber-700500/20 ',
-     'advance' => 'bg-sky-100 text-sky-700500/20300',
+     'basic' => 'bg-[#EDE6DC] text-[#6B8A6B]500/20 ',
+     'intermediate' => 'bg-[#F5EEE5] text-[#B8A080]500/20 ',
+     'advance' => 'bg-[#EDE6DC] text-[#6B5B4A]500/20300',
      default => 'bg-slate-100 text-slate-700 '
     } }}">
     {{ $p->level ? ucfirst($p->level) : 'Semua' }}
@@ -94,13 +94,13 @@
   <a href="{{ route('student.missions.show', $m) }}" class="block rounded-2xl ring-1 ring-slate-900/10 bg-white/80 p-4 hover:shadow-md hover:ring-violet-300 transition-all group">
    <div class="flex items-start justify-between gap-3">
    <div class="flex-1 min-w-0">
-    <h4 class="text-sm font-semibold text-slate-900 group-hover:text-violet-700 transition-colors">{{ $m->name }}</h4>
+    <h4 class="text-sm font-semibold text-slate-900 group-hover:text-[#7A6548] transition-colors">{{ $m->name }}</h4>
     <p class="text-[11px] text-slate-500 mt-0.5">{{ $m->description }}</p>
    </div>
    <span class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold
-    {{ $done ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700' }}">
+    {{ $done ? 'bg-[#EDE6DC] text-[#6B8A6B]' : 'bg-slate-100 text-slate-700' }}">
     {{ $done ? '✅ Selesai' : $statusLabel }}
-    <span class="text-violet-400 opacity-0 group-hover:opacity-100 transition-opacity">→</span>
+    <span class="text-[#BEA58A] opacity-0 group-hover:opacity-100 transition-opacity">→</span>
    </span>
    </div>
 
@@ -108,7 +108,7 @@
    <ul class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[13px]">
    @foreach($m->criteria as $c)
     <li class="inline-flex items-center gap-2">
-    <span class="w-2.5 h-2.5 rounded-full {{ $done ? 'bg-emerald-500' : 'bg-slate-300600' }}"></span>
+    <span class="w-2.5 h-2.5 rounded-full {{ $done ? 'bg-[#D4C4B0]' : 'bg-slate-300600' }}"></span>
     <span class="text-slate-700 ">{{ ucfirst(str_replace('_',' ',$c->type)) }}</span>
     </li>
    @endforeach
@@ -124,7 +124,7 @@
      <span class="font-semibold">{{ $cp['percent'] }}%</span>
     </div>
     <div class="mt-1 h-2 rounded-full bg-slate-200/70 overflow-hidden">
-     <div class="h-2 bg-emerald-500/80" style="width: {{ $cp['percent'] }}%"></div>
+     <div class="h-2 bg-[#D4C4B0]/80" style="width: {{ $cp['percent'] }}%"></div>
     </div>
     </div>
 
@@ -142,7 +142,7 @@
       <ul class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
       @foreach($c['items'] as $item)
        <li class="inline-flex items-center gap-2">
-       <span class="w-2 h-2 rounded-full {{ !empty($item['done']) ? 'bg-emerald-500' : 'bg-slate-300600' }}"></span>
+       <span class="w-2 h-2 rounded-full {{ !empty($item['done']) ? 'bg-[#D4C4B0]' : 'bg-slate-300600' }}"></span>
        <span class="text-slate-600 truncate">
         {{ $item['label'] ?? 'Item' }}
         @if (!empty($item['meta']))
@@ -168,7 +168,7 @@
    @if($m->rewards->count())
    <div class="mt-2 flex flex-wrap gap-2">
     @foreach($m->rewards as $r)
-    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] bg-violet-50 text-violet-700 font-semibold">
+    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] bg-[#F0EAE4] text-[#7A6548] font-semibold">
      {{ $r->displayText() }}
     </span>
     @endforeach
@@ -200,7 +200,7 @@
    <div class="text-sm font-semibold text-slate-900 truncate">{{ $p->title }}</div>
    <div class="text-[11px] text-slate-500 truncate">{{ \Illuminate\Support\Carbon::parse($sc->start_time)->format('d M Y, H:i') }}</div>
    </div>
-   <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[11px] bg-sky-100 text-sky-700500/20300">
+   <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[11px] bg-[#EDE6DC] text-[#6B5B4A]500/20300">
    Jadwal
    </span>
   </div>

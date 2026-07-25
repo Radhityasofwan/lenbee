@@ -9,14 +9,30 @@
             <h1 class="text-2xl font-extrabold text-slate-800">🎨 Editor Halaman Welcome</h1>
             <p class="text-sm text-slate-500 font-semibold mt-1">Kelola setiap section di halaman utama Lenbee.</p>
         </div>
-        <div class="flex gap-2">
-            <a href="{{ route('admin.welcome.seed') }}" class="student-btn student-btn-outline text-sm" onclick="return confirm('Reset semua section ke default?')">🔄 Reset Default</a>
+        <div class="flex gap-2 items-center">
+            {{-- Seed = POST, bukan GET — gunakan form bukan <a> --}}
+            <form method="POST" action="{{ route('admin.welcome.seed') }}" onsubmit="return confirm('Reset semua section ke data default? Konten yang sudah ada akan dipertahankan.')">
+                @csrf
+                <button type="submit" class="student-btn student-btn-outline text-sm">🔄 Reset Default</button>
+            </form>
             <a href="{{ url('/') }}" target="_blank" class="student-btn student-btn-primary text-sm">👁️ Preview</a>
         </div>
     </div>
 
     @if(session('success'))
-    <div class="bg-emerald-50 border-2 border-emerald-200 text-emerald-700 rounded-2xl px-5 py-3 font-semibold text-sm">{{ session('success') }}</div>
+    <div class="bg-[#EDE6DC] border-2 border-[#D4C4B0] text-[#6B8A6B] rounded-2xl px-5 py-3 font-semibold text-sm">{{ session('success') }}</div>
+    @endif
+
+    @if($sections->isEmpty())
+    <div class="student-card text-center py-10">
+        <p class="text-4xl mb-3">📭</p>
+        <p class="font-extrabold text-slate-700 mb-1">Belum ada section welcome</p>
+        <p class="text-sm text-slate-500 mb-4">Klik <strong>Reset Default</strong> di atas untuk mengisi 8 section awal (hero, fitur, harga, dll.).</p>
+        <form method="POST" action="{{ route('admin.welcome.seed') }}">
+            @csrf
+            <button type="submit" class="student-btn student-btn-primary">🚀 Inisialisasi Sections Sekarang</button>
+        </form>
+    </div>
     @endif
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -40,7 +56,7 @@
                 </div>
                 <form method="POST" action="{{ route('admin.welcome.toggle', $section) }}" class="shrink-0">
                     @csrf
-                    <button type="submit" class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors {{ $section->is_active ? 'bg-emerald-500' : 'bg-slate-300' }}">
+                    <button type="submit" class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors {{ $section->is_active ? 'bg-[#D4C4B0]' : 'bg-slate-300' }}">
                         <span class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform {{ $section->is_active ? 'translate-x-6' : 'translate-x-1' }}"></span>
                     </button>
                 </form>

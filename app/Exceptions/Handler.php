@@ -3,6 +3,7 @@
 namespace App\Exceptions;
 
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Http\Exceptions\PostTooLargeException;
 use Throwable;
 
 class Handler extends ExceptionHandler
@@ -25,6 +26,17 @@ class Handler extends ExceptionHandler
     {
         $this->reportable(function (Throwable $e) {
             //
+        });
+
+        $this->renderable(function (PostTooLargeException $e, $request) {
+            $limit = ini_get('upload_max_filesize');
+            $message = "File terlalu besar. Ukuran maksimal upload adalah {$limit}.";
+
+            if ($request->expectsJson()) {
+                return response()->json(['error' => $message], 422);
+            }
+
+            return back()->withErrors(['file' => $message]);
         });
     }
 }

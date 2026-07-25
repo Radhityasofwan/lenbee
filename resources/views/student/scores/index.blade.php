@@ -138,7 +138,7 @@
  <div class="bg-white shadow-[0_3px_16px_rgba(0,0,0,.03)] rounded-3xl border-2 border-[#f0ece6] shadow-[0_3px_16px_rgba(0,0,0,.03)] hover:shadow-[0_10px_30px_rgba(0,0,0,.05)] transition-all duration-250 shadow-[0_2px_12px_rgba(0,0,0,.04)] ring-1 ring-slate-900/10 rounded-2xl overflow-hidden">
   @if (method_exists($scores, 'isEmpty') ? $scores->isEmpty() : (empty($scores) || (is_iterable($scores) && count($scores) === 0)))
   <div class="p-6 text-sm text-center">
-   <div class="mx-auto mb-2 grid h-10 w-10 place-items-center rounded-xl bg-sky-100 text-sky-600500/20300">
+   <div class="mx-auto mb-2 grid h-10 w-10 place-items-center rounded-xl bg-[#EDE6DC] text-[#6B5B4A]500/20300">
    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     <path d="M12 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-7-7V3Z"/>
    </svg>
@@ -155,8 +155,8 @@
     $scoreNum = (float) ($sc->score ?? 0);
     $status = $scoreNum >= 60 ? 'Lulus' : 'Tidak Lulus';
     $badgeCls = $scoreNum >= 60
-    ? 'bg-emerald-100 text-emerald-700500/20 '
-    : 'bg-rose-100 text-rose-700500/20300';
+    ? 'bg-[#EDE6DC] text-[#6B8A6B]500/20 '
+    : 'bg-[#F5EEE5] text-[#C49A72]500/20300';
    @endphp
    <li class="p-4 sm:p-5 hover:bg-slate-100 transition-colors transition">
     <div class="flex items-start justify-between gap-3">

@@ -68,7 +68,7 @@
      onsubmit="return confirm('Hapus kelas {{ $c->name }}?')">
     @csrf @method('DELETE')
     <button type="submit"
-     class="px-4 py-2.5 text-xs font-semibold rounded-full bg-rose-500 text-white hover:bg-rose-600">
+     class="px-4 py-2.5 text-xs font-semibold rounded-full bg-[#C49A72] text-white hover:bg-[#B08050]">
      Hapus
     </button>
     </form>

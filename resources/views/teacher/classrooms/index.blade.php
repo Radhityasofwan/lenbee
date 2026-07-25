@@ -83,7 +83,7 @@
      onsubmit="return confirm('Hapus kelas “{{ $c->name }}”? Tindakan ini tidak dapat dibatalkan.')">
     @csrf @method('DELETE')
     <button type="submit"
-     class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rose-400">
+     class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#B08050] text-white text-xs font-semibold hover:bg-[#C49A72] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#C49A72]">
      Hapus
     </button>
     </form>

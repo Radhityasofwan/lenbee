@@ -10,7 +10,7 @@
  <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
   <h2 class="font-semibold">Identitas & Branding</h2>
   @if(session('success'))
-  <span class="text-xs text-green-600">{{ session('success') }}</span>
+  <span class="text-xs text-[#6B8A6B]">{{ session('success') }}</span>
   @endif
  </div>
 
@@ -29,7 +29,7 @@
    <input type="text" name="name"
     value="{{ old('name', $tenant->name ?? '') }}"
     class="w-full rounded-lg border-gray-300 focus:border-gray-900 focus:ring-gray-900" />
-   @error('name') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+   @error('name') <p class="text-xs text-[#C49A72] mt-1">{{ $message }}</p> @enderror
   </div>
 
   <div>
@@ -37,7 +37,7 @@
    <input type="text" name="domain"
     value="{{ old('domain', $tenant->domain ?? '') }}"
     class="w-full rounded-lg border-gray-300 focus:border-gray-900 focus:ring-gray-900" />
-   @error('domain') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+   @error('domain') <p class="text-xs text-[#C49A72] mt-1">{{ $message }}</p> @enderror
   </div>
 
   <div>
@@ -48,7 +48,7 @@
    <option value="1" {{ (int)$active === 1 ? 'selected' : '' }}>Aktif</option>
    <option value="0" {{ (int)$active === 0 ? 'selected' : '' }}>Nonaktif</option>
    </select>
-   @error('is_active') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+   @error('is_active') <p class="text-xs text-[#C49A72] mt-1">{{ $message }}</p> @enderror
   </div>
 
   <div>
@@ -77,7 +77,7 @@
     <input type="file" name="logo" accept=".jpg,.jpeg,.png,.webp"
      class="block w-full text-sm text-gray-700 file:mr-3 file:px-4 file:py-2 file:rounded-lg file:border-0 file:bg-gray-900 file:text-white hover:file:bg-black">
     <p class="text-xs text-gray-500 mt-1">Unggah logo baru untuk mengganti logo saat ini.</p>
-    @error('logo') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+    @error('logo') <p class="text-xs text-[#C49A72] mt-1">{{ $message }}</p> @enderror
    </div>
    </div>
   </div>

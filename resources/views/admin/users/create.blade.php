@@ -27,7 +27,7 @@
 
  {{-- Error global --}}
  @if ($errors->any())
-  <div class="rounded-2xl border border-rose-300/70 bg-rose-50/80 p-4 text-rose-700">
+  <div class="rounded-2xl border border-[#D4C4B0]/70 bg-[#F5EEE5]/80 p-4 text-[#C49A72]">
    <div class="font-semibold mb-2">Periksa kembali input Anda:</div>
    <ul class="list-disc pl-5 space-y-1">
     @foreach ($errors->all() as $error)
@@ -53,32 +53,32 @@
   {{-- Nama --}}
   <div>
    <label for="name" class="block text-sm font-semibold text-slate-700">
-    Nama <span class="text-rose-500">*</span>
+    Nama <span class="text-[#C49A72]">*</span>
    </label>
    <input id="name" name="name" type="text" value="{{ old('name') }}" required
     class="mt-1 block w-full rounded-2xl bg-white/70 border border-slate-200/70 px-3 py-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent"
     aria-required="true" aria-invalid="{{ $errors->has('name') ? 'true' : 'false' }}"
     aria-describedby="{{ $errors->has('name') ? 'name-error' : '' }}">
-   @error('name') <p id="name-error" class="mt-1 text-xs text-rose-500">{{ $message }}</p> @enderror
+   @error('name') <p id="name-error" class="mt-1 text-xs text-[#C49A72]">{{ $message }}</p> @enderror
   </div>
 
   {{-- Email --}}
   <div>
    <label for="email" class="block text-sm font-semibold text-slate-700">
-    Email <span class="text-rose-500">*</span>
+    Email <span class="text-[#C49A72]">*</span>
    </label>
    <input id="email" name="email" type="email" value="{{ old('email') }}" required
     class="mt-1 block w-full rounded-2xl bg-white/70 border border-slate-200/70 px-3 py-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent"
     aria-required="true" aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
     aria-describedby="{{ $errors->has('email') ? 'email-error' : '' }}">
-   @error('email') <p id="email-error" class="mt-1 text-xs text-rose-500">{{ $message }}</p> @enderror
+   @error('email') <p id="email-error" class="mt-1 text-xs text-[#C49A72]">{{ $message }}</p> @enderror
   </div>
 
   {{-- Password & Konfirmasi --}}
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" x-data="{show1:false, show2:false}">
    <div>
     <label for="password" class="block text-sm font-semibold text-slate-700">
-     Password <span class="text-rose-500">*</span>
+     Password <span class="text-[#C49A72]">*</span>
     </label>
     <div class="relative mt-1">
      <input :type="show1 ? 'text' : 'password'" id="password" name="password" required
@@ -91,12 +91,12 @@
       <svg x-show="show1" x-cloak class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M3 4.27 1.59 5.68l3.09 3.09C3.44 10.25 2 12 2 12s3 7 10 7c2.18 0 4.02-.63 5.58-1.56l3.74 3.74 1.41-1.41L3 4.27Z"/></svg>
      </button>
     </div>
-    @error('password') <p class="mt-1 text-xs text-rose-500">{{ $message }}</p> @enderror
+    @error('password') <p class="mt-1 text-xs text-[#C49A72]">{{ $message }}</p> @enderror
    </div>
 
    <div>
     <label for="password_confirmation" class="block text-sm font-semibold text-slate-700">
-     Konfirmasi Password <span class="text-rose-500">*</span>
+     Konfirmasi Password <span class="text-[#C49A72]">*</span>
     </label>
     <div class="relative mt-1">
      <input :type="show2 ? 'text' : 'password'" id="password_confirmation" name="password_confirmation" required
@@ -116,7 +116,7 @@
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
    <div>
     <label for="role" class="block text-sm font-semibold text-slate-700">
-     Role <span class="text-rose-500">*</span>
+     Role <span class="text-[#C49A72]">*</span>
     </label>
     <select id="role" name="role" x-model="role" required
      class="mt-1 block w-full rounded-2xl bg-white/70 border border-slate-200/70 px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent">
@@ -124,7 +124,7 @@
       <option value="{{ $r }}" @selected(old('role') === $r)>{{ \App\Enums\Role::from($r)->getLabel() }}</option>
      @endforeach
     </select>
-    @error('role') <p class="mt-1 text-xs text-rose-500">{{ $message }}</p> @enderror
+    @error('role') <p class="mt-1 text-xs text-[#C49A72]">{{ $message }}</p> @enderror
    </div>
 
    <div>
@@ -139,7 +139,7 @@
       <option value="{{ $t->id }}" @selected(old('tenant_id') == $t->id)>{{ $t->name }}</option>
      @endforeach
     </select>
-    @error('tenant_id') <p class="mt-1 text-xs text-rose-500">{{ $message }}</p> @enderror
+    @error('tenant_id') <p class="mt-1 text-xs text-[#C49A72]">{{ $message }}</p> @enderror
    </div>
   </div>
 

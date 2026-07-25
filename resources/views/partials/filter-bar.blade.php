@@ -265,13 +265,13 @@
 
  {{-- Tombol Aksi --}}
  <div class="flex items-end gap-2">
- <button type="submit"
-   class="inline-flex items-center px-4 py-2 rounded-2xl text-white text-sm font-bold shadow-md hover:shadow-lg transition-all" style="background:linear-gradient(135deg,#FF6B6B,#FF85A2)">
-  Terapkan
- </button>
- <a href="{{ $action }}"
-  class="inline-flex items-center px-4 py-2 rounded-2xl border-2 border-[#f0ece6] bg-white text-sm font-bold text-slate-600 hover:bg-slate-50 transition-colors">
-  Hapus Filter
- </a>
+  <button type="submit" class="btn btn-primary">
+   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+   Terapkan
+  </button>
+  <a href="{{ $action }}" class="btn btn-ghost">
+   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+   Hapus Filter
+  </a>
  </div>
 </form>

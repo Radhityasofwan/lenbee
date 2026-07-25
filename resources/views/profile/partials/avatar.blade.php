@@ -9,9 +9,9 @@
  </header>
 
  @if (session('status') === 'avatar-updated')
-  <div class="mb-4 rounded bg-green-50 text-green-700 px-3 py-2 text-sm">Foto profil berhasil diperbarui.</div>
+  <div class="mb-4 rounded bg-[#EDE6DC] text-[#6B8A6B] px-3 py-2 text-sm">Foto profil berhasil diperbarui.</div>
  @elseif (session('status') === 'avatar-deleted')
-  <div class="mb-4 rounded bg-green-50 text-green-700 px-3 py-2 text-sm">Foto profil dihapus.</div>
+  <div class="mb-4 rounded bg-[#EDE6DC] text-[#6B8A6B] px-3 py-2 text-sm">Foto profil dihapus.</div>
  @endif
 
  <div class="mb-4">
@@ -21,7 +21,7 @@
    <form action="{{ route('profile.avatar.destroy') }}" method="post" class="mt-3"
      onsubmit="return confirm('Hapus foto profil?');">
     @csrf @method('DELETE')
-    <button type="submit" class="px-3 py-2 rounded bg-red-600 text-white text-sm hover:bg-red-700">
+    <button type="submit" class="px-3 py-2 rounded bg-[#B08050] text-white text-sm hover:bg-[#A88B6A]">
      Hapus Foto
     </button>
    </form>
@@ -37,9 +37,9 @@
    <input id="avatar" name="avatar" type="file" accept="image/*"
      class="block w-full text-sm file:mr-3 file:px-3 file:py-2 file:rounded file:border-0
        file:bg-slate-800 file:text-white hover:file:bg-slate-700 border rounded
-       @error('avatar') border-red-500 @enderror">
+       @error('avatar') border-[#C49A72] @enderror">
    @error('avatar')
-    <p class="text-red-600 text-xs mt-1">{{ $message }}</p>
+    <p class="text-[#C49A72] text-xs mt-1">{{ $message }}</p>
    @enderror
   </div>
 

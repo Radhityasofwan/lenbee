@@ -18,7 +18,7 @@
  </div>
 
  @if($trend)
-  <div class="text-xs px-2 py-1 rounded-full border {{ str_starts_with($trend,'-') ? 'text-red-600 border-red-200' : 'text-green-600 border-green-200' }}">
+  <div class="text-xs px-2 py-1 rounded-full border {{ str_starts_with($trend,'-') ? 'text-[#C49A72] border-[#E8DFD0]' : 'text-[#6B8A6B] border-[#D4C4B0]' }}">
   {{ $trend }}
   </div>
  @endif
