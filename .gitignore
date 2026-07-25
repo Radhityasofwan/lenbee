@@ -60,6 +60,6 @@ deployment_info.txt
 
 # ── Tinker/shell output fragments (junk files from dev sessions) ──
 *@gmail.com*,
-"e AppModelsUser"
-"ers = $setup();"
-"ers as $u) {"
+e AppModelsUser
+ers = $setup();
+ers as $u) {
